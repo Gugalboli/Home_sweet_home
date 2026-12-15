@@ -64,6 +64,6 @@ Amostras brutas → corrigidas (para referência):
 
 ## Dicas para o Blender
 - **Pisos:** use uma textura PBR de "vinyl plank" com as réguas no sentido indicado e tinja pela cor base. Rugosidade ~0,6.
-- **Paredes:** são quase todas brancas. O que vai dar realismo é a **iluminação**: sol pela varanda (norte) e plafons de luz branca-quente.
+- **Paredes:** são quase todas brancas. O que vai dar realismo é a **iluminação**: sol da manhã pela varanda (leste-sudeste) e plafons de luz branca-quente.
 - **Azulejos:** normal map de grade com rejunte de ~2 mm.
 - **Granito:** textura de ruído (Voronoi + Noise) sobre #A88F76 com grãos #3B3029 e brancos.
