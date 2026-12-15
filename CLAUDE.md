@@ -8,7 +8,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 - **Fonte única da geometria:** `scripts/gerar_planta.py`. Toda mudança de medida, porta, móvel ou ponto elétrico é feita nesse script, e depois você regenera os arquivos:
   `pip install -r scripts/requirements.txt && python scripts/gerar_planta.py`
   Depois **regenere o 3D** (Blender como módulo, Python 3.13):
-  `pip install -r scripts/requirements-3d.txt && python scripts/gerar_modelo_3d.py`. Isso atualiza `modelo3d/` e `web/modelo/`.
+  `pip install -r scripts/requirements-3d.txt && python scripts/gerar_modelo_3d.py`. Isso atualiza `modelo3d/` e `site/modelo/`. A compressão meshopt usa `npx @gltf-transform/cli` (requer Node.js).
   O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender).
 - Antes de sobrescrever `blueprints/atual/`, copie a versão anterior para `blueprints/historico/vN_AAAA-MM-DD/` e registre a mudança em `docs/historico.md`.
 - Depois de gerar, **abra o PNG e confira** se há rótulos sobrepostos.
@@ -31,7 +31,8 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/historico.md` | Log de versões da planta |
 | `scripts/` | Gerador da planta, gerador do modelo 3D (Blender), texturas procedurais e requirements |
 | `modelo3d/` | `apartamento.blend` (editável) e `apartamento.glb`, gerados; não edite à mão |
-| `web/` | Site estático (three.js) para andar pelo apartamento; publicado no Cloudflare Pages (pasta `web`) |
+| `site/` | Site estático (three.js), sem build, para andar pelo apartamento. Publicado pelo Cloudflare Workers (`wrangler.jsonc` → `assets.directory: ./site`) a cada push na `main` |
+| `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 
 ## Resumo do estado atual (v8, 15/12/2026)

@@ -4,8 +4,8 @@
 ```
 scripts/gerar_planta.py   →  blueprints/atual/planta_geometria.json + planta_materiais.json (+ SVG/PNG/DXF)
 scripts/gerar_modelo_3d.py →  modelo3d/apartamento.blend (editável) + modelo3d/apartamento.glb
-                              e uma cópia em web/modelo/ (glb + os dois JSONs)
-web/                      →  site estático (three.js) para andar pelo apartamento
+                              e site/modelo/apartamento.glb (malhas meshopt + texturas WebP) e os dois JSONs
+site/                     →  site estático (three.js), sem build, publicado pelo Cloudflare
 ```
 A **fonte única** continua sendo `scripts/gerar_planta.py`. Não edite o `.blend` para mudar medidas: ele é regenerado do zero a cada execução. Para estudar decoração no Blender, salve uma cópia com outro nome.
 
@@ -18,7 +18,7 @@ python scripts/gerar_modelo_3d.py
 ```
 Para ver o site localmente:
 ```bash
-cd web && python -m http.server 8000
+python -m http.server -d site 8000      # ou: npx wrangler dev
 ```
 e abra <http://localhost:8000>.
 
@@ -41,31 +41,27 @@ e abra <http://localhost:8000>.
 
 Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `PE_DIREITO` no fim do `gerar_planta.py`. Os móveis estão em `gerar_modelo_3d.py`.
 
-## Visualizador (web/)
+## Visualizador (site/)
 - **Andar:**
   - no computador, arrastar para olhar, `WASD` ou setas para andar e `Shift` para correr; o botão *Imersivo*, na ajuda, trava o mouse;
   - no celular, o lado esquerdo da tela é o joystick e o lado direito serve para olhar;
   - colisão com paredes, móveis e portas.
 - **Maquete:** vista orbital sem teto (`M`).
 - **Ferramentas:** teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
-- O three.js r187 fica copiado em `web/vendor/` (licença MIT), então o site não depende de CDN.
+- O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 
-## Publicar no Cloudflare Pages
-O site é **estático**: basta publicar a pasta `web/`. Não há etapa de build.
-
-**Opção A — ligar ao GitHub (recomendado, publica a cada push)**
-1. No painel do Cloudflare, vá em *Workers & Pages → Create → Pages → Connect to Git* e escolha o repositório `Home_sweet_home`.
-2. *Production branch:* `main` (ou a branch que você quiser publicar).
-3. *Framework preset:* None. *Build command:* (vazio). *Build output directory:* `web`.
-4. *Save and Deploy*. O endereço será `https://<projeto>.pages.dev`.
-
-**Opção B — publicar da sua máquina com o Wrangler**
-```bash
-npx wrangler login
-npx wrangler pages deploy web --project-name home-sweet-home
-```
-
-**Privacidade:** um site no Pages é público para quem tiver o link. Para restringir a você e à sua namorada, use o **Cloudflare Access** (Zero Trust, gratuito até 50 usuários): *Zero Trust → Access → Applications → Add → Self-hosted*, com o domínio `<projeto>.pages.dev` e uma política *Emails* com os dois endereços.
+## Publicação (Cloudflare Workers, automática)
+- O projeto **`home-sweet-home`** (Workers & Pages) está ligado a este repositório pela integração Git. **Todo push na `main` publica sozinho.**
+- Configuração no painel:
+  - Build command: *None*
+  - Deploy command: `npx wrangler deploy`
+  - Root directory: `/`
+- O `wrangler.jsonc` na raiz serve a pasta `./site` como arquivos estáticos. **Não mude o `name`**: se mudar, o deploy cria outro Worker.
+- Não há etapa de build: o que está em `site/` é exatamente o que vai ao ar. Regenere com os scripts e faça commit da saída.
+- Limite do Cloudflare: 25 MiB por arquivo. Hoje o maior é `vendor/three.core.js`, com 1,5 MB, e o modelo tem ~0,5 MB.
+- Use só caminhos relativos em `site/`.
+- `site/_headers` define o cache: `vendor/` imutável e `modelo/` por 5 min.
+- **Privacidade:** o endereço `*.workers.dev` é público para quem tiver o link. Para restringir, use o Cloudflare Access (Zero Trust, gratuito até 50 usuários).
 
 ## Próximos passos
 1. **Mobília:** catálogo de móveis (cama, sofá, mesa, geladeira, máquina de lavar) que dá para arrastar, girar e salvar layouts no navegador.

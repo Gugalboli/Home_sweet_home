@@ -8,7 +8,7 @@ Planta baixa do apartamento quarto e sala no Jardim Botânico (RJ), reconstruíd
 - Como as medidas foram obtidas: [`docs/metodologia.md`](docs/metodologia.md)
 - Tabela de medidas: [`docs/medidas.md`](docs/medidas.md)
 - Acabamentos e cores: [`docs/acabamentos.md`](docs/acabamentos.md)
-- **Modelo 3D (Blender) e site (three.js / Cloudflare Pages):** [`docs/modelo_3d.md`](docs/modelo_3d.md)
+- **Modelo 3D (Blender) e site (three.js, publicado pelo Cloudflare a cada push na `main`):** [`docs/modelo_3d.md`](docs/modelo_3d.md)
 - Contexto para o Claude: [`CLAUDE.md`](CLAUDE.md)
 
 Para regenerar:

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -53,7 +54,7 @@ const PONTOS = {
 // ---------------------------------------------------------------- modelo
 const colisores = [], tetos = [], fundo = [];
 const raiz = (o, pref) => { for (let p = o; p; p = p.parent) if (pref.some((s) => p.name.startsWith(s))) return true; return false; };
-const gltf = await new GLTFLoader().loadAsync(`modelo/apartamento.glb?v=${geo.versao}`, (e) => {
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`modelo/apartamento.glb?v=${geo.versao}`, (e) => {
   if (e.total) $('progresso').style.width = `${(100 * e.loaded) / e.total}%`;
 });
 scene.add(gltf.scene);

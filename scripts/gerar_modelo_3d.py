@@ -2,7 +2,7 @@
    blueprints/atual/planta_geometria.json   (gerado por gerar_planta.py)
    blueprints/atual/planta_materiais.json   (idem)
 
-Saída:  modelo3d/apartamento.blend, modelo3d/apartamento.glb e web/modelo/apartamento.glb
+Saída:  modelo3d/apartamento.blend, modelo3d/apartamento.glb e site/modelo/apartamento.glb (Draco + texturas WebP)
 
 Uso:    pip install -r scripts/requirements-3d.txt      (bpy = Blender como módulo Python; requer Python 3.13)
         python scripts/gerar_planta.py && python scripts/gerar_modelo_3d.py
@@ -10,7 +10,7 @@ Uso:    pip install -r scripts/requirements-3d.txt      (bpy = Blender como mód
 Eixos: planta (x = leste, y = sul)  ->  Blender (X = x, Y = -y, Z = altura).
        No glTF (Y para cima) isso vira three.js (x = leste, y = altura, z = sul = y da planta).
 """
-import json, math, os, shutil, sys
+import json, math, os, shutil, subprocess, sys
 
 import bpy
 from mathutils import Vector
@@ -25,7 +25,7 @@ import texturas  # noqa: E402
 
 ENT = os.path.join(RAIZ, "blueprints", "atual")
 SAI = os.path.join(RAIZ, "modelo3d")
-WEB = os.path.join(RAIZ, "web", "modelo")
+WEB = os.path.join(RAIZ, "site", "modelo")
 os.makedirs(SAI, exist_ok=True); os.makedirs(WEB, exist_ok=True)
 
 G = json.load(open(os.path.join(ENT, "planta_geometria.json")))
@@ -391,9 +391,17 @@ w = bpy.data.worlds.new("Mundo"); w.use_nodes = True; w.node_tree.nodes["Backgro
 # ---------------------------------------------------------------- exportar
 blend = os.path.join(SAI, "apartamento.blend"); glb = os.path.join(SAI, "apartamento.glb")
 bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+# texturas em WebP; as malhas são comprimidas depois com meshopt (o bpy do PyPI não traz Draco nem meshopt)
 bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_yup=True, export_apply=True,
-                          export_lights=False, export_cameras=False, use_selection=False, export_image_format="AUTO")
-shutil.copy(glb, os.path.join(WEB, "apartamento.glb"))
+                          export_lights=False, export_cameras=False, use_selection=False,
+                          export_image_format="WEBP", export_image_quality=85)
+destino = os.path.join(WEB, "apartamento.glb")
+try:  # EXT_meshopt_compression via gltf-transform (Node.js); o site decodifica com o MeshoptDecoder do three.js
+    subprocess.run(["npx", "--yes", "@gltf-transform/cli@4.5.1", "meshopt", glb, destino, "--level", "medium"],
+                   check=True, capture_output=True, text=True)
+except (OSError, subprocess.CalledProcessError) as e:
+    print("AVISO: compressão meshopt falhou; copiando o .glb sem comprimir as malhas.", getattr(e, "stderr", e))
+    shutil.copy(glb, destino)
 for j in ("planta_geometria.json", "planta_materiais.json"): shutil.copy(os.path.join(ENT, j), os.path.join(WEB, j))
 n_obj = len([o for o in bpy.data.objects if o.type == "MESH"])
-print(f"modelo 3D: {n_obj} malhas · {os.path.getsize(glb) / 1e6:.1f} MB · {blend} · {glb}")
+print(f"modelo 3D: {n_obj} malhas · .glb {os.path.getsize(glb) / 1e3:.0f} KB · site {os.path.getsize(destino) / 1e3:.0f} KB · {blend}")
