@@ -49,7 +49,7 @@ Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `P
 - O resultado é suavizado (média com os vizinhos), normalizado com uma curva de "adaptação do olho" e gravado como cor de vértice: `COLOR_0` para o dia e `_NOITE` para a noite.
 - Controles por variável de ambiente: `BAKE_AMOSTRAS` (256), `BAKE_PASSO` (0,12) e `BAKE_SUAVIZAR` (6). Leva cerca de 2,5 min numa CPU de 4 núcleos.
 - **No site:** a cor de vértice multiplica **só a luz indireta**, com um shader injetado em `luzAssada()`. Assim a textura e o sol direto não escurecem. O botão dia/noite troca `color` por `_noite`.
-- **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; em junho vem do norte e entra pela varanda. A fachada é suposta para o norte (`FACHADA_AZ` em `site/app.js`, a confirmar).
+- **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; a varanda aponta para ~125° (leste-sudeste; `FACHADA_AZ` em `site/app.js`), então o sol entra de manhã e a tarde é de sombra.
 
 ## Visualizador (site/)
 - **Andar:**

@@ -42,8 +42,10 @@ sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
 let noite = false;
-const LAT = -22.97, FACHADA_AZ = 0;  // fachada (árvores) suposta para o norte — a confirmar
-const solCfg = { hora: 10, estacao: 'inverno' };
+// a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
+// (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
+const LAT = -22.97, FACHADA_AZ = 125;
+const solCfg = { hora: 9, estacao: 'verao' };
 function posicionarSol() {
   const r = Math.PI / 180, dec = (solCfg.estacao === 'verao' ? -23.3 : 23.3) * r, lat = LAT * r, H = 15 * (solCfg.hora - 12) * r;
   const sinE = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H), e = Math.asin(sinE);

@@ -11,7 +11,7 @@
 - [ ] Comprimento exato da bancada da cozinha e do espaço livre (hoje ≈0,95 + ≈0,65). Saber se o espaço é para fogão ou geladeira e onde fica o ponto de gás.
 - [ ] Recorte/nicho alto na quina NE da cozinha, ao lado da janela (as medidas 64 / 15 / 21 / 39 cm da foto 03).
 - [ ] Se a cozinha tem mesmo azulejo nas paredes norte e sul. O vídeo (0:12–0:17) mostra juntas, mas o Gustavo não tem certeza.
-- [ ] **Orientação real da fachada** (para o sol do site). O endereço foi conferido no OpenStreetMap (15/12): a rua é um retorno em U com um parquinho no meio, mas os prédios não estão desenhados no mapa. Falta o Gustavo dizer de que lado do U fica o prédio. Hoje supomos a varanda virada para o **norte**; se for outra, basta mudar `FACHADA_AZ` em `site/app.js`. O endereço não entra no repositório.
+- [x] **Orientação da fachada:** ~125° (leste-sudeste). O prédio fica na curva da praça, virado para o parquinho (OpenStreetMap + Gustavo, 15/12). Confiança média: os prédios não estão desenhados no mapa, então o ângulo é o da rua em frente (±20°). Bate com a foto da varanda, que mostra sol da manhã entrando pela esquerda. O endereço não entra no repositório.
 - [ ] Espessura da parede oeste no trecho da estante e profundidade real do nicho.
 - [ ] Alturas do modelo 3D sem medição: topo dos vãos (2,10–2,20), bandeiras (até 2,45), janelas altas, aéreo da cozinha (1,60–2,40) e estante (até 2,45).
 - [ ] Tamanho real das réguas do piso e dos azulejos, e cores sob luz neutra (hoje vêm de fotos com HDR).
