@@ -14,9 +14,13 @@ button { font: inherit; font-size: 13px; border: 0; border-radius: 8px; padding:
 button:hover { background: #fff; }
 button.ativo { background: #1d2733; color: #fff; }
 
+#painel-sol { position: fixed; top: 56px; right: 12px; display: flex; gap: 6px; align-items: center; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); font-size: 13px; }
+#painel-sol input { width: 130px; accent-color: #e67e22; }
+#painel-sol button { padding: 4px 8px; box-shadow: none; border: 1px solid #d5dbe1; }
+#hora-txt { min-width: 42px; font-variant-numeric: tabular-nums; }
 #mapa { position: fixed; left: 12px; top: 60px; width: 105px; height: 350px; background: rgba(255,255,255,.85); border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); cursor: crosshair; }
 
-#ajuda { position: fixed; top: 60px; right: 12px; width: min(380px, 92vw); background: rgba(255,255,255,.97); border-radius: 10px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 14px; line-height: 1.45; }
+#ajuda { position: fixed; top: 100px; right: 12px; width: min(380px, 92vw); background: rgba(255,255,255,.97); border-radius: 10px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 14px; line-height: 1.45; }
 #ajuda h2 { margin: 0 0 6px; font-size: 16px; }
 #ajuda .nota { color: #5b6672; font-size: 12px; }
 kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; padding: 0 4px; font-size: 12px; }

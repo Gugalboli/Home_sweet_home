@@ -24,15 +24,36 @@ scene.background = new THREE.Color('#cfe3f3');
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 100);
 camera.rotation.order = 'YXZ';
 
-// reflexos suaves (metais, vidro, azulejo) + luz difusa de dia
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Iluminação:
+//  - luz indireta (céu de dia / lâmpadas à noite) "assada" no Blender em cada vértice (COLOR_0 e _noite),
+//    aplicada só à parcela indireta pelo shader de luzAssada() -> cantos e fundo do apartamento mais escuros;
+//  - sol em tempo real, com sombras, posicionado pela hora e pela estação (Rio de Janeiro);
+//  - reflexos suaves (metais, vidro, azulejo) pelo mapa de ambiente.
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
-const hemi = new THREE.HemisphereLight('#ffffff', '#e9e4da', 1.5);
-const sol = new THREE.DirectionalLight('#fff4e0', 1.2);
-sol.position.set(1.5, 8, -9);  // vem da fachada (norte = -z), pela varanda
-scene.add(hemi, sol, sol.target);
-sol.target.position.set(1.4, 0, 4);
-const luzesInternas = [];
+scene.environmentIntensity = 0.35;
+const ambiente = new THREE.AmbientLight('#ffffff', 1.9);
+const sol = new THREE.DirectionalLight('#fff1dc', 3.0);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 40 });
+sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
+sol.target.position.set(1.4, 0, 5.3);
+scene.add(ambiente, sol, sol.target);
+let noite = false;
+const LAT = -22.97, FACHADA_AZ = 0;  // fachada (árvores) suposta para o norte — a confirmar
+const solCfg = { hora: 10, estacao: 'inverno' };
+function posicionarSol() {
+  const r = Math.PI / 180, dec = (solCfg.estacao === 'verao' ? -23.3 : 23.3) * r, lat = LAT * r, H = 15 * (solCfg.hora - 12) * r;
+  const sinE = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H), e = Math.asin(sinE);
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H)) - FACHADA_AZ * r;
+  const d = new THREE.Vector3(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e));
+  sol.position.copy(sol.target.position).addScaledVector(d, 20);
+  sol.intensity = noite ? 0 : 3.0 * Math.max(0, Math.min(1, sinE * 4));
+  sol.shadow.camera.updateProjectionMatrix();
+}
+posicionarSol();
 
 // ---------------------------------------------------------------- dados
 const [geo, mats] = await Promise.all([
@@ -52,7 +73,18 @@ const PONTOS = {
 };
 
 // ---------------------------------------------------------------- modelo
-const colisores = [], tetos = [], fundo = [];
+const colisores = [], tetos = [], fundo = [], geomNoite = [];
+// a cor por vértice é irradiância (luz), não cor: multiplica só a luz indireta, não a textura nem o sol
+function luzAssada(m, g) {
+  if (g.attributes._noite) geomNoite.push(g);
+  if (m.userData.luzAssada) return;
+  m.userData.luzAssada = true;
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <color_fragment>', '')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\treflectedLight.indirectDiffuse *= vColor.rgb;\n\treflectedLight.indirectSpecular *= vColor.rgb;');
+  };
+}
 const raiz = (o, pref) => { for (let p = o; p; p = p.parent) if (pref.some((s) => p.name.startsWith(s))) return true; return false; };
 const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`modelo/apartamento.glb?v=${geo.versao}`, (e) => {
   if (e.total) $('progresso').style.width = `${(100 * e.loaded) / e.total}%`;
@@ -62,15 +94,14 @@ gltf.scene.traverse((o) => {
   if (o.isMesh) {
     const m = o.material;
     if (m.transparent) m.depthWrite = false;
+    o.receiveShadow = true;
+    o.castShadow = !m.transparent && !raiz(o, ['Fundo']);
+    m.shadowSide = THREE.DoubleSide;  // teto e pisos têm uma face só: precisam bloquear o sol dos dois lados
+    if (m.vertexColors) luzAssada(m, o.geometry);
     if (m.map) m.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
     if (raiz(o, ['Teto', 'Entorno_corredor_teto'])) tetos.push(o);
     if (raiz(o, ['Fundo', 'Entorno_corredor_parede'])) fundo.push(o);
     if (raiz(o, ['Parede', 'Movel', 'Porta', 'Parapeito', 'Box', 'Entorno_corredor_parede'])) colisores.push(o);
-  }
-  if (o.name.startsWith('Luz_')) {
-    const l = new THREE.PointLight('#ffe9c8', 0, 6, 1.6);
-    l.position.copy(o.getWorldPosition(new THREE.Vector3()));
-    scene.add(l); luzesInternas.push(l);
   }
 });
 $('carregando').classList.add('oculto');
@@ -180,11 +211,15 @@ function mostrarTeto(v) {
 }
 
 // ---------------------------------------------------------------- dia / noite
-let noite = false;
 function alternarLuz() {
   noite = !noite;
-  hemi.intensity = noite ? 0.1 : 1.5; sol.intensity = noite ? 0 : 1.2; scene.environmentIntensity = noite ? 0.08 : 0.55;
-  luzesInternas.forEach((l) => { l.intensity = noite ? 2.2 : 0; });
+  ambiente.intensity = noite ? 1.6 : 1.9;
+  scene.environmentIntensity = noite ? 0.06 : 0.35;
+  for (const g of geomNoite) {  // troca a luz assada: dia (COLOR_0) <-> noite (_noite)
+    if (!g.userData.dia) g.userData.dia = g.attributes.color;
+    g.setAttribute('color', noite ? g.attributes._noite : g.userData.dia);
+  }
+  posicionarSol(); $('painel-sol').classList.toggle('oculto', noite);
   scene.background.set(noite ? '#0d1522' : '#cfe3f3');
   $('bt-luz').textContent = noite ? 'Dia' : 'Noite';
 }
@@ -197,6 +232,17 @@ Object.keys(PONTOS).forEach((k, i) => {
 $('bt-modo').onclick = alternarModo;
 $('bt-teto').onclick = () => mostrarTeto(!tetoVisivel);
 $('bt-luz').onclick = alternarLuz;
+// painel do sol: hora do dia e estação (o sol do Rio muda muito entre verão e inverno)
+const fmtHora = (h) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+$('hora').value = solCfg.hora; $('hora-txt').textContent = fmtHora(solCfg.hora);
+$('hora').oninput = (e) => { solCfg.hora = Number(e.target.value); $('hora-txt').textContent = fmtHora(solCfg.hora); posicionarSol(); };
+for (const b of document.querySelectorAll('[data-estacao]')) {
+  b.classList.toggle('ativo', b.dataset.estacao === solCfg.estacao);
+  b.onclick = () => {
+    solCfg.estacao = b.dataset.estacao; posicionarSol();
+    document.querySelectorAll('[data-estacao]').forEach((x) => x.classList.toggle('ativo', x === b));
+  };
+}
 $('bt-ajuda').onclick = () => $('ajuda').classList.toggle('oculto');
 $('bt-fechar').onclick = () => $('ajuda').classList.add('oculto');
 addEventListener('keydown', (e) => {
@@ -258,6 +304,7 @@ renderer.setAnimationLoop((t) => {
 // depuração / testes automatizados
 window.__app = {
   camera, irPara, alternarModo, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;
     return ray.intersectObjects(colisores, false).map((h) => `${h.object.name}@${h.distance.toFixed(2)}`);

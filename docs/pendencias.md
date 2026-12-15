@@ -11,12 +11,14 @@
 - [ ] Comprimento exato da bancada da cozinha e do espaço livre (hoje ≈0,95 + ≈0,65). Saber se o espaço é para fogão ou geladeira e onde fica o ponto de gás.
 - [ ] Recorte/nicho alto na quina NE da cozinha, ao lado da janela (as medidas 64 / 15 / 21 / 39 cm da foto 03).
 - [ ] Se a cozinha tem mesmo azulejo nas paredes norte e sul. O vídeo (0:12–0:17) mostra juntas, mas o Gustavo não tem certeza.
+- [ ] **Orientação real da fachada** (para o sol do site). Hoje supomos a varanda virada para o **norte**; dá para conferir no Google Maps. Se for outra, basta mudar `FACHADA_AZ` em `site/app.js`.
+- [ ] Espessura da parede oeste no trecho da estante e profundidade real do nicho.
 - [ ] Alturas do modelo 3D sem medição: topo dos vãos (2,10–2,20), bandeiras (até 2,45), janelas altas, aéreo da cozinha (1,60–2,40) e estante (até 2,45).
 - [ ] Tamanho real das réguas do piso e dos azulejos, e cores sob luz neutra (hoje vêm de fotos com HDR).
 - [ ] Se a torneira da varanda é ponto de máquina de lavar e se há tomada ali.
 
 ## Melhorias do modelo 3D (a priorizar com o Gustavo)
-1. **Realismo de luz:** iluminação e sombras "assadas" (bake) no Blender, com luz do sol pela varanda e sombras de contato nos cantos (AO).
+1. ~~**Realismo de luz**~~: feito na v9. Ainda dá para melhorar: reflexos de piso e espelho, luz de fim de tarde mais quente, sombras da noite nos móveis.
 2. **Detalhes que faltam:** batentes e guarnições das portas, maçanetas, folha da veneziana com palhetas reais, tela de proteção da varanda, rejunte em relevo, puxadores, interruptores, ducha do box, registro do gás, porta-pano, ralos.
 3. **Mobília e decoração:** catálogo de móveis para arrastar e girar, trocar cores de parede e de piso, salvar e comparar layouts e medir distâncias.
 4. **Navegação:** colisão mais suave, sentar e agachar, tela cheia, óculos VR (WebXR) e um tour guiado pelos cômodos.

@@ -24,7 +24,11 @@ rooms = {
     "hall":     (0.00, 9.23, 0.85, 10.53),
     "cozinha":  (0.95, 9.23, 2.55, 10.53),
 }
-outer = box(-EXT, -EXT, W + EXT, 10.53 + EXT)
+outer_ret = box(-EXT, -EXT, W + EXT, 10.53 + EXT)
+# estante do quarto: embutida num NICHO da parede oeste, frente alinhada à parede e virada para o
+# centro do quarto (foto 04; vídeo 0:43–0:48). A parede fica mais grossa nesse trecho (estimado).
+NICHO_ESTANTE = (-0.40, 5.12, 0.00, 5.84)
+outer = outer_ret.union(box(-0.55, 5.02, 0.0, 5.94))
 
 # vãos que cortam parede (x0,y0,x1,y1)
 cuts = {
@@ -37,7 +41,7 @@ cuts = {
     "varanda_parapeito": (1.30, -0.20, 2.85, 0.01),
     "shaft": (2.65, 9.23, 3.10, 10.53),
 }
-walls = outer.difference(unary_union([box(*r) for r in rooms.values()] + [box(*c) for c in cuts.values()]))
+walls = outer.difference(unary_union([box(*r) for r in rooms.values()] + [box(*c) for c in cuts.values()] + [box(*NICHO_ESTANTE)]))
 
 # parapeito (cobogó) da varanda, mais baixo
 parapet = (1.30, -0.12, 2.85, 0.0)
@@ -63,7 +67,7 @@ fixtures = [
     # (x0,y0,x1,y1, rotulo, estilo)  estilo: solid | dashed (acima da cabeça)
     (0.00, 0.00, 1.15, 0.90, "box", "solid"),
     (0.00, 1.55, 0.45, 2.05, "pia", "solid"),
-    (0.10, 5.45, 0.82, 5.90, "estante embutida", "solid"),
+    (*NICHO_ESTANTE, "estante embutida", "solid"),
     (2.00, 6.23, 2.50, 6.43, "prateleiras", "solid"),
     # cozinha (v6, vídeo 0:04–0:18 + foto 09): bancada colada na parede OESTE (da porta),
     # apoiada num pé na ponta leste; chão livre até a parede da janela (leste)
@@ -106,7 +110,7 @@ A('<rect width="100%" height="100%" fill="#ffffff"/>')
 A('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern>'
   '<marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>')
 A(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>')
-A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v8 (15/12/2026)</text>')
+A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v9 (15/12/2026)</text>')
 
 # pisos
 for name, (x0, y0, x1, y1) in rooms.items():
@@ -160,9 +164,9 @@ for x0, y0, x1, y1, lab, st in fixtures:
 A(f'<line x1="{X(0.05):.1f}" y1="{Y(0.90):.1f}" x2="{X(1.10):.1f}" y2="{Y(0.90):.1f}" stroke="#3b6ea5" stroke-width="3"/>')
 A(f'<line x1="{X(0.27):.1f}" y1="{Y(9.68):.1f}" x2="{X(0.57):.1f}" y2="{Y(9.98):.1f}" stroke="#3b6ea5" stroke-width="1" stroke-dasharray="4 3"/>')
 A(f'<line x1="{X(0.57):.1f}" y1="{Y(9.68):.1f}" x2="{X(0.27):.1f}" y2="{Y(9.98):.1f}" stroke="#3b6ea5" stroke-width="1" stroke-dasharray="4 3"/>')
-for i in range(1, 4):
-    yy = 5.45 + i * 0.1125
-    A(f'<line x1="{X(0.12):.1f}" y1="{Y(yy):.1f}" x2="{X(0.80):.1f}" y2="{Y(yy):.1f}" stroke="#9fb6cf" stroke-width="0.8"/>')
+for i in range(1, 4):  # prateleiras (vista de cima), frente para o leste
+    xx = NICHO_ESTANTE[0] + i * 0.10
+    A(f'<line x1="{X(xx):.1f}" y1="{Y(NICHO_ESTANTE[1] + 0.02):.1f}" x2="{X(xx):.1f}" y2="{Y(NICHO_ESTANTE[3] - 0.02):.1f}" stroke="#9fb6cf" stroke-width="0.8"/>')
 # vaso sanitário
 tank, (bx, by) = toilet()
 A(f'<rect x="{X(tank[0]):.1f}" y="{Y(tank[1]):.1f}" width="{(tank[2]-tank[0])*S:.1f}" height="{(tank[3]-tank[1])*S:.1f}" fill="#fff" stroke="#3b6ea5" stroke-width="1.3"/>')
@@ -221,7 +225,7 @@ def tag(x, y, txt, anchor="start", color="#3b6ea5"):
     A(f'<text x="{X(x):.1f}" y="{Y(y):.1f}" font-size="10" text-anchor="{anchor}" fill="{color}">{txt}</text>')
 tag(0.57, 0.40, "box (vidro de correr)", "middle")
 tag(1.55, 0.62, "aquecedor a gás", "start")
-tag(0.46, 5.38, "estante embutida", "middle")
+tag(0.10, 5.50, "← estante embutida", "start")
 tag(2.25, 6.56, "prateleiras", "middle")
 tag(1.425, 10.11, "bancada + cuba", "middle")
 tag(2.22, 10.08, "livre", "middle", "#5b6672")
@@ -430,7 +434,7 @@ Ab(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WB}" height="{HEIGHT}" view
 Ab('<rect width="100%" height="100%" fill="#ffffff"/>')
 Ab('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern></defs>')
 Ab(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Acabamentos — pisos, paredes, marcenaria e cores</text>')
-Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v8 (15/12/2026)</text>')
+Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v9 (15/12/2026)</text>')
 PL, PC = 0.20, 1.20  # largura e comprimento das réguas
 for name, (x0, y0, x1, y1) in rooms.items():
     cod, dirr = PISO[name]; m = MATERIAIS[cod]
@@ -502,7 +506,7 @@ def rot(x, y, t, fundo=True):
     w = len(t) * 5.6 + 8
     if fundo: Ab(f'<rect x="{X(x)-w/2:.1f}" y="{Y(y)-10:.1f}" width="{w:.1f}" height="14" rx="2" fill="#ffffff" fill-opacity="0.88"/>')
     Ab(f'<text x="{X(x):.1f}" y="{Y(y):.1f}" font-size="10" text-anchor="middle" fill="#1d2733">{t}</text>')
-rot(0.80, 5.30, "estante MW1 (interior MW2)")
+rot(0.78, 5.50, "← estante MW1 (interior MW2)")
 rot(2.25, 6.62, "prateleiras MW1")
 rot(0.58, 2.20, "pia MB1")
 rot(2.10, 2.56, "porta PD3")
@@ -575,7 +579,7 @@ def _poly(g):
     return [{"externo": [list(c) for c in p.exterior.coords], "furos": [[list(c) for c in r.coords] for r in p.interiors]} for p in ps]
 paredes3d = walls.difference(unary_union([box(*w[:4]) for w in windows] + [box(*FURO_AC["box"])]))
 geo = {
-    "versao": "v8", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
+    "versao": "v9", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
     "pe_direito": PE_DIREITO, "pe_direito_confianca": "baixa (estimado)",
     "comodos": {k: list(v) for k, v in rooms.items()},
     "paredes": _poly(paredes3d),
@@ -590,7 +594,9 @@ geo = {
     "tomadas": [dict(x=o[0], y=o[1], parede=o[2]) for o in outlets],
     "agua": [dict(x=w[0], y=w[1], tipo=w[2]) for w in water],
     "vao_tecnico": [2.65, 9.23, 3.00, 10.53],
-    "externo": list(outer.bounds),
+    "externo": list(outer_ret.bounds),
+    "externo_poligono": [list(c) for c in outer.exterior.coords],
+    "nicho_estante": list(NICHO_ESTANTE),
 }
 json.dump(geo, open(os.path.join(OUT_DIR, "planta_geometria.json"), "w"), ensure_ascii=False, indent=1)
 print("planta gerada em", os.path.abspath(OUT_DIR))

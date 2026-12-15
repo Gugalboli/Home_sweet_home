@@ -59,3 +59,12 @@
 | Tubo vertical (prumada) | quina SE | Média (posição) | Foto 09 e vídeo 0:17 |
 | Altura das portas | 2,06 + bandeira | Alta |
 | Pé-direito | ~2,60 | Baixa |
+
+### Estante do quarto (v9)
+| Elemento | Valor | Confiança | Fonte |
+|---|---|---|---|
+| Posição | Nicho na parede **oeste**, no canto junto à parede do vão (y 5,12 a 5,84) | Alta (posição) | Foto 04; vídeo 0:40–0:48; correção do Gustavo |
+| Largura × profundidade | ~0,72 × ~0,40 (frente alinhada à parede) | Baixa | Proporção nas fotos (cabe um notebook na prateleira) |
+| Alturas | Armário 0 a 0,80; prateleiras em 1,08 e 1,38; maleiro de 1,66 a 2,25 | Baixa | Vídeo 0:40–0:46 |
+| Parede oeste nesse trecho | Mais grossa (~0,55) para conter o nicho | Baixa | Inferência geométrica: a estante é rente à parede, e a parede externa padrão tem 0,15 |
+

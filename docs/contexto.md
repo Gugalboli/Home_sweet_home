@@ -29,7 +29,7 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 
 **Quarto:**
 - Ventilador de teto com luz.
-- Estante embutida ao lado do vão (maleiro em cima, três prateleiras abertas, armário com porta embaixo).
+- Estante **embutida na parede oeste** (a da esquerda, para quem entra pelo vão), no canto junto à parede do vão, com a frente **virada para o centro do quarto**: maleiro em cima, vãos abertos com prateleiras e armário com porta embaixo.
 - Tomadas no rodapé.
 - No fundo, a porta do banheiro e a porta dupla veneziana com vidro da varanda, ambas com bandeira.
 
@@ -51,4 +51,5 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 5. O buraco alto na sala é **para ar-condicionado**, voltado para a cozinha e o vão técnico.
 6. A cozinha é **mais estreita que a sala**, e a janela dela fica mais à esquerda porque dá para o vão técnico.
 7. Na cozinha, a bancada é **colada na parede da esquerda** (oeste, a da porta) e o espaço livre fica do lado da janela. Em cima dela há **armário aéreo**.
-8. As medições do app Medida podem ter erro. Quando houver conflito, **normalize com estimativa coerente**.
+8. A estante do quarto fica **virada para o centro do quarto**, embutida na parede oeste.
+9. As medições do app Medida podem ter erro. Quando houver conflito, **normalize com estimativa coerente**.
