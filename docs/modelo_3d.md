@@ -41,16 +41,28 @@ e abra <http://localhost:8000>.
 
 Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `PE_DIREITO` no fim do `gerar_planta.py`. Os móveis estão em `gerar_modelo_3d.py`.
 
+## Luz
+- **Luz calculada (bake):** o `gerar_modelo_3d.py` subdivide as malhas (arestas de até 0,12 m) e usa o Cycles para calcular a luz que chega a cada vértice, já com os rebatimentos. São dois cálculos:
+  - **dia:** só o céu, entrando pela varanda, pelo cobogó e pelas janelas;
+  - **noite:** lâmpadas de 45 W, luz quente, nos plafons e no ventilador.
+- Durante o cálculo entram lajes provisórias (contrapiso e laje de cima) para a luz não vazar. Elas são removidas antes da exportação.
+- O resultado é suavizado (média com os vizinhos), normalizado com uma curva de "adaptação do olho" e gravado como cor de vértice: `COLOR_0` para o dia e `_NOITE` para a noite.
+- Controles por variável de ambiente: `BAKE_AMOSTRAS` (256), `BAKE_PASSO` (0,12) e `BAKE_SUAVIZAR` (6). Leva cerca de 2,5 min numa CPU de 4 núcleos.
+- **No site:** a cor de vértice multiplica **só a luz indireta**, com um shader injetado em `luzAssada()`. Assim a textura e o sol direto não escurecem. O botão dia/noite troca `color` por `_noite`.
+- **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; em junho vem do norte e entra pela varanda. A fachada é suposta para o norte (`FACHADA_AZ` em `site/app.js`, a confirmar).
+
 ## Visualizador (site/)
 - **Andar:**
   - no computador, arrastar para olhar, `WASD` ou setas para andar e `Shift` para correr; o botão *Imersivo*, na ajuda, trava o mouse;
   - no celular, o lado esquerdo da tela é o joystick e o lado direito serve para olhar;
   - colisão com paredes, móveis e portas.
 - **Maquete:** vista orbital sem teto (`M`).
-- **Ferramentas:** teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
+- **Ferramentas:** sol por hora e estação, teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
 - O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 
 ## Publicação (Cloudflare Workers, automática)
+**Site no ar:** https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev. Primeiro deploy em 15/12/2026, com a URL *Production* `workers.dev` ligada em *Settings → Domains & Routes*.
+
 - O projeto **`home-sweet-home`** (Workers & Pages) está ligado a este repositório pela integração Git. **Todo push na `main` publica sozinho.**
 - Configuração no painel:
   - Build command: *None*
@@ -63,7 +75,5 @@ Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `P
 - `site/_headers` define o cache: `vendor/` imutável e `modelo/` por 5 min.
 - **Privacidade:** o endereço `*.workers.dev` é público para quem tiver o link. Para restringir, use o Cloudflare Access (Zero Trust, gratuito até 50 usuários).
 
-## Próximos passos
-1. **Mobília:** catálogo de móveis (cama, sofá, mesa, geladeira, máquina de lavar) que dá para arrastar, girar e salvar layouts no navegador.
-2. Medir com trena as alturas que faltam (pé-direito, janelas, bandeiras) e substituir as estimativas.
-3. Melhorar o render: iluminação "assada" (bake) no Blender para luz e sombras mais realistas no site.
+## Próximos passos (melhorias do 3D)
+Ver a lista priorizada em `docs/pendencias.md`, seção "Melhorias do modelo 3D".

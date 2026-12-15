@@ -3,8 +3,18 @@
 ## Objetivo
 Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala que o Gustavo vai alugar, para servir de insumo para **renderizar o apartamento em 3D** (SketchUp / Blender) e planejar a mobília.
 
+## Site no ar
+**https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev**. É um Worker do Cloudflare (projeto `home-sweet-home`, com a URL *Production* `workers.dev` ligada no painel), que serve a pasta `site/`.
+
+## Como publicar (fluxo de deploy)
+1. Trabalhe numa branch `claude/...`, regenere os arquivos e teste localmente: `python -m http.server -d site` e Playwright, ou `npx wrangler dev`. Não pode haver 404 nem erro no console.
+2. Abra um PR para a `main`. O Gustavo faz o merge.
+3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub: se der erro, o Gustavo cola o log do painel.
+4. Depois que um PR é mergeado, recomece a branch a partir da `main` atualizada.
+
 ## Como trabalhar aqui
 - Responda em **português do Brasil**, de forma concisa, direta e acionável.
+- O Gustavo **não é desenvolvedor**: explique termos técnicos (PR, merge, branch, deploy) em linguagem simples e dê o passo a passo de cliques quando ele precisar agir no GitHub ou no Cloudflare.
 - **Fonte única da geometria:** `scripts/gerar_planta.py`. Toda mudança de medida, porta, móvel ou ponto elétrico é feita nesse script, e depois você regenera os arquivos:
   `pip install -r scripts/requirements.txt && python scripts/gerar_planta.py`
   Depois **regenere o 3D** (Blender como módulo, Python 3.13):
@@ -35,7 +45,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 
-## Resumo do estado atual (v8, 15/12/2026)
+## Resumo do estado atual (v9, 15/12/2026; site publicado)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada (norte, com árvores) para a entrada (sul):
 
 1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
@@ -46,7 +56,7 @@ Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. 
 
 Acabamentos: piso vinílico amadeirado greige no quarto e na varanda; mais escuro (marrom-taupe) na sala, no hall e na cozinha (na cozinha, réguas L-O); cerâmica branca no banheiro. Paredes brancas, com azulejo branco no banheiro e na cozinha (nas paredes norte e sul; a da janela é pintada). Ver `docs/acabamentos.md`.
 
-Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
+Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz calculada no Blender (cerca de 2,5 min para gerar) e sol em tempo real no site. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
 
 ## Convenções
 - Medidas **internas**, em **metros**, com vírgula decimal nos textos.

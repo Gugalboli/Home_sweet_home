@@ -166,7 +166,7 @@ def painel(nome, p0, p1, esp, z0, z1, mat, col):
 
 # ---------------------------------------------------------------- classificação das faces de parede
 COM = {k: sbox(*v) for k, v in G["comodos"].items()}
-OUT = sbox(*G["externo"])
+OUT = Polygon(G["externo_poligono"])  # contorno externo (com o trecho mais grosso da parede da estante)
 SHAFT = sbox(*G["vao_tecnico"])
 Y_CORR = G["externo"][3]
 
@@ -242,7 +242,7 @@ teto = OUT.difference(SHAFT)
 prisma("Teto", list(teto.exterior.coords), H, H + 0.02, "TT", cT, so_base=True)
 
 cR = colecao("Rodapes")
-cortes = unary_union([sbox(*a["box"]) for a in G["aberturas"].values() if a["tipo"] != "vazio"])
+cortes = unary_union([sbox(*a["box"]) for a in G["aberturas"].values() if a["tipo"] != "vazio"] + [sbox(*G["nicho_estante"]).buffer(0.06)])
 for k in ("quarto", "sala", "hall", "varanda"):
     x0, y0, x1, y1 = G["comodos"][k]; e = 0.012
     lados = [((x0, y0), (x1, y0), (0, 1)), ((x1, y0), (x1, y1), (-1, 0)), ((x1, y1), (x0, y1), (0, -1)), ((x0, y1), (x0, y0), (1, 0))]
@@ -277,15 +277,24 @@ cM = colecao("Moveis")
 mov = {m["rotulo"]: m["box"] for m in G["moveis"] if m["rotulo"]}
 tracejados = [m["box"] for m in G["moveis"] if not m["rotulo"]]
 
-# estante embutida do quarto (frente para o norte; fundo encostado na parede do vão)
-x0, y0, x1, y1 = mov["estante embutida"]
-caixa("Movel_estante_lado_o", x0, y0, x0 + 0.02, y1, 0, 2.45, "MW1", cM)
-caixa("Movel_estante_lado_l", x1 - 0.02, y0, x1, y1, 0, 2.45, "MW1", cM)
-caixa("Movel_estante_armario", x0, y0, x1, y1, 0, 0.85, "MW1", cM)
-for z in (1.15, 1.45):
-    caixa(f"Movel_estante_prat_{z}", x0, y0 + 0.02, x1, y1, z, z + 0.025, "MW1", cM)
-caixa("Movel_estante_maleiro", x0, y0, x1, y1, 1.75, 2.45, "MW1", cM)
-caixa("Movel_estante_fundo", x0, y1 - 0.015, x1, y1, 0.85, 1.75, "MW1", cM)
+# estante do quarto: embutida no nicho da parede oeste, frente (x = 0) virada para o centro do quarto
+# (foto 04; vídeo 0:43–0:48). Armário com porta embaixo, 3 vãos abertos e maleiro em cima.
+x0, y0, x1, y1 = G["nicho_estante"]
+caixa("Movel_estante_armario", x0, y0, x1 - 0.005, y1, 0, 0.80, "MW1", cM)
+for z in (1.08, 1.38):
+    caixa(f"Movel_estante_prat_{z}", x0, y0, x1 - 0.01, y1, z, z + 0.025, "MW1", cM)
+caixa("Movel_estante_maleiro", x0, y0, x1 - 0.005, y1, 1.66, 2.25, "MW1", cM)
+caixa("Parede_estante_sobre", x0, y0, x1, y1, 2.25, H, "T1", cP, classifica=classifica_parede)
+g = 0.05  # guarnição (moldura) em volta do nicho
+caixa("Movel_estante_guarnicao_n", 0, y0 - g, 0.012, y0, 0, 2.25 + g, "MW1", cM)
+caixa("Movel_estante_guarnicao_s", 0, y1, 0.012, y1 + g, 0, 2.25 + g, "MW1", cM)
+caixa("Movel_estante_guarnicao_t", 0, y0 - g, 0.012, y1 + g, 2.25, 2.25 + g, "MW1", cM)
+for nome_, (za, zb) in {"armario": (0.03, 0.77), "maleiro": (1.69, 2.22)}.items():  # frestas das portas
+    for ya, yb in ((y0 + 0.02, y0 + 0.024), (y1 - 0.024, y1 - 0.02)):
+        caixa(f"Movel_estante_fresta_{nome_}_{ya:.2f}", -0.006, ya, -0.004, yb, za, zb, "ESCURO", cM)
+    for zz in (za, zb - 0.004):
+        caixa(f"Movel_estante_fresta_{nome_}_h{zz:.2f}", -0.006, y0 + 0.02, -0.004, y1 - 0.02, zz, zz + 0.004, "ESCURO", cM)
+cilindro("Movel_estante_puxador", -0.004 + 0.01, y1 - 0.08, 0.012, 0.012, 0.66, 0.68, "CROMO", cM)
 
 # prateleiras da sala (encostadas na parede norte da sala, frente para o sul)
 x0, y0, x1, y1 = mov["prateleiras"]
@@ -388,13 +397,110 @@ co = bpy.data.objects.new("Camera", cam); co.location = (0.45, -10.2, 1.65); co.
 colecao("Apoio").objects.link(co); cena.camera = co
 w = bpy.data.worlds.new("Mundo"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.75, 0.85, 0.95, 1); cena.world = w
 
+# ---------------------------------------------------------------- luz "assada" (bake) nos vértices
+# Dia: só a luz do céu, que entra pelas aberturas reais (varanda/cobogó, janelas) com rebatimentos.
+# Noite: só os plafons e a luz do ventilador. O sol entra em tempo real no site (sombras dinâmicas).
+# Resultado: irradiância (sem a cor do material) em dois atributos de cor por vértice:
+#   "DIA"  -> COLOR_0 no glTF     "_NOITE" -> atributo extra (_noite no three.js)
+# O site usa esses valores só na luz indireta (ver site/app.js).
+import bmesh
+import numpy as np
+
+BAKE_PASSO = float(os.environ.get("BAKE_PASSO", "0.12"))      # tamanho máx. de aresta (m) = resolução da luz
+BAKE_AMOSTRAS = int(os.environ.get("BAKE_AMOSTRAS", "256"))
+BAKE_SUAVIZAR = int(os.environ.get("BAKE_SUAVIZAR", "6"))     # passadas de média com os vizinhos (tira o ruído)
+SEM_BAKE = ("Fundo", "Vidro", "Box_vidro", "Teto_plafon", "Teto_ventilador_luz", "Movel_tomada")
+
+def subdividir(ob, L):
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    for _ in range(10):
+        longas = [e for e in bm.edges if e.calc_length() > L]
+        if not longas: break
+        bmesh.ops.subdivide_edges(bm, edges=longas, cuts=1, use_grid_fill=True)
+    bm.to_mesh(ob.data); bm.free()
+
+alvos = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith(SEM_BAKE)]
+for o in alvos:
+    subdividir(o, BAKE_PASSO)
+    for nome in ("DIA", "_NOITE"):
+        o.data.color_attributes.new(nome, "FLOAT_COLOR", "POINT")
+
+cena.render.engine = "CYCLES"; cena.cycles.device = "CPU"
+cena.cycles.samples = BAKE_AMOSTRAS; cena.cycles.max_bounces = 6; cena.cycles.diffuse_bounces = 4
+cena.render.bake.target = "VERTEX_COLORS"
+fundo_ob = bpy.data.objects["Fundo_arvores"]
+luz_mat = _mats["LUZ"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+
+def assar(attr):
+    for o in alvos:
+        o.data.color_attributes.active_color = o.data.color_attributes[attr]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in alvos: o.select_set(True)
+    bpy.context.view_layer.objects.active = alvos[0]
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="VERTEX_COLORS")
+
+# lajes provisórias (só para o cálculo): sem elas a luz do céu vaza por baixo do piso e por cima do teto
+cB = colecao("Bake_tmp")
+lajes = [caixa("Bake_contrapiso", -3, -3, 6, 13, -0.40, -0.03, "EXT", cB),
+         caixa("Bake_laje", -0.6, -0.2, 3.2, 10.7, H + 0.03, H + 0.40, "EXT", cB)]
+bg = w.node_tree.nodes["Background"]
+# dia: céu claro, sem sol, sem o painel de árvores (ele bloquearia o céu da fachada)
+fundo_ob.hide_render = True; so.hide_render = True; luz_mat.default_value = 0.0
+bg.inputs["Color"].default_value = (0.82, 0.90, 1.0, 1); bg.inputs["Strength"].default_value = 1.0
+assar("DIA")
+# noite: céu apagado, lâmpadas nos pontos de luz
+bg.inputs["Strength"].default_value = 0.0
+lamps = []
+for e in [o for o in bpy.data.objects if o.name.startswith("Luz_")]:
+    ld = bpy.data.lights.new(e.name + "_lamp", "POINT"); ld.energy = 45; ld.color = (1.0, 0.86, 0.68); ld.shadow_soft_size = 0.15
+    lo = bpy.data.objects.new(e.name + "_lamp", ld); lo.location = e.location; colecao("Apoio").objects.link(lo); lamps.append(lo)
+assar("_NOITE")
+for lo in lamps: bpy.data.objects.remove(lo)
+for ob_ in lajes: bpy.data.objects.remove(ob_)
+fundo_ob.hide_render = False; so.hide_render = False; luz_mat.default_value = EXTRA["LUZ"]["emissao"]
+bg.inputs["Color"].default_value = (0.75, 0.85, 0.95, 1); bg.inputs["Strength"].default_value = 1.0
+
+def suavizar(attr, passadas):
+    """Média com os vértices vizinhos (arestas): remove o ruído da amostragem do Cycles."""
+    for o in alvos:
+        me = o.data; nv = len(me.vertices)
+        e = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
+        at = me.color_attributes[attr]; c = np.empty(nv * 4, np.float32); at.data.foreach_get("color", c); c = c.reshape(-1, 4)
+        grau = np.bincount(e.ravel(), minlength=nv).astype(np.float32)[:, None]; grau[grau == 0] = 1
+        for _ in range(passadas):
+            s = np.zeros_like(c); np.add.at(s, e[:, 0], c[e[:, 1]]); np.add.at(s, e[:, 1], c[e[:, 0]])
+            c = 0.4 * c + 0.6 * s / grau
+        at.data.foreach_set("color", c.ravel())
+
+def normalizar(attr, piso, a=40.0):
+    """Exposição global: p98 -> 1, curva log (adaptação do olho) e um mínimo (luz ambiente)."""
+    suavizar(attr, BAKE_SUAVIZAR)
+    lum = []
+    for o in alvos:
+        c = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes[attr].data.foreach_get("color", c)
+        lum.append(c.reshape(-1, 4)[:, :3].mean(1))
+    ref = float(np.percentile(np.concatenate(lum), 98)) or 1.0
+    for o in alvos:
+        at = o.data.color_attributes[attr]
+        c = np.empty(len(o.data.vertices) * 4, np.float32); at.data.foreach_get("color", c); c = c.reshape(-1, 4)
+        x = np.clip(c[:, :3] / ref, 0, None)
+        c[:, :3] = np.clip(piso + (1 - piso) * np.log1p(a * x) / np.log1p(a), 0, 1.0); c[:, 3] = 1
+        at.data.foreach_set("color", c.ravel())
+    return ref
+ref_dia = normalizar("DIA", 0.30); ref_noite = normalizar("_NOITE", 0.10)
+for o in alvos:
+    o.data.color_attributes.active_color = o.data.color_attributes["DIA"]
+n_v = sum(len(o.data.vertices) for o in alvos)
+print(f"bake: {len(alvos)} objetos, {n_v} vértices, passo {BAKE_PASSO} m, {BAKE_AMOSTRAS} amostras, {BAKE_SUAVIZAR} suavizações (ref dia {ref_dia:.3f}, noite {ref_noite:.3f})")
+
 # ---------------------------------------------------------------- exportar
 blend = os.path.join(SAI, "apartamento.blend"); glb = os.path.join(SAI, "apartamento.glb")
 bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
 # texturas em WebP; as malhas são comprimidas depois com meshopt (o bpy do PyPI não traz Draco nem meshopt)
 bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_yup=True, export_apply=True,
                           export_lights=False, export_cameras=False, use_selection=False,
-                          export_image_format="WEBP", export_image_quality=85)
+                          export_image_format="WEBP", export_image_quality=85,
+                          export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_attributes=True)  # COLOR_0 = luz do dia; _NOITE = noite
 destino = os.path.join(WEB, "apartamento.glb")
 try:  # EXT_meshopt_compression via gltf-transform (Node.js); o site decodifica com o MeshoptDecoder do three.js
     subprocess.run(["npx", "--yes", "@gltf-transform/cli@4.5.1", "meshopt", glb, destino, "--level", "medium"],
