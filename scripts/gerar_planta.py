@@ -28,7 +28,7 @@ outer = box(-EXT, -EXT, W + EXT, 10.53 + EXT)
 # vãos que cortam parede (x0,y0,x1,y1)
 cuts = {
     "porta_entrada": (0.05, 10.50, 0.80, 10.70),
-    "porta_cozinha": (0.83, 9.45, 0.97, 10.15),
+    "porta_cozinha": (0.83, 9.28, 0.97, 9.98),
     "vao_hall_sala": (0.05, 9.10, 0.85, 9.26),
     "vao_sala_quarto": (0.88, 5.87, 1.91, 6.26),
     "porta_banheiro": (0.45, 2.27, 1.10, 2.43),
@@ -51,7 +51,7 @@ windows = [
 # ângulos em coords de tela (y para baixo)
 doors = [
     (0.80, 10.53, 0.75, 180, 270),   # entrada: dobradiça leste, abre para dentro do hall (norte)
-    (0.95, 9.45, 0.70, 90, 0),       # cozinha: dobradiça norte, abre para dentro da cozinha
+    (0.95, 9.28, 0.70, 90, 0),       # cozinha: dobradiça norte, abre para dentro da cozinha (folha encosta na parede norte)
     (1.10, 2.30, 0.65, 180, 270),    # banheiro: dobradiça leste, abre para dentro do banheiro (norte)
     (1.45, 2.30, 0.675, 0, 270),     # varanda folha esquerda (abre para a varanda)
     (2.80, 2.30, 0.675, 180, 270),   # varanda folha direita
@@ -64,8 +64,11 @@ fixtures = [
     (0.00, 1.55, 0.45, 2.05, "pia", "solid"),
     (0.10, 5.45, 0.82, 5.90, "estante embutida", "solid"),
     (2.00, 6.23, 2.50, 6.43, "prateleiras", "solid"),
-    (1.35, 9.98, 2.55, 10.53, "bancada granito", "solid"),
-    (1.35, 10.18, 2.55, 10.53, "", "dashed"),  # armário aéreo
+    # cozinha (v6, vídeo 0:04–0:18 + foto 09): bancada colada na parede OESTE (da porta),
+    # apoiada num pé na ponta leste; chão livre até a parede da janela (leste)
+    (0.95, 9.98, 1.90, 10.53, "bancada granito", "solid"),
+    (0.95, 10.18, 2.55, 10.53, "armario aereo", "dashed"),  # armário aéreo: parede sul inteira, de oeste a leste
+    (1.50, 10.41, 1.85, 10.53, "", "dashed"),  # prateleirinha acima da ponta da bancada
     (0.27, 9.68, 0.57, 9.98, "", "dashed"),    # alçapão
     (1.30, 0.45, 1.50, 0.85, "", "solid"),     # aquecedor a gás
 ]
@@ -80,12 +83,13 @@ def toilet():
 outlets = [  # (x,y, parede: N S L O)
     (2.85, 3.30, "L"), (2.85, 4.90, "L"), (0.00, 4.20, "O"),
     (0.60, 6.23, "N"), (2.85, 7.70, "L"), (0.00, 7.90, "O"),
-    (1.50, 10.53, "S"), (2.40, 10.53, "S"),
+    (1.55, 10.53, "S"), (2.25, 10.53, "S"),
 ]
 tv_points = [(2.85, 8.20, "L")]
-switches = [(0.86, 5.90), (0.86, 9.10), (0.97, 10.25), (1.12, 2.40), (2.85, 6.40)]
+switches = [(0.86, 5.90), (0.86, 9.10), (1.05, 9.23), (1.12, 2.40), (2.85, 6.40)]
 lights = [(1.425, 4.15, "fan"), (1.425, 7.68, "luz"), (1.20, 9.70, "luz"), (0.90, 1.95, "luz"), (0.42, 10.25, "luz")]
-water = [(1.38, 1.00, "torneira"), (0.57, 0.70, "ralo"), (0.95, 1.60, "ralo")]
+water = [(1.38, 1.00, "torneira"), (0.57, 0.70, "ralo"), (0.95, 1.60, "ralo"),
+         (1.32, 10.49, "torneira"), (2.50, 10.48, "prumada")]  # torneira de parede da cozinha; tubo vertical na quina SE
 
 # ---------- SVG ----------
 S = 115  # px por metro
@@ -101,7 +105,7 @@ A('<rect width="100%" height="100%" fill="#ffffff"/>')
 A('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern>'
   '<marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>')
 A(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>')
-A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v5 (15/12/2026)</text>')
+A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v6 (15/12/2026)</text>')
 
 # pisos
 for name, (x0, y0, x1, y1) in rooms.items():
@@ -164,7 +168,9 @@ A(f'<rect x="{X(tank[0]):.1f}" y="{Y(tank[1]):.1f}" width="{(tank[2]-tank[0])*S:
 A(f'<ellipse cx="{X(bx):.1f}" cy="{Y(by):.1f}" rx="{0.24*S:.1f}" ry="{0.18*S:.1f}" fill="#fff" stroke="#3b6ea5" stroke-width="1.3"/>')
 # cubas
 A(f'<ellipse cx="{X(0.22):.1f}" cy="{Y(1.80):.1f}" rx="{0.14*S:.1f}" ry="{0.18*S:.1f}" fill="none" stroke="#3b6ea5" stroke-width="1"/>')
-A(f'<rect x="{X(1.70):.1f}" y="{Y(10.08):.1f}" width="{0.50*S:.1f}" height="{0.35*S:.1f}" rx="4" fill="none" stroke="#3b6ea5" stroke-width="1"/>')
+A(f'<rect x="{X(1.22):.1f}" y="{Y(10.15):.1f}" width="{0.40*S:.1f}" height="{0.30*S:.1f}" rx="4" fill="none" stroke="#3b6ea5" stroke-width="1"/>')
+# porta-pano na parede norte da cozinha (junto ao interruptor)
+A(f'<line x1="{X(1.20):.1f}" y1="{Y(9.27):.1f}" x2="{X(1.70):.1f}" y2="{Y(9.27):.1f}" stroke="#3b6ea5" stroke-width="2.5"/>')
 
 # símbolos elétricos
 def outlet_sym(x, y, wall, color="#c0392b", tv=False):
@@ -179,7 +185,7 @@ def outlet_sym(x, y, wall, color="#c0392b", tv=False):
 for x, y, w in outlets: outlet_sym(x, y, w)
 for x, y, w in tv_points: outlet_sym(x, y, w, tv=True)
 for x, y in switches:
-    A(f'<text x="{X(x)+3:.1f}" y="{Y(y)+ (12 if y in (5.90, 9.10, 2.40) else 4):.1f}" font-size="11" font-weight="bold" fill="#d35400">S</text>')
+    A(f'<text x="{X(x)+3:.1f}" y="{Y(y)+ (12 if y in (5.90, 9.10, 2.40, 9.23) else 4):.1f}" font-size="11" font-weight="bold" fill="#d35400">S</text>')
 for x, y, kind in lights:
     cx, cy = X(x), Y(y)
     if kind == "fan":
@@ -193,6 +199,8 @@ for x, y, kind in water:
         A(f'<rect x="{cx-5:.1f}" y="{cy-5:.1f}" width="10" height="10" fill="none" stroke="#16a085" stroke-width="1.3"/><line x1="{cx-5:.1f}" y1="{cy:.1f}" x2="{cx+5:.1f}" y2="{cy:.1f}" stroke="#16a085"/>')
     elif kind == "torneira":
         A(f'<polygon points="{cx-5:.1f},{cy-6:.1f} {cx+7:.1f},{cy:.1f} {cx-5:.1f},{cy+6:.1f}" fill="#16a085"/>')
+    elif kind == "prumada":
+        A(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.5" fill="#16a085" stroke="#0e6655" stroke-width="1"/>')
 
 # rótulos dos cômodos
 def room_label(name, dims, x, y, sub=None):
@@ -214,7 +222,10 @@ tag(0.57, 0.40, "box (vidro de correr)", "middle")
 tag(1.55, 0.62, "aquecedor a gás", "start")
 tag(0.46, 5.38, "estante embutida", "middle")
 tag(2.25, 6.56, "prateleiras", "middle")
-tag(1.95, 9.93, "bancada + cuba", "middle")
+tag(1.425, 10.11, "bancada + cuba", "middle")
+tag(2.22, 10.08, "livre", "middle", "#5b6672")
+tag(2.22, 10.25, "armário", "middle")
+tag(2.22, 10.35, "aéreo ↑", "middle")
 
 # portas: rótulos
 tag(1.40, 6.08, "vão 1,03", "middle", "#ffffff")
@@ -231,6 +242,8 @@ hdim(0, 2.85, -0.45, "2,85")
 hdim(0, 0.85, 10.53 + 0.75, "0,85")
 hdim(0.95, 2.55, 10.53 + 0.75, "1,60")
 hdim(2.65, 3.00, 10.53 + 0.75, "~0,35")
+hdim(0.95, 1.90, 10.53 + 0.52, "bancada ≈0,95")
+hdim(1.90, 2.55, 10.53 + 0.52, "≈0,65")
 for y0, y1, t in [(0, 2.30, "2,30"), (2.40, 5.90, "3,50"), (6.23, 9.13, "2,90"), (9.23, 10.53, "1,30")]:
     vdim(y0, y1, -0.45, t)
 vdim(-EXT, 10.53 + EXT, -0.85, "total externo ≈ 10,83")
@@ -257,6 +270,8 @@ def line(t, col="#5b6672", sym=None):
             A(f'<circle cx="{cx}" cy="{cy}" r="7" fill="#fff" stroke="#e67e22" stroke-width="1.5"/><line x1="{cx-5}" y1="{cy-5}" x2="{cx+5}" y2="{cy+5}" stroke="#e67e22" stroke-width="1.3"/><line x1="{cx+5}" y1="{cy-5}" x2="{cx-5}" y2="{cy+5}" stroke="#e67e22" stroke-width="1.3"/>')
         elif sym == "torneira":
             A(f'<polygon points="{cx-5},{cy-6} {cx+7},{cy} {cx-5},{cy+6}" fill="#16a085"/>')
+        elif sym == "prumada":
+            A(f'<circle cx="{cx}" cy="{cy}" r="4.5" fill="#16a085" stroke="#0e6655" stroke-width="1"/>')
         elif sym == "ralo":
             A(f'<rect x="{cx-5}" y="{cy-5}" width="10" height="10" fill="none" stroke="#16a085" stroke-width="1.3"/><line x1="{cx-5}" y1="{cy}" x2="{cx+5}" y2="{cy}" stroke="#16a085"/>')
         elif sym == "marc":
@@ -281,6 +296,7 @@ line("interruptor", sym="S")
 line("ponto de luz no teto", sym="luz")
 line("torneira", sym="torneira")
 line("ralo", sym="ralo")
+line("tubulação vertical (prumada)", sym="prumada")
 line("marcenaria / louças", sym="marc")
 line("acima da cabeça (aéreo, alçapão)", sym="tracejado")
 line("janela", sym="janela")

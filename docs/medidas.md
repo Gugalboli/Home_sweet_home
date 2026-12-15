@@ -46,6 +46,16 @@
 | Porta do banheiro | ~0,65 | Baixa |
 | Porta dupla da varanda | 1,35 | Média |
 | Porta de entrada | ~0,75 | Baixa |
-| Porta da cozinha | ~0,70 | Baixa |
+| Porta da cozinha | ~0,70 (vão de y 9,28 a 9,98, dobradiça ao norte) | Baixa |
+
+### Cozinha (v6)
+| Elemento | Valor | Confiança | Fonte |
+|---|---|---|---|
+| Bancada de granito | x 0,95 → 1,90 (≈0,95 m), prof. 0,55, colada na parede oeste | Média (posição) / Baixa (comprimento) | Relato do Gustavo + vídeo 0:05, 0:15–0:18 + foto 09 |
+| Chão livre entre a bancada e a parede leste | ≈0,65 m | Baixa | Perspectiva na foto 09 e no quadro 0:17,5 (pé da bancada vs. base da parede da janela): deu 0,65 a 0,80 |
+| Armário aéreo | parede sul inteira (1,60), prof. ~0,35 | Média (extensão) / Baixa (prof.) | Vídeo 0:07–0:14 + foto 09: vai da parede da porta até a da janela |
+| Prateleirinha | acima da ponta leste da bancada, ~0,35 × 0,12 | Baixa | Vídeo 0:07, 0:18 + foto 09 |
+| Cuba inox | ~0,40 × 0,30, perto do meio da bancada | Baixa | Tamanho padrão |
+| Tubo vertical (prumada) | quina SE | Média (posição) | Foto 09 e vídeo 0:17 |
 | Altura das portas | 2,06 + bandeira | Alta |
 | Pé-direito | ~2,60 | Baixa |

@@ -8,6 +8,8 @@
 - [ ] Profundidade do banheiro e da varanda (±0,30 m).
 - [ ] Espessura real das paredes (hoje são valores padrão, exceto a de 33 cm).
 - [ ] Altura e peitoril das janelas basculantes (banheiro e cozinha) e do furo do ar-condicionado.
+- [ ] Comprimento exato da bancada da cozinha e do espaço livre (hoje ≈0,95 + ≈0,65). Saber se o espaço é para fogão ou geladeira e onde fica o ponto de gás.
+- [ ] Recorte/nicho alto na quina NE da cozinha, ao lado da janela (as medidas 64 / 15 / 21 / 39 cm da foto 03).
 - [ ] Se a torneira da varanda é ponto de máquina de lavar e se há tomada ali.
 
 ## Próximos passos

@@ -28,14 +28,14 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/historico.md` | Log de versões da planta |
 | `scripts/` | Gerador da planta + requirements |
 
-## Resumo do estado atual (v5, 15/12/2026)
+## Resumo do estado atual (v6, 15/12/2026)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada (norte, com árvores) para a entrada (sul):
 
 1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
 2. **Quarto**, 2,85 × 3,50
 3. **Parede de 33 cm** com vão aberto de 1,03 m
 4. **Sala**, 2,85 × 2,90
-5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30) + **vão técnico do prédio** (~0,35, na ponta leste)
+5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira) + **vão técnico do prédio** (~0,35, na ponta leste)
 
 Pé-direito estimado: 2,60 m. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
 
