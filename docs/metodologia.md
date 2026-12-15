@@ -54,3 +54,8 @@ Foram extraídos quadros a cada 1 a 2 s (`ffmpeg -vf fps=1/2,scale=512:-1,tile=4
 - Medir cada parede com trena no rodapé, em sentido horário, e anotar num croqui à mão.
 - Medir o pé-direito, as larguras de portas e janelas e a altura dos peitoris.
 - Com um iPhone Pro (LiDAR), escanear cada cômodo com um app baseado no RoomPlan (Polycam, Magicplan), que exporta a planta e o modelo 3D.
+
+## 8. Cores e acabamentos (v7)
+- As cores saem da **mediana dos pixels** de áreas sem sombra forte, com **balanço de branco** feito pela parede ou pelo teto brancos da mesma imagem. Os detalhes e a tabela bruto → corrigido estão em `docs/acabamentos.md`.
+- Os formatos (largura das réguas, tamanho de azulejo e de placa) são **estimativas visuais**: confiança baixa.
+- A direção das réguas foi lida pelas linhas do piso em cada foto: N-S em quarto, varanda, sala e hall, e L-O na cozinha.

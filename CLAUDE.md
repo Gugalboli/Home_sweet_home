@@ -7,7 +7,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 - Responda em **português do Brasil**, de forma concisa, direta e acionável.
 - **Fonte única da geometria:** `scripts/gerar_planta.py`. Toda mudança de medida, porta, móvel ou ponto elétrico é feita nesse script, e depois você regenera os arquivos:
   `pip install -r scripts/requirements.txt && python scripts/gerar_planta.py`
-  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`.
+  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender).
 - Antes de sobrescrever `blueprints/atual/`, copie a versão anterior para `blueprints/historico/vN_AAAA-MM-DD/` e registre a mudança em `docs/historico.md`.
 - Depois de gerar, **abra o PNG e confira** se há rótulos sobrepostos.
 - Não invente medida. Toda medida nova entra em `docs/medidas.md` com a **fonte** e a **confiança** (alta / média / baixa).
@@ -25,10 +25,11 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/metodologia.md` | Como as medidas foram extraídas e normalizadas |
 | `docs/medidas.md` | Tabela de medidas brutas → normalizadas, com fonte e confiança |
 | `docs/pendencias.md` | Dúvidas em aberto e próximos passos |
+| `docs/acabamentos.md` | Pisos, paredes, marcenaria e cores (com hex, fonte e confiança) |
 | `docs/historico.md` | Log de versões da planta |
 | `scripts/` | Gerador da planta + requirements |
 
-## Resumo do estado atual (v6, 15/12/2026)
+## Resumo do estado atual (v7, 15/12/2026)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada (norte, com árvores) para a entrada (sul):
 
 1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
@@ -37,10 +38,12 @@ Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. 
 4. **Sala**, 2,85 × 2,90
 5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira) + **vão técnico do prédio** (~0,35, na ponta leste)
 
+Acabamentos: piso vinílico amadeirado greige no quarto e na varanda; mais escuro (marrom-taupe) na sala e no hall; réguas L-O na cozinha; cerâmica branca no banheiro. Paredes brancas, com azulejo branco na cozinha e no banheiro. Ver `docs/acabamentos.md`.
+
 Pé-direito estimado: 2,60 m. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
 
 ## Convenções
 - Medidas **internas**, em **metros**, com vírgula decimal nos textos.
 - Coordenadas no script: `x` = leste (0 na face interna da parede oeste); `y` = sul (0 na face interna da fachada).
 - Paredes: externas com 0,15 m e internas com 0,10 m (estimadas). A parede entre sala e quarto tem 0,33 m (medida).
-- Camadas do DXF: PAREDES, PORTAS, JANELAS, MOBILIARIO, ELETRICA, HIDRAULICA, TEXTO, COMODOS.
+- Camadas do DXF: PAREDES, PORTAS, JANELAS, MOBILIARIO, ELETRICA, HIDRAULICA, TEXTO, COMODOS, ACABAMENTOS.
