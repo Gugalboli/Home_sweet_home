@@ -1,0 +1,17 @@
+# Pendências
+
+## Dúvidas em aberto
+- [ ] Largura real do **vão técnico** e se ele ocupa toda a profundidade da cozinha ou só um trecho junto à sala.
+- [ ] Posição exata de **tomadas e interruptores** (hoje só a parede está certa).
+- [ ] **Pé-direito** real (estimado em 2,60 m).
+- [ ] Larguras das portas (entrada, cozinha, banheiro). Hoje são valores padrão.
+- [ ] Profundidade do banheiro e da varanda (±0,30 m).
+- [ ] Espessura real das paredes (hoje são valores padrão, exceto a de 33 cm).
+- [ ] Altura e peitoril das janelas basculantes (banheiro e cozinha) e do furo do ar-condicionado.
+- [ ] Se a torneira da varanda é ponto de máquina de lavar e se há tomada ali.
+
+## Próximos passos
+1. Validar a planta v5 com o Gustavo e com a namorada, que também esteve na visita.
+2. Importar o DXF no SketchUp ou no Blender e extrudar as paredes até 2,60 m.
+3. Modelar portas, janelas e marcenaria fixa.
+4. Planejar o layout de mobília (cama, sofá, mesa, geladeira, máquina de lavar) sobre a planta.

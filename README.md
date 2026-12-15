@@ -1,0 +1,17 @@
+# Home Sweet Home
+
+Planta baixa do apartamento quarto e sala no Jardim Botânico (RJ), reconstruída a partir de fotos, medições do app Medida do iPhone e um vídeo da visita. O objetivo é renderizar o apartamento em 3D.
+
+![Planta atual](blueprints/atual/planta_apartamento.png)
+
+- Planta atual: `blueprints/atual/` (SVG, PNG e DXF em metros)
+- Como as medidas foram obtidas: [`docs/metodologia.md`](docs/metodologia.md)
+- Tabela de medidas: [`docs/medidas.md`](docs/medidas.md)
+- Contexto para o Claude: [`CLAUDE.md`](CLAUDE.md)
+
+Para regenerar:
+
+```bash
+pip install -r scripts/requirements.txt
+python scripts/gerar_planta.py
+```
