@@ -51,6 +51,8 @@ Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `P
 - O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 
 ## Publicação (Cloudflare Workers, automática)
+**Site no ar:** https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev. Primeiro deploy em 15/12/2026, com a URL *Production* `workers.dev` ligada em *Settings → Domains & Routes*.
+
 - O projeto **`home-sweet-home`** (Workers & Pages) está ligado a este repositório pela integração Git. **Todo push na `main` publica sozinho.**
 - Configuração no painel:
   - Build command: *None*
@@ -63,7 +65,5 @@ Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `P
 - `site/_headers` define o cache: `vendor/` imutável e `modelo/` por 5 min.
 - **Privacidade:** o endereço `*.workers.dev` é público para quem tiver o link. Para restringir, use o Cloudflare Access (Zero Trust, gratuito até 50 usuários).
 
-## Próximos passos
-1. **Mobília:** catálogo de móveis (cama, sofá, mesa, geladeira, máquina de lavar) que dá para arrastar, girar e salvar layouts no navegador.
-2. Medir com trena as alturas que faltam (pé-direito, janelas, bandeiras) e substituir as estimativas.
-3. Melhorar o render: iluminação "assada" (bake) no Blender para luz e sombras mais realistas no site.
+## Próximos passos (melhorias do 3D)
+Ver a lista priorizada em `docs/pendencias.md`, seção "Melhorias do modelo 3D".

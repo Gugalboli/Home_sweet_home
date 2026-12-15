@@ -15,8 +15,16 @@
 - [ ] Tamanho real das réguas do piso e dos azulejos, e cores sob luz neutra (hoje vêm de fotos com HDR).
 - [ ] Se a torneira da varanda é ponto de máquina de lavar e se há tomada ali.
 
+## Melhorias do modelo 3D (a priorizar com o Gustavo)
+1. **Realismo de luz:** iluminação e sombras "assadas" (bake) no Blender, com luz do sol pela varanda e sombras de contato nos cantos (AO).
+2. **Detalhes que faltam:** batentes e guarnições das portas, maçanetas, folha da veneziana com palhetas reais, tela de proteção da varanda, rejunte em relevo, puxadores, interruptores, ducha do box, registro do gás, porta-pano, ralos.
+3. **Mobília e decoração:** catálogo de móveis para arrastar e girar, trocar cores de parede e de piso, salvar e comparar layouts e medir distâncias.
+4. **Navegação:** colisão mais suave, sentar e agachar, tela cheia, óculos VR (WebXR) e um tour guiado pelos cômodos.
+5. **Fidelidade:** confirmar alturas (pé-direito, janelas, bandeiras, aéreo) e a vista real da varanda.
+
 ## Próximos passos
-1. Validar a planta v5 com o Gustavo e com a namorada, que também esteve na visita.
-2. Importar o DXF no SketchUp ou no Blender e extrudar as paredes até 2,60 m.
-3. Modelar portas, janelas e marcenaria fixa.
-4. Planejar o layout de mobília (cama, sofá, mesa, geladeira, máquina de lavar) sobre a planta.
+- [x] Modelo 3D no Blender: paredes até 2,60, portas, janelas e marcenaria (v8).
+- [x] Site 3D publicado no Cloudflare (15/12/2026).
+- [ ] Validar a planta (v8) e o site com o Gustavo e com a namorada, que também esteve na visita.
+- [ ] Melhorias do modelo 3D (lista acima).
+- [ ] Planejar o layout de mobília (cama, sofá, mesa, geladeira, máquina de lavar) no site.
