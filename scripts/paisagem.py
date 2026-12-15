@@ -213,20 +213,8 @@ def camada_perto(seed=3):
     return t.final()
 
 
-def rede(n=512, tam=0.50, malha=0.05, fio=0.003):
-    """Tela de proteção de nylon branca em losangos (RGBA; alpha = fio). Repete sem emenda a cada `tam` m."""
-    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) * (tam / n)
-    f1, f2 = (xx + yy) / malha, (xx - yy) / malha
-    dist = np.minimum(np.abs(f1 - np.round(f1)), np.abs(f2 - np.round(f2))) * malha / math.sqrt(2)
-    a = np.clip(1.5 - dist / (fio / 2), 0, 1)
-    img = np.zeros((n, n, 4), np.float32)
-    img[..., :3] = np.array([242, 242, 238]); img[..., 3] = a * 255
-    return img
-
-
 if __name__ == "__main__":  # prévia: python scripts/paisagem.py <pasta>
     import sys
     pasta = sys.argv[1] if len(sys.argv) > 1 else "."
     for nome, f in [("longe", camada_longe), ("meio", camada_meio), ("perto", camada_perto)]:
         Image.fromarray(f().astype(np.uint8)).save(f"{pasta}/arvores_{nome}.png")
-    Image.fromarray(rede().astype(np.uint8)).save(f"{pasta}/rede.png")

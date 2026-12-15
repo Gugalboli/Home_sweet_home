@@ -21,7 +21,7 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 **Vão técnico (shaft):** espaço pequeno do prédio entre a sala e a cozinha, na ponta leste. É onde fica a condensadora do ar-condicionado.
 
 **Sala:**
-- Piso mais escuro que o do quarto.
+- Piso igual ao do quarto (decisão do Gustavo, v11; nas fotos ele parecia mais escuro).
 - Plafon no teto.
 - Ponto de TV/cabo.
 - Prateleiras fixas na parede do vão, à direita.
@@ -40,7 +40,7 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 
 **Varanda / área de serviço:**
 - Aquecedor a gás na parede esquerda (oeste), com uma torneira embaixo (possível ponto de máquina).
-- Mureta branca de ~1 m com um painel de cobogó (12 × 5 furos) encostado na parede direita, peitoril e tela de proteção branca até a viga. Vista para as árvores: flamboyant na frente, araucária alta e uma árvore de flores amarelas (fotos de 15/12).
+- Mureta branca de ~1 m com um painel de cobogó (12 × 5 furos) encostado na parede direita, peitoril e tela de proteção branca até a viga (a tela fica fora do modelo 3D, a pedido do Gustavo). Vista para as árvores: flamboyant na frente, araucária alta e uma árvore de flores amarelas (fotos de 15/12).
 - Porta para o quarto com 3 folhas que abrem para a varanda: 2 dobráveis à esquerda e 1 à direita.
 - Na parede direita **não há porta**. O único acesso é pelo quarto.
 
@@ -55,3 +55,5 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 8. A estante do quarto fica **virada para o centro do quarto**, embutida na parede oeste.
 9. As medições do app Medida podem ter erro. Quando houver conflito, **normalize com estimativa coerente**.
 10. A porta da varanda tem **3 folhas**: à esquerda, 2 peças unidas por dobradiça (dobráveis); à direita, 1 peça (fotos de 15/12).
+11. O piso é **o mesmo do quarto em todo o apartamento**, menos o banheiro (v11).
+12. A **tela de proteção** da varanda **não entra** no modelo 3D (v11).

@@ -1,5 +1,5 @@
 {
- "versao": "v10",
+ "versao": "v11",
  "unidades": "metros",
  "eixos": "x = leste, y = sul (planta); z = altura",
  "pe_direito": 2.6,
@@ -562,11 +562,6 @@
    "z1": 1.0,
    "beiral_dentro": 0.02,
    "beiral_fora": 0.03
-  },
-  "tela": {
-   "z0": 1.0,
-   "z1": 2.35,
-   "malha": 0.05
   }
  },
  "portas": [

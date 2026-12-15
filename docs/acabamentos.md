@@ -30,18 +30,17 @@ Amostras brutas → corrigidas (para referência):
 | Cômodo | Piso | Paredes | Teto | Rodapé | Outros |
 |---|---|---|---|---|---|
 | **Quarto** | PV1, réguas no sentido N-S | T1 | TT | RD | Estante embutida MW1 (interior do armário de baixo MW2); ventilador branco de 3 pás com luz; um interruptor com placa bege/madeira ao lado da estante |
-| **Varanda / A.S.** | PV1, N-S (o mesmo do quarto) | T2 (textura) | TT | RD | Mureta CB1 (alvenaria branca com painel de cobogó 12 × 5) + tela de proteção RE1; batente externo creme; aquecedor a gás branco com duto de alumínio |
+| **Varanda / A.S.** | PV1, N-S (o mesmo do quarto) | T2 (textura) | TT | RD | Mureta CB1 (alvenaria branca com painel de cobogó 12 × 5) (a tela de proteção das fotos fica fora do modelo, pedido do Gustavo); batente externo creme; aquecedor a gás branco com duto de alumínio |
 | **Banheiro** | CR1, placas ~45 × 45 | AZ2 até o teto | TT, com grelha de exaustão | — | Bancada MB1 com cuba branca; vaso branco com caixa acoplada; box de vidro incolor de correr com soleira branca; janela JN1 |
-| **Sala** | PV2 (mais escuro), N-S | T1 | TT, plafon | RD | Prateleiras MW1 |
-| **Hall** | PV2, N-S | T1 | TT, alçapão (a tampa não aparece na foto 08) | RD | Porta de entrada PD1 |
-| **Cozinha** | PV2 (o mesmo da sala, confirmado pelo Gustavo), réguas no sentido L-O | AZ1 nas paredes norte e sul, até o teto (confiança média). Parede leste (da janela) **pintada, T1** | TT, plafon | — | Bancada GR1 com espelho e pé tubular branco; cuba INX; aéreo e prateleirinha MW1; janela JN1; porta-pano e torneira cromados |
+| **Sala** | PV1 (o mesmo do quarto, v11), N-S | T1 | TT, plafon | RD | Prateleiras MW1 |
+| **Hall** | PV1, N-S | T1 | TT, alçapão (a tampa não aparece na foto 08) | RD | Porta de entrada PD1 |
+| **Cozinha** | PV1 (o mesmo do resto do apartamento, v11), réguas no sentido L-O | AZ1 nas paredes norte e sul, até o teto (confiança média). Parede leste (da janela) **pintada, T1** | TT, plafon | — | Bancada GR1 com espelho e pé tubular branco; cuba INX; aéreo e prateleirinha MW1; janela JN1; porta-pano e torneira cromados |
 
 ## Materiais
 
 | Código | Material | Cor base | Secundária | Formato | Confiança |
 |---|---|---|---|---|---|
 | PV1 | Vinílico amadeirado cinza-claro (greige) | #ABA59C | #8F8980 (veio) | Réguas ~0,20 × 1,20, juntas desencontradas | Cor média, formato baixa |
-| PV2 | Vinílico amadeirado marrom-taupe (sala, hall e cozinha) | #7F705B | #5F5242 | Idem | Cor média, formato baixa |
 | CR1 | Cerâmica branco-gelo acetinada | #E4E1D6 | #C9C6BD (rejunte) | ~0,45 × 0,45 | Cor média, formato baixa |
 | T1 | Pintura acrílica branca fosca | #F1F0EB | — | Liso | Alta |
 | T2 | Textura acrílica branca (grafiato fino) | #ECEBE6 | — | Textura fina | Média |
@@ -56,7 +55,6 @@ Amostras brutas → corrigidas (para referência):
 | PD1 | Porta de entrada e batente em madeira marrom-escura | #3B2B25 | — | ~0,75 × 2,10 | Média |
 | PD2 | Portas internas brancas com almofadas | #F0EFEA | — | Maçaneta cromada | Alta |
 | PD3 | Porta da varanda branca: vidro em cima (folha direita jateada), veneziana embaixo + bandeira | #F0EFEA | — | 1,35 (3 folhas: 2 dobráveis à esquerda + 1 à direita) × 2,06 + bandeira | Alta |
-| RE1 | Tela de proteção de nylon branca, losangos de ~5 cm | #F4F4F2 | — | do peitoril à viga | Alta |
 | JN1 | Basculante de alumínio branco | #F2F2F0 | — | Alta, na cozinha e no banheiro | Alta |
 | CB1 | Cobogó de concreto pintado de branco-gelo | #D9D7D2 | — | Furos quadrados ~8 cm | Média |
 | INX | Cuba de inox escovado | #B8B8B5 | — | ~0,40 × 0,30 | Alta |
@@ -67,3 +65,5 @@ Amostras brutas → corrigidas (para referência):
 - **Paredes:** são quase todas brancas. O que vai dar realismo é a **iluminação**: sol da manhã pela varanda (leste-sudeste) e plafons de luz branca-quente.
 - **Azulejos:** normal map de grade com rejunte de ~2 mm.
 - **Granito:** textura de ruído (Voronoi + Noise) sobre #A88F76 com grãos #3B3029 e brancos.
+
+**v11:** o Gustavo pediu o piso do quarto (PV1) em todo o apartamento, menos o banheiro. As fotos mostravam a sala, o hall e a cozinha mais escuros (antigo PV2, #7F705B), talvez pelo HDR do celular; vale a decisão do Gustavo.

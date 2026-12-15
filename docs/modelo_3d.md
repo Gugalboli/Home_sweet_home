@@ -35,7 +35,7 @@ e abra <http://localhost:8000>.
   - estante embutida do quarto, prateleiras da sala;
   - na cozinha: bancada de granito com pé, cuba inox, armário aéreo e prateleirinha;
   - no banheiro: box de vidro, pia de mármore e vaso;
-  - na varanda: aquecedor com duto, mureta com painel de cobogó (furos em geometria real, base inclinada), peitoril, rodapé e tela de proteção (textura com transparência);
+  - na varanda: aquecedor com duto, mureta com painel de cobogó (furos em geometria real, base inclinada), peitoril e rodapé (a tela de proteção fica de fora, pedido do Gustavo);
   - tomadas, plafons e ventilador de teto.
 - **Entorno simples:** corredor do prédio (paredes amarelas), vão técnico com a condensadora e a **vista da varanda**: 3 planos de árvores pintadas por `scripts/paisagem.py` (6, 16 e 32 m da fachada; flamboyant, araucária, árvore de flor amarela, mata e prédios), desenhados no site sem luz da cena, mais um céu em degradê.
 

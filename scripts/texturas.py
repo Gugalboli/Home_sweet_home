@@ -10,8 +10,8 @@ from PIL import Image
 RNG = np.random.default_rng(42)
 
 # material -> tamanho (m) que a textura cobre no mundo
-TAM_MUNDO = {"PV1": 1.20, "PV2": 1.20, "CR1": 0.90, "AZ1": 0.60, "AZ2": 1.20, "GR1": 0.40,
-             "T2": 0.50, "CB1": 0.50, "MB1": 0.60, "REDE": 0.50}
+TAM_MUNDO = {"PV1": 1.20, "CR1": 0.90, "AZ1": 0.60, "AZ2": 1.20, "GR1": 0.40,
+             "T2": 0.50, "CB1": 0.50, "MB1": 0.60}
 
 
 def _rgb(h):
@@ -118,7 +118,6 @@ def gerar_todas(materiais, pasta):
         ext = "png" if arr.shape[2] == 4 else "jpg"  # JPEG onde não há transparência (glb menor)
         c = os.path.join(pasta, f"{cod}.{ext}"); _salvar(arr, c); arqs[cod] = c
     put("PV1", reguas(m["PV1"]["hex"], m["PV1"]["hex2"]))
-    put("PV2", reguas(m["PV2"]["hex"], m["PV2"]["hex2"]))
     put("CR1", grade(m["CR1"]["hex"], m["CR1"]["hex2"], 512, 0.90, 0.45, 0.45))
     put("AZ1", grade(m["AZ1"]["hex"], m["AZ1"]["hex2"], 512, 0.60, 0.30, 0.20))
     put("AZ2", grade(m["AZ2"]["hex"], m["AZ2"]["hex2"], 1024, 1.20, 0.40, 0.30))
@@ -127,7 +126,6 @@ def gerar_todas(materiais, pasta):
     put("MB1", marmore(m["MB1"]["hex"], m["MB1"]["hex2"]))
     put("CB1", textura_parede(m["CB1"]["hex"], forca=0.03))  # mureta lisa; os furos do cobogó são geometria (v10)
     import paisagem
-    put("REDE", paisagem.rede())
     for nome, f in [("perto", paisagem.camada_perto), ("meio", paisagem.camada_meio), ("longe", paisagem.camada_longe)]:
         put(f"ARVORES_{nome.upper()}", f())
     return arqs
