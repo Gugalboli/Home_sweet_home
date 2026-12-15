@@ -2,7 +2,7 @@
 <rect width="100%" height="100%" fill="#ffffff"/>
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern><marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>
 <text x="170" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>
-<text x="170" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v7 (15/12/2026)</text>
+<text x="170" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v8 (15/12/2026)</text>
 <rect x="170.0" y="175.0" width="132.2" height="264.5" fill="#eef3f7"/>
 <rect x="319.5" y="175.0" width="178.2" height="264.5" fill="#eef3f7"/>
 <rect x="170.0" y="451.0" width="327.8" height="402.5" fill="#f6f3ee"/>
@@ -20,8 +20,8 @@
 <line x1="187.2" y1="166.4" x2="285.0" y2="166.4" stroke="#1d2733" stroke-width="1"/>
 <rect x="463.2" y="1261.8" width="11.5" height="69.0" fill="#ffffff" stroke="#1d2733" stroke-width="1"/>
 <line x1="469.0" y1="1261.8" x2="469.0" y2="1330.8" stroke="#1d2733" stroke-width="1"/>
-<line x1="262.0" y1="1385.9" x2="262.0" y2="1299.7" stroke="#1d2733" stroke-width="2"/>
-<path d="M175.8,1385.9 A86.2,86.2 0 0 1 262.0,1299.7" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="175.8" y1="1385.9" x2="175.7" y2="1299.7" stroke="#1d2733" stroke-width="2"/>
+<path d="M262.0,1385.9 A86.2,86.2 0 0 0 175.7,1299.7" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
 <line x1="279.2" y1="1242.2" x2="359.8" y2="1242.2" stroke="#1d2733" stroke-width="2"/>
 <path d="M279.2,1322.7 A80.5,80.5 0 0 0 359.8,1242.2" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
 <line x1="296.5" y1="439.5" x2="296.5" y2="364.8" stroke="#1d2733" stroke-width="2"/>

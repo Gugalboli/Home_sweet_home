@@ -10,8 +10,8 @@
 - [ ] Altura e peitoril das janelas basculantes (banheiro e cozinha) e do furo do ar-condicionado.
 - [ ] Comprimento exato da bancada da cozinha e do espaço livre (hoje ≈0,95 + ≈0,65). Saber se o espaço é para fogão ou geladeira e onde fica o ponto de gás.
 - [ ] Recorte/nicho alto na quina NE da cozinha, ao lado da janela (as medidas 64 / 15 / 21 / 39 cm da foto 03).
-- [ ] Acabamento da parede leste da cozinha (a da janela): azulejo ou pintura.
-- [ ] Se o piso da cozinha (PV3) é o mesmo da sala e do hall (PV2), só com outra luz.
+- [ ] Se a cozinha tem mesmo azulejo nas paredes norte e sul. O vídeo (0:12–0:17) mostra juntas, mas o Gustavo não tem certeza.
+- [ ] Alturas do modelo 3D sem medição: topo dos vãos (2,10–2,20), bandeiras (até 2,45), janelas altas, aéreo da cozinha (1,60–2,40) e estante (até 2,45).
 - [ ] Tamanho real das réguas do piso e dos azulejos, e cores sob luz neutra (hoje vêm de fotos com HDR).
 - [ ] Se a torneira da varanda é ponto de máquina de lavar e se há tomada ali.
 

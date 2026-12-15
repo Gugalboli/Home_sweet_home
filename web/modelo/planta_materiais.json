@@ -1,0 +1,278 @@
+{
+  "versao": "v7",
+  "data": "2026-12-15",
+  "unidades": "metros",
+  "materiais": {
+    "PV1": {
+      "nome": "Piso vinílico amadeirado cinza-claro (greige)",
+      "hex": "#ABA59C",
+      "hex2": "#8F8980",
+      "acabamento": "fosco",
+      "rugosidade": 0.6,
+      "formato": "réguas ~0,20 × 1,20 m, juntas desencontradas",
+      "confianca": "cor média; formato baixa",
+      "fonte": "fotos 01, 02, 04; vídeo 0:44–0:55"
+    },
+    "PV2": {
+      "nome": "Piso vinílico amadeirado marrom-taupe (sala, hall e cozinha)",
+      "hex": "#7F705B",
+      "hex2": "#5F5242",
+      "acabamento": "fosco",
+      "rugosidade": 0.6,
+      "formato": "réguas ~0,20 × 1,20 m, juntas desencontradas",
+      "confianca": "cor média; formato baixa",
+      "fonte": "fotos 05, 06, 08, 09, 10; vídeo 0:04–0:30 (cozinha = mesmo piso, confirmado pelo Gustavo)"
+    },
+    "CR1": {
+      "nome": "Piso cerâmico branco-gelo (banheiro)",
+      "hex": "#E4E1D6",
+      "hex2": "#C9C6BD",
+      "acabamento": "acetinado",
+      "rugosidade": 0.35,
+      "formato": "placas ~0,45 × 0,45 m, rejunte cinza-claro",
+      "confianca": "cor média; formato baixa",
+      "fonte": "foto 07; vídeo 1:06–1:10"
+    },
+    "T1": {
+      "nome": "Pintura acrílica branca fosca",
+      "hex": "#F1F0EB",
+      "acabamento": "fosco",
+      "rugosidade": 0.9,
+      "formato": "liso",
+      "confianca": "alta",
+      "fonte": "todas as fotos"
+    },
+    "T2": {
+      "nome": "Textura acrílica branca (grafiato fino) — varanda",
+      "hex": "#ECEBE6",
+      "acabamento": "fosco texturizado",
+      "rugosidade": 0.95,
+      "formato": "textura fina",
+      "confianca": "média",
+      "fonte": "foto 02; vídeo 0:55–1:03"
+    },
+    "TT": {
+      "nome": "Teto pintado branco",
+      "hex": "#F6F6F3",
+      "acabamento": "fosco",
+      "rugosidade": 0.9,
+      "formato": "liso",
+      "confianca": "alta",
+      "fonte": "todas as fotos"
+    },
+    "AZ1": {
+      "nome": "Azulejo branco (cozinha)",
+      "hex": "#EEEDE7",
+      "hex2": "#D6D4CC",
+      "acabamento": "brilhante",
+      "rugosidade": 0.15,
+      "formato": "retangular horizontal ~0,20 × 0,30 m, até o teto (paredes norte e sul)",
+      "confianca": "média: juntas visíveis no vídeo 0:12–0:17, mas o Gustavo não tem certeza; formato baixa",
+      "fonte": "foto 09; vídeo 0:07–0:18"
+    },
+    "AZ2": {
+      "nome": "Azulejo branco (banheiro)",
+      "hex": "#F0EFEA",
+      "hex2": "#D9D7D0",
+      "acabamento": "brilhante",
+      "rugosidade": 0.1,
+      "formato": "retangular horizontal ~0,30 × 0,40 m, até o teto",
+      "confianca": "cor alta; formato baixa",
+      "fonte": "foto 07; vídeo 1:06–1:10"
+    },
+    "RD": {
+      "nome": "Rodapé branco",
+      "hex": "#F3F2EE",
+      "acabamento": "semibrilho",
+      "rugosidade": 0.4,
+      "formato": "altura ~0,07 m",
+      "confianca": "média",
+      "fonte": "fotos 01, 04, 05, 02"
+    },
+    "GR1": {
+      "nome": "Granito bege-marrom salpicado (bancada da cozinha)",
+      "hex": "#A88F76",
+      "hex2": "#3B3029",
+      "acabamento": "polido",
+      "rugosidade": 0.1,
+      "formato": "tampo 2 cm + espelho ~0,10 m; pé tubular branco",
+      "confianca": "média",
+      "fonte": "vídeo 0:05–0:18; foto 09"
+    },
+    "MB1": {
+      "nome": "Mármore branco (bancada do banheiro)",
+      "hex": "#ECEAE4",
+      "hex2": "#C8C6C0",
+      "acabamento": "polido",
+      "rugosidade": 0.1,
+      "formato": "tampo com cuba de embutir",
+      "confianca": "média",
+      "fonte": "foto 07; vídeo 1:07"
+    },
+    "MW1": {
+      "nome": "Marcenaria pintada branca (estante, maleiro, aéreo, prateleiras)",
+      "hex": "#EEEDE8",
+      "acabamento": "semibrilho",
+      "rugosidade": 0.4,
+      "formato": "portas lisas, puxador botão",
+      "confianca": "alta",
+      "fonte": "foto 04, 09; vídeo 0:07–0:14, 0:40–0:47"
+    },
+    "MW2": {
+      "nome": "Interior do armário inferior da estante (madeira marrom-avermelhada)",
+      "hex": "#5A2A1E",
+      "acabamento": "verniz",
+      "rugosidade": 0.5,
+      "formato": "—",
+      "confianca": "baixa",
+      "fonte": "vídeo 0:44–0:46"
+    },
+    "PD1": {
+      "nome": "Porta de entrada em madeira marrom-escura (e batente)",
+      "hex": "#3B2B25",
+      "acabamento": "verniz/esmalte",
+      "rugosidade": 0.45,
+      "formato": "folha ~0,75 × 2,10 m",
+      "confianca": "média",
+      "fonte": "vídeo 0:00–0:03"
+    },
+    "PD2": {
+      "nome": "Portas internas brancas com almofadas (cozinha, banheiro)",
+      "hex": "#F0EFEA",
+      "acabamento": "esmalte semibrilho",
+      "rugosidade": 0.35,
+      "formato": "almofadas retangulares; maçaneta cromada",
+      "confianca": "alta",
+      "fonte": "fotos 03, 07"
+    },
+    "PD3": {
+      "nome": "Porta da varanda: 2 folhas brancas, vidro em cima, veneziana embaixo + bandeira de vidro",
+      "hex": "#F0EFEA",
+      "acabamento": "esmalte",
+      "rugosidade": 0.35,
+      "formato": "1,35 m (2 folhas), altura 2,06 + bandeira",
+      "confianca": "alta",
+      "fonte": "fotos 01, 02, 04; vídeo 0:54–0:57"
+    },
+    "JN1": {
+      "nome": "Janelas basculantes de alumínio branco",
+      "hex": "#F2F2F0",
+      "acabamento": "pintura eletrostática",
+      "rugosidade": 0.3,
+      "formato": "cozinha e banheiro, altas",
+      "confianca": "alta",
+      "fonte": "foto 09, 07"
+    },
+    "CB1": {
+      "nome": "Parapeito de cobogó de concreto pintado branco-gelo",
+      "hex": "#D9D7D2",
+      "acabamento": "fosco",
+      "rugosidade": 0.9,
+      "formato": "blocos com furos quadrados ~8 cm; tela de proteção branca acima",
+      "confianca": "média",
+      "fonte": "foto 02; vídeo 0:56–0:59"
+    },
+    "INX": {
+      "nome": "Cuba inox escovado (cozinha)",
+      "hex": "#B8B8B5",
+      "acabamento": "escovado",
+      "rugosidade": 0.3,
+      "formato": "~0,40 × 0,30",
+      "confianca": "alta",
+      "fonte": "vídeo 0:05–0:09"
+    },
+    "LC1": {
+      "nome": "Louças brancas (vaso, cuba do banheiro) e metais cromados",
+      "hex": "#F7F7F5",
+      "acabamento": "brilhante",
+      "rugosidade": 0.05,
+      "formato": "—",
+      "confianca": "alta",
+      "fonte": "foto 07"
+    }
+  },
+  "piso_por_comodo": {
+    "quarto": {
+      "material": "PV1",
+      "direcao_reguas": "NS"
+    },
+    "varanda": {
+      "material": "PV1",
+      "direcao_reguas": "NS"
+    },
+    "sala": {
+      "material": "PV2",
+      "direcao_reguas": "NS"
+    },
+    "hall": {
+      "material": "PV2",
+      "direcao_reguas": "NS"
+    },
+    "cozinha": {
+      "material": "PV2",
+      "direcao_reguas": "LO"
+    },
+    "banheiro": {
+      "material": "CR1",
+      "direcao_reguas": "grade"
+    }
+  },
+  "parede_por_comodo": {
+    "quarto": "T1",
+    "sala": "T1",
+    "hall": "T1",
+    "varanda": "T2",
+    "cozinha": "AZ1",
+    "banheiro": "AZ2"
+  },
+  "parede_excecoes": {
+    "cozinha": {
+      "L": "T1"
+    }
+  },
+  "comodos": {
+    "banheiro": [
+      0.0,
+      0.0,
+      1.15,
+      2.3
+    ],
+    "varanda": [
+      1.3,
+      0.0,
+      2.85,
+      2.3
+    ],
+    "quarto": [
+      0.0,
+      2.4,
+      2.85,
+      5.9
+    ],
+    "sala": [
+      0.0,
+      6.23,
+      2.85,
+      9.13
+    ],
+    "hall": [
+      0.0,
+      9.23,
+      0.85,
+      10.53
+    ],
+    "cozinha": [
+      0.95,
+      9.23,
+      2.55,
+      10.53
+    ]
+  },
+  "observacoes": {
+    "rodape": "RD em quarto, sala, hall e varanda; cozinha e banheiro sem rodapé (azulejo)",
+    "teto": "TT em todos os cômodos; plafons brancos redondos; ventilador branco com luz no quarto; grelha de exaustão no banheiro",
+    "box": "vidro temperado incolor de correr, perfis de alumínio claro, soleira branca",
+    "eletrica": "placas brancas; um interruptor com placa bege/madeira no quarto, ao lado da estante (vídeo 0:44)",
+    "cozinha_parede_leste": "parede da janela: pintura (T1), confirmado pelo Gustavo"
+  }
+}

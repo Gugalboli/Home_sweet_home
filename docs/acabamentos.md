@@ -1,4 +1,4 @@
-# Acabamentos e cores (v7)
+# Acabamentos e cores (v8)
 
 Levantamento visual a partir das fotos (`referencias/fotos/`) e do vídeo do tour. Serve de insumo para os materiais do modelo 3D (Blender) e para a folha `blueprints/atual/planta_acabamentos.{svg,png}`.
 
@@ -34,15 +34,14 @@ Amostras brutas → corrigidas (para referência):
 | **Banheiro** | CR1, placas ~45 × 45 | AZ2 até o teto | TT, com grelha de exaustão | — | Bancada MB1 com cuba branca; vaso branco com caixa acoplada; box de vidro incolor de correr com soleira branca; janela JN1 |
 | **Sala** | PV2 (mais escuro), N-S | T1 | TT, plafon | RD | Prateleiras MW1 |
 | **Hall** | PV2, N-S | T1 | TT, alçapão (a tampa não aparece na foto 08) | RD | Porta de entrada PD1 |
-| **Cozinha** | PV3, réguas no sentido L-O | AZ1 nas paredes norte e sul, até o teto. Parede leste a confirmar | TT, plafon | — | Bancada GR1 com espelho e pé tubular branco; cuba INX; aéreo e prateleirinha MW1; janela JN1; porta-pano e torneira cromados |
+| **Cozinha** | PV2 (o mesmo da sala, confirmado pelo Gustavo), réguas no sentido L-O | AZ1 nas paredes norte e sul, até o teto (confiança média). Parede leste (da janela) **pintada, T1** | TT, plafon | — | Bancada GR1 com espelho e pé tubular branco; cuba INX; aéreo e prateleirinha MW1; janela JN1; porta-pano e torneira cromados |
 
 ## Materiais
 
 | Código | Material | Cor base | Secundária | Formato | Confiança |
 |---|---|---|---|---|---|
 | PV1 | Vinílico amadeirado cinza-claro (greige) | #ABA59C | #8F8980 (veio) | Réguas ~0,20 × 1,20, juntas desencontradas | Cor média, formato baixa |
-| PV2 | Vinílico amadeirado marrom-taupe | #7F705B | #5F5242 | Idem | Cor média, formato baixa |
-| PV3 | Vinílico amadeirado cinza-amarronzado | #857C6E | #6A6257 | Idem | Média. Pode ser o mesmo PV2 com outra luz |
+| PV2 | Vinílico amadeirado marrom-taupe (sala, hall e cozinha) | #7F705B | #5F5242 | Idem | Cor média, formato baixa |
 | CR1 | Cerâmica branco-gelo acetinada | #E4E1D6 | #C9C6BD (rejunte) | ~0,45 × 0,45 | Cor média, formato baixa |
 | T1 | Pintura acrílica branca fosca | #F1F0EB | — | Liso | Alta |
 | T2 | Textura acrílica branca (grafiato fino) | #ECEBE6 | — | Textura fina | Média |

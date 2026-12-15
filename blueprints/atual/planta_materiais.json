@@ -14,24 +14,14 @@
       "fonte": "fotos 01, 02, 04; vídeo 0:44–0:55"
     },
     "PV2": {
-      "nome": "Piso vinílico amadeirado marrom-taupe (mais escuro)",
+      "nome": "Piso vinílico amadeirado marrom-taupe (sala, hall e cozinha)",
       "hex": "#7F705B",
       "hex2": "#5F5242",
       "acabamento": "fosco",
       "rugosidade": 0.6,
       "formato": "réguas ~0,20 × 1,20 m, juntas desencontradas",
       "confianca": "cor média; formato baixa",
-      "fonte": "fotos 05, 06, 08, 10; vídeo 0:21–0:30"
-    },
-    "PV3": {
-      "nome": "Piso vinílico amadeirado cinza-amarronzado (cozinha)",
-      "hex": "#857C6E",
-      "hex2": "#6A6257",
-      "acabamento": "fosco",
-      "rugosidade": 0.6,
-      "formato": "réguas ~0,20 × 1,20 m",
-      "confianca": "cor média (pode ser o mesmo PV2); formato baixa",
-      "fonte": "foto 09; vídeo 0:04–0:18"
+      "fonte": "fotos 05, 06, 08, 09, 10; vídeo 0:04–0:30 (cozinha = mesmo piso, confirmado pelo Gustavo)"
     },
     "CR1": {
       "nome": "Piso cerâmico branco-gelo (banheiro)",
@@ -76,8 +66,8 @@
       "hex2": "#D6D4CC",
       "acabamento": "brilhante",
       "rugosidade": 0.15,
-      "formato": "retangular horizontal ~0,20 × 0,30 m, até o teto",
-      "confianca": "cor alta; formato baixa",
+      "formato": "retangular horizontal ~0,20 × 0,30 m, até o teto (paredes norte e sul)",
+      "confianca": "média: juntas visíveis no vídeo 0:12–0:17, mas o Gustavo não tem certeza; formato baixa",
       "fonte": "foto 09; vídeo 0:07–0:18"
     },
     "AZ2": {
@@ -219,7 +209,7 @@
       "direcao_reguas": "NS"
     },
     "cozinha": {
-      "material": "PV3",
+      "material": "PV2",
       "direcao_reguas": "LO"
     },
     "banheiro": {
@@ -234,6 +224,11 @@
     "varanda": "T2",
     "cozinha": "AZ1",
     "banheiro": "AZ2"
+  },
+  "parede_excecoes": {
+    "cozinha": {
+      "L": "T1"
+    }
   },
   "comodos": {
     "banheiro": [
@@ -278,6 +273,6 @@
     "teto": "TT em todos os cômodos; plafons brancos redondos; ventilador branco com luz no quarto; grelha de exaustão no banheiro",
     "box": "vidro temperado incolor de correr, perfis de alumínio claro, soleira branca",
     "eletrica": "placas brancas; um interruptor com placa bege/madeira no quarto, ao lado da estante (vídeo 0:44)",
-    "cozinha_parede_leste": "parede da janela: azulejo ou pintura, a confirmar"
+    "cozinha_parede_leste": "parede da janela: pintura (T1), confirmado pelo Gustavo"
   }
 }
