@@ -44,7 +44,7 @@
 | Vão sala/quarto | 1,03 (0,88 à oeste, 0,87 à leste) | Alta |
 | Parede sala/quarto | 0,33 | Alta |
 | Porta do banheiro | ~0,65 | Baixa |
-| Porta dupla da varanda | 1,35 | Média |
+| Porta da varanda (vão) | 1,35: à esquerda 2 folhas dobráveis de ~0,34; à direita 1 folha de 0,675 (fotos de 15/12) | Média |
 | Porta de entrada | ~0,75 | Baixa |
 | Porta da cozinha | ~0,70 (vão de y 9,28 a 9,98, dobradiça ao norte) | Baixa |
 
@@ -68,3 +68,13 @@
 | Alturas | Armário 0 a 0,80; prateleiras em 1,08 e 1,38; maleiro de 1,66 a 2,25 | Baixa | Vídeo 0:40–0:46 |
 | Parede oeste nesse trecho | Mais grossa (~0,55) para conter o nicho | Baixa | Inferência geométrica: a estante é rente à parede, e a parede externa padrão tem 0,15 |
 
+## Varanda (fotos da varanda enviadas em 15/12/2026, v10)
+Proporções tiradas das fotos, com a largura da varanda (1,55) e a altura da mureta (~1,00) como escala.
+
+| Elemento | Valor | Fonte | Confiança |
+|---|---|---|---|
+| Mureta | 1,00 de altura, peitoril de 4 cm com beiral de 2 cm para dentro | Fotos da varanda | Média |
+| Painel de cobogó | 1,26 × 0,53, de 0,22 a 0,75 do piso, encostado na parede leste (0,29 livre à oeste) | Fotos da varanda | Média |
+| Furos do cobogó | 12 colunas × 5 linhas (3 blocos de 5 × 5, o 3º cortado), furo ~6,5 cm, passo ~10,5 cm | Fotos da varanda | Média |
+| Tela de proteção | do peitoril (1,00) até a viga (2,35), malha ~5 cm | Fotos da varanda | Média |
+| Folhas da porta | vidro de 0,93 a 1,93; veneziana de 0,09 a 0,86; travessa no meio | Foto da porta (15/12) | Média |
