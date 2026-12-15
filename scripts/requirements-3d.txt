@@ -1,0 +1,5 @@
+# Blender como módulo Python (o wheel exige Python 3.13). Usado por scripts/gerar_modelo_3d.py.
+bpy==5.3.1
+shapely>=2.0
+pillow>=10
+numpy>=1.26

@@ -10,8 +10,10 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 
 **Cozinha:**
 - Formato horizontal, ocupando cerca de 2/3 da largura do apartamento. É mais estreita que a sala por causa do vão técnico.
-- Bancada de granito com cuba inox e armário aéreo em cima.
-- Uma prateleirinha acima da bancada.
+- Bancada de granito com cuba inox, **colada na parede da porta (oeste)** e apoiada num pé na outra ponta. Entre a ponta da bancada e a parede da janela fica um **espaço livre** de chão (≈0,65 m).
+- **Armário aéreo** ao longo de toda a parede da bancada (sul), da parede da porta até a da janela.
+- Uma prateleirinha acima da ponta da bancada e uma torneira de parede sobre a cuba.
+- Tubo vertical aparente na quina entre a parede da bancada e a da janela.
 - Parede azulejada com porta-pano e interruptor.
 - Janela basculante alta na parede leste, que dá para o vão técnico do prédio.
 - Plafon no teto.
@@ -48,4 +50,5 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 4. A varanda não tem porta à direita, só o acesso pelo quarto.
 5. O buraco alto na sala é **para ar-condicionado**, voltado para a cozinha e o vão técnico.
 6. A cozinha é **mais estreita que a sala**, e a janela dela fica mais à esquerda porque dá para o vão técnico.
-7. As medições do app Medida podem ter erro. Quando houver conflito, **normalize com estimativa coerente**.
+7. Na cozinha, a bancada é **colada na parede da esquerda** (oeste, a da porta) e o espaço livre fica do lado da janela. Em cima dela há **armário aéreo**.
+8. As medições do app Medida podem ter erro. Quando houver conflito, **normalize com estimativa coerente**.

@@ -7,7 +7,9 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 - Responda em **português do Brasil**, de forma concisa, direta e acionável.
 - **Fonte única da geometria:** `scripts/gerar_planta.py`. Toda mudança de medida, porta, móvel ou ponto elétrico é feita nesse script, e depois você regenera os arquivos:
   `pip install -r scripts/requirements.txt && python scripts/gerar_planta.py`
-  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`.
+  Depois **regenere o 3D** (Blender como módulo, Python 3.13):
+  `pip install -r scripts/requirements-3d.txt && python scripts/gerar_modelo_3d.py`. Isso atualiza `modelo3d/` e `site/modelo/`. A compressão meshopt usa `npx @gltf-transform/cli` (requer Node.js).
+  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender).
 - Antes de sobrescrever `blueprints/atual/`, copie a versão anterior para `blueprints/historico/vN_AAAA-MM-DD/` e registre a mudança em `docs/historico.md`.
 - Depois de gerar, **abra o PNG e confira** se há rótulos sobrepostos.
 - Não invente medida. Toda medida nova entra em `docs/medidas.md` com a **fonte** e a **confiança** (alta / média / baixa).
@@ -25,22 +27,29 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/metodologia.md` | Como as medidas foram extraídas e normalizadas |
 | `docs/medidas.md` | Tabela de medidas brutas → normalizadas, com fonte e confiança |
 | `docs/pendencias.md` | Dúvidas em aberto e próximos passos |
+| `docs/acabamentos.md` | Pisos, paredes, marcenaria e cores (com hex, fonte e confiança) |
 | `docs/historico.md` | Log de versões da planta |
-| `scripts/` | Gerador da planta + requirements |
+| `scripts/` | Gerador da planta, gerador do modelo 3D (Blender), texturas procedurais e requirements |
+| `modelo3d/` | `apartamento.blend` (editável) e `apartamento.glb`, gerados; não edite à mão |
+| `site/` | Site estático (three.js), sem build, para andar pelo apartamento. Publicado pelo Cloudflare Workers (`wrangler.jsonc` → `assets.directory: ./site`) a cada push na `main` |
+| `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
+| `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 
-## Resumo do estado atual (v5, 15/12/2026)
+## Resumo do estado atual (v8, 15/12/2026)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada (norte, com árvores) para a entrada (sul):
 
 1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
 2. **Quarto**, 2,85 × 3,50
 3. **Parede de 33 cm** com vão aberto de 1,03 m
 4. **Sala**, 2,85 × 2,90
-5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30) + **vão técnico do prédio** (~0,35, na ponta leste)
+5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira) + **vão técnico do prédio** (~0,35, na ponta leste)
 
-Pé-direito estimado: 2,60 m. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
+Acabamentos: piso vinílico amadeirado greige no quarto e na varanda; mais escuro (marrom-taupe) na sala, no hall e na cozinha (na cozinha, réguas L-O); cerâmica branca no banheiro. Paredes brancas, com azulejo branco no banheiro e na cozinha (nas paredes norte e sul; a da janela é pintada). Ver `docs/acabamentos.md`.
+
+Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
 
 ## Convenções
 - Medidas **internas**, em **metros**, com vírgula decimal nos textos.
 - Coordenadas no script: `x` = leste (0 na face interna da parede oeste); `y` = sul (0 na face interna da fachada).
 - Paredes: externas com 0,15 m e internas com 0,10 m (estimadas). A parede entre sala e quarto tem 0,33 m (medida).
-- Camadas do DXF: PAREDES, PORTAS, JANELAS, MOBILIARIO, ELETRICA, HIDRAULICA, TEXTO, COMODOS.
+- Camadas do DXF: PAREDES, PORTAS, JANELAS, MOBILIARIO, ELETRICA, HIDRAULICA, TEXTO, COMODOS, ACABAMENTOS.

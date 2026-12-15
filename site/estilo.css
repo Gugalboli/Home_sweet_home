@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe7ee; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; }
+#cena { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+#cena:active { cursor: grabbing; }
+
+#topo { position: fixed; top: 12px; left: 12px; display: flex; gap: 10px; align-items: center; pointer-events: none; }
+#topo .titulo { background: rgba(255,255,255,.88); padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+#topo .titulo span { font-weight: 400; color: #5b6672; }
+#comodo { background: #1d2733; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+
+#comodos { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+#ferramentas { position: fixed; top: 12px; right: 12px; display: flex; gap: 6px; }
+button { font: inherit; font-size: 13px; border: 0; border-radius: 8px; padding: 8px 12px; background: rgba(255,255,255,.92); color: #1d2733; box-shadow: 0 1px 4px rgba(0,0,0,.15); cursor: pointer; }
+button:hover { background: #fff; }
+button.ativo { background: #1d2733; color: #fff; }
+
+#mapa { position: fixed; left: 12px; top: 60px; width: 105px; height: 350px; background: rgba(255,255,255,.85); border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); cursor: crosshair; }
+
+#ajuda { position: fixed; top: 60px; right: 12px; width: min(380px, 92vw); background: rgba(255,255,255,.97); border-radius: 10px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 14px; line-height: 1.45; }
+#ajuda h2 { margin: 0 0 6px; font-size: 16px; }
+#ajuda .nota { color: #5b6672; font-size: 12px; }
+kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; padding: 0 4px; font-size: 12px; }
+.oculto { display: none !important; }
+
+#carregando { position: fixed; inset: 0; display: grid; place-items: center; background: #dfe7ee; z-index: 10; }
+#carregando .caixa { background: #fff; padding: 18px 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.12); min-width: 260px; }
+.barra { height: 6px; background: #e5e9ee; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.barra span { display: block; height: 100%; width: 0; background: #3b6ea5; transition: width .2s; }
+
+#joystick { position: fixed; left: 28px; bottom: 70px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.25); border: 2px solid rgba(255,255,255,.6); pointer-events: none; }
+#manete { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.8); }
+
+@media (max-width: 640px) {
+  #topo .titulo span { display: none; }
+  #mapa { width: 75px; height: 250px; }
+  button { padding: 7px 9px; font-size: 12px; }
+}

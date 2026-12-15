@@ -1,6 +1,7 @@
 """Gera a planta baixa (SVG, PNG e DXF) a partir da geometria definida neste arquivo.
 
 Uso:  python scripts/gerar_planta.py [pasta_saida]   (padrão: blueprints/atual)
+Gera a planta técnica, a folha de acabamentos e planta_materiais.json (cores/materiais p/ o Blender).
 Todas as medidas são internas, em metros. Eixo x = leste (0 na parede oeste),
 eixo y = sul (0 na face interna da fachada). Ver docs/metodologia.md.
 """
@@ -28,7 +29,7 @@ outer = box(-EXT, -EXT, W + EXT, 10.53 + EXT)
 # vãos que cortam parede (x0,y0,x1,y1)
 cuts = {
     "porta_entrada": (0.05, 10.50, 0.80, 10.70),
-    "porta_cozinha": (0.83, 9.45, 0.97, 10.15),
+    "porta_cozinha": (0.83, 9.28, 0.97, 9.98),
     "vao_hall_sala": (0.05, 9.10, 0.85, 9.26),
     "vao_sala_quarto": (0.88, 5.87, 1.91, 6.26),
     "porta_banheiro": (0.45, 2.27, 1.10, 2.43),
@@ -50,8 +51,8 @@ windows = [
 # portas: (hinge_x, hinge_y, leaf_len, ang_closed_deg, ang_open_deg)
 # ângulos em coords de tela (y para baixo)
 doors = [
-    (0.80, 10.53, 0.75, 180, 270),   # entrada: dobradiça leste, abre para dentro do hall (norte)
-    (0.95, 9.45, 0.70, 90, 0),       # cozinha: dobradiça norte, abre para dentro da cozinha
+    (0.05, 10.53, 0.75, 0, 270),     # entrada: dobradiça OESTE (vídeo 0:01–0:03), abre para dentro do hall, folha encosta na parede oeste
+    (0.95, 9.28, 0.70, 90, 0),       # cozinha: dobradiça norte, abre para dentro da cozinha (folha encosta na parede norte)
     (1.10, 2.30, 0.65, 180, 270),    # banheiro: dobradiça leste, abre para dentro do banheiro (norte)
     (1.45, 2.30, 0.675, 0, 270),     # varanda folha esquerda (abre para a varanda)
     (2.80, 2.30, 0.675, 180, 270),   # varanda folha direita
@@ -64,8 +65,11 @@ fixtures = [
     (0.00, 1.55, 0.45, 2.05, "pia", "solid"),
     (0.10, 5.45, 0.82, 5.90, "estante embutida", "solid"),
     (2.00, 6.23, 2.50, 6.43, "prateleiras", "solid"),
-    (1.35, 9.98, 2.55, 10.53, "bancada granito", "solid"),
-    (1.35, 10.18, 2.55, 10.53, "", "dashed"),  # armário aéreo
+    # cozinha (v6, vídeo 0:04–0:18 + foto 09): bancada colada na parede OESTE (da porta),
+    # apoiada num pé na ponta leste; chão livre até a parede da janela (leste)
+    (0.95, 9.98, 1.90, 10.53, "bancada granito", "solid"),
+    (0.95, 10.18, 2.55, 10.53, "armario aereo", "dashed"),  # armário aéreo: parede sul inteira, de oeste a leste
+    (1.50, 10.41, 1.85, 10.53, "", "dashed"),  # prateleirinha acima da ponta da bancada
     (0.27, 9.68, 0.57, 9.98, "", "dashed"),    # alçapão
     (1.30, 0.45, 1.50, 0.85, "", "solid"),     # aquecedor a gás
 ]
@@ -80,12 +84,13 @@ def toilet():
 outlets = [  # (x,y, parede: N S L O)
     (2.85, 3.30, "L"), (2.85, 4.90, "L"), (0.00, 4.20, "O"),
     (0.60, 6.23, "N"), (2.85, 7.70, "L"), (0.00, 7.90, "O"),
-    (1.50, 10.53, "S"), (2.40, 10.53, "S"),
+    (1.55, 10.53, "S"), (2.25, 10.53, "S"),
 ]
 tv_points = [(2.85, 8.20, "L")]
-switches = [(0.86, 5.90), (0.86, 9.10), (0.97, 10.25), (1.12, 2.40), (2.85, 6.40)]
+switches = [(0.86, 5.90), (0.86, 9.10), (1.05, 9.23), (1.12, 2.40), (2.85, 6.40)]
 lights = [(1.425, 4.15, "fan"), (1.425, 7.68, "luz"), (1.20, 9.70, "luz"), (0.90, 1.95, "luz"), (0.42, 10.25, "luz")]
-water = [(1.38, 1.00, "torneira"), (0.57, 0.70, "ralo"), (0.95, 1.60, "ralo")]
+water = [(1.38, 1.00, "torneira"), (0.57, 0.70, "ralo"), (0.95, 1.60, "ralo"),
+         (1.32, 10.49, "torneira"), (2.50, 10.48, "prumada")]  # torneira de parede da cozinha; tubo vertical na quina SE
 
 # ---------- SVG ----------
 S = 115  # px por metro
@@ -101,7 +106,7 @@ A('<rect width="100%" height="100%" fill="#ffffff"/>')
 A('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern>'
   '<marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>')
 A(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>')
-A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v5 (15/12/2026)</text>')
+A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v8 (15/12/2026)</text>')
 
 # pisos
 for name, (x0, y0, x1, y1) in rooms.items():
@@ -164,7 +169,9 @@ A(f'<rect x="{X(tank[0]):.1f}" y="{Y(tank[1]):.1f}" width="{(tank[2]-tank[0])*S:
 A(f'<ellipse cx="{X(bx):.1f}" cy="{Y(by):.1f}" rx="{0.24*S:.1f}" ry="{0.18*S:.1f}" fill="#fff" stroke="#3b6ea5" stroke-width="1.3"/>')
 # cubas
 A(f'<ellipse cx="{X(0.22):.1f}" cy="{Y(1.80):.1f}" rx="{0.14*S:.1f}" ry="{0.18*S:.1f}" fill="none" stroke="#3b6ea5" stroke-width="1"/>')
-A(f'<rect x="{X(1.70):.1f}" y="{Y(10.08):.1f}" width="{0.50*S:.1f}" height="{0.35*S:.1f}" rx="4" fill="none" stroke="#3b6ea5" stroke-width="1"/>')
+A(f'<rect x="{X(1.22):.1f}" y="{Y(10.15):.1f}" width="{0.40*S:.1f}" height="{0.30*S:.1f}" rx="4" fill="none" stroke="#3b6ea5" stroke-width="1"/>')
+# porta-pano na parede norte da cozinha (junto ao interruptor)
+A(f'<line x1="{X(1.20):.1f}" y1="{Y(9.27):.1f}" x2="{X(1.70):.1f}" y2="{Y(9.27):.1f}" stroke="#3b6ea5" stroke-width="2.5"/>')
 
 # símbolos elétricos
 def outlet_sym(x, y, wall, color="#c0392b", tv=False):
@@ -179,7 +186,7 @@ def outlet_sym(x, y, wall, color="#c0392b", tv=False):
 for x, y, w in outlets: outlet_sym(x, y, w)
 for x, y, w in tv_points: outlet_sym(x, y, w, tv=True)
 for x, y in switches:
-    A(f'<text x="{X(x)+3:.1f}" y="{Y(y)+ (12 if y in (5.90, 9.10, 2.40) else 4):.1f}" font-size="11" font-weight="bold" fill="#d35400">S</text>')
+    A(f'<text x="{X(x)+3:.1f}" y="{Y(y)+ (12 if y in (5.90, 9.10, 2.40, 9.23) else 4):.1f}" font-size="11" font-weight="bold" fill="#d35400">S</text>')
 for x, y, kind in lights:
     cx, cy = X(x), Y(y)
     if kind == "fan":
@@ -193,6 +200,8 @@ for x, y, kind in water:
         A(f'<rect x="{cx-5:.1f}" y="{cy-5:.1f}" width="10" height="10" fill="none" stroke="#16a085" stroke-width="1.3"/><line x1="{cx-5:.1f}" y1="{cy:.1f}" x2="{cx+5:.1f}" y2="{cy:.1f}" stroke="#16a085"/>')
     elif kind == "torneira":
         A(f'<polygon points="{cx-5:.1f},{cy-6:.1f} {cx+7:.1f},{cy:.1f} {cx-5:.1f},{cy+6:.1f}" fill="#16a085"/>')
+    elif kind == "prumada":
+        A(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.5" fill="#16a085" stroke="#0e6655" stroke-width="1"/>')
 
 # rótulos dos cômodos
 def room_label(name, dims, x, y, sub=None):
@@ -214,7 +223,10 @@ tag(0.57, 0.40, "box (vidro de correr)", "middle")
 tag(1.55, 0.62, "aquecedor a gás", "start")
 tag(0.46, 5.38, "estante embutida", "middle")
 tag(2.25, 6.56, "prateleiras", "middle")
-tag(1.95, 9.93, "bancada + cuba", "middle")
+tag(1.425, 10.11, "bancada + cuba", "middle")
+tag(2.22, 10.08, "livre", "middle", "#5b6672")
+tag(2.22, 10.25, "armário", "middle")
+tag(2.22, 10.35, "aéreo ↑", "middle")
 
 # portas: rótulos
 tag(1.40, 6.08, "vão 1,03", "middle", "#ffffff")
@@ -231,6 +243,8 @@ hdim(0, 2.85, -0.45, "2,85")
 hdim(0, 0.85, 10.53 + 0.75, "0,85")
 hdim(0.95, 2.55, 10.53 + 0.75, "1,60")
 hdim(2.65, 3.00, 10.53 + 0.75, "~0,35")
+hdim(0.95, 1.90, 10.53 + 0.52, "bancada ≈0,95")
+hdim(1.90, 2.55, 10.53 + 0.52, "≈0,65")
 for y0, y1, t in [(0, 2.30, "2,30"), (2.40, 5.90, "3,50"), (6.23, 9.13, "2,90"), (9.23, 10.53, "1,30")]:
     vdim(y0, y1, -0.45, t)
 vdim(-EXT, 10.53 + EXT, -0.85, "total externo ≈ 10,83")
@@ -257,6 +271,8 @@ def line(t, col="#5b6672", sym=None):
             A(f'<circle cx="{cx}" cy="{cy}" r="7" fill="#fff" stroke="#e67e22" stroke-width="1.5"/><line x1="{cx-5}" y1="{cy-5}" x2="{cx+5}" y2="{cy+5}" stroke="#e67e22" stroke-width="1.3"/><line x1="{cx+5}" y1="{cy-5}" x2="{cx-5}" y2="{cy+5}" stroke="#e67e22" stroke-width="1.3"/>')
         elif sym == "torneira":
             A(f'<polygon points="{cx-5},{cy-6} {cx+7},{cy} {cx-5},{cy+6}" fill="#16a085"/>')
+        elif sym == "prumada":
+            A(f'<circle cx="{cx}" cy="{cy}" r="4.5" fill="#16a085" stroke="#0e6655" stroke-width="1"/>')
         elif sym == "ralo":
             A(f'<rect x="{cx-5}" y="{cy-5}" width="10" height="10" fill="none" stroke="#16a085" stroke-width="1.3"/><line x1="{cx-5}" y1="{cy}" x2="{cx+5}" y2="{cy}" stroke="#16a085"/>')
         elif sym == "marc":
@@ -281,6 +297,7 @@ line("interruptor", sym="S")
 line("ponto de luz no teto", sym="luz")
 line("torneira", sym="torneira")
 line("ralo", sym="ralo")
+line("tubulação vertical (prumada)", sym="prumada")
 line("marcenaria / louças", sym="marc")
 line("acima da cabeça (aéreo, alçapão)", sym="tracejado")
 line("janela", sym="janela")
@@ -343,10 +360,237 @@ msp.add_lwpolyline([(2.65, fy(9.23)), (3.00, fy(9.23)), (3.00, fy(10.53)), (2.65
 msp.add_text("VAO TECNICO", height=0.06, dxfattribs={"layer": "TEXTO"}).set_placement((2.70, fy(9.90)))
 msp.add_lwpolyline([(2.68, fy(9.11)), (2.82, fy(9.11)), (2.82, fy(9.25)), (2.68, fy(9.25))], close=True, dxfattribs={"layer": "ELETRICA"})
 msp.add_text("furo AC", height=0.05, dxfattribs={"layer": "TEXTO"}).set_placement((2.40, fy(9.05)))
+# ======================================================================
+# ACABAMENTOS (v7): materiais, cores e paginação levantados nas fotos e no vídeo.
+# Cores: mediana dos pixels com balanço de branco pela parede/teto branco da mesma
+# imagem, cruzando 2+ fontes quando possível (ver docs/acabamentos.md).
+# ======================================================================
+import json
+MATERIAIS = {
+    # código: nome, hex base, hex secundário (veio/rejunte), acabamento, rugosidade sugerida, formato, confiança, fonte
+    "PV1": dict(nome="Piso vinílico amadeirado cinza-claro (greige)", hex="#ABA59C", hex2="#8F8980", acabamento="fosco", rugosidade=0.6,
+                formato="réguas ~0,20 × 1,20 m, juntas desencontradas", confianca="cor média; formato baixa", fonte="fotos 01, 02, 04; vídeo 0:44–0:55"),
+    "PV2": dict(nome="Piso vinílico amadeirado marrom-taupe (sala, hall e cozinha)", hex="#7F705B", hex2="#5F5242", acabamento="fosco", rugosidade=0.6,
+                formato="réguas ~0,20 × 1,20 m, juntas desencontradas", confianca="cor média; formato baixa", fonte="fotos 05, 06, 08, 09, 10; vídeo 0:04–0:30 (cozinha = mesmo piso, confirmado pelo Gustavo)"),
+    "CR1": dict(nome="Piso cerâmico branco-gelo (banheiro)", hex="#E4E1D6", hex2="#C9C6BD", acabamento="acetinado", rugosidade=0.35,
+                formato="placas ~0,45 × 0,45 m, rejunte cinza-claro", confianca="cor média; formato baixa", fonte="foto 07; vídeo 1:06–1:10"),
+    "T1":  dict(nome="Pintura acrílica branca fosca", hex="#F1F0EB", acabamento="fosco", rugosidade=0.9,
+                formato="liso", confianca="alta", fonte="todas as fotos"),
+    "T2":  dict(nome="Textura acrílica branca (grafiato fino) — varanda", hex="#ECEBE6", acabamento="fosco texturizado", rugosidade=0.95,
+                formato="textura fina", confianca="média", fonte="foto 02; vídeo 0:55–1:03"),
+    "TT":  dict(nome="Teto pintado branco", hex="#F6F6F3", acabamento="fosco", rugosidade=0.9, formato="liso", confianca="alta", fonte="todas as fotos"),
+    "AZ1": dict(nome="Azulejo branco (cozinha)", hex="#EEEDE7", hex2="#D6D4CC", acabamento="brilhante", rugosidade=0.15,
+                formato="retangular horizontal ~0,20 × 0,30 m, até o teto (paredes norte e sul)", confianca="média: juntas visíveis no vídeo 0:12–0:17, mas o Gustavo não tem certeza; formato baixa", fonte="foto 09; vídeo 0:07–0:18"),
+    "AZ2": dict(nome="Azulejo branco (banheiro)", hex="#F0EFEA", hex2="#D9D7D0", acabamento="brilhante", rugosidade=0.1,
+                formato="retangular horizontal ~0,30 × 0,40 m, até o teto", confianca="cor alta; formato baixa", fonte="foto 07; vídeo 1:06–1:10"),
+    "RD":  dict(nome="Rodapé branco", hex="#F3F2EE", acabamento="semibrilho", rugosidade=0.4, formato="altura ~0,07 m", confianca="média", fonte="fotos 01, 04, 05, 02"),
+    "GR1": dict(nome="Granito bege-marrom salpicado (bancada da cozinha)", hex="#A88F76", hex2="#3B3029", acabamento="polido", rugosidade=0.1,
+                formato="tampo 2 cm + espelho ~0,10 m; pé tubular branco", confianca="média", fonte="vídeo 0:05–0:18; foto 09"),
+    "MB1": dict(nome="Mármore branco (bancada do banheiro)", hex="#ECEAE4", hex2="#C8C6C0", acabamento="polido", rugosidade=0.1,
+                formato="tampo com cuba de embutir", confianca="média", fonte="foto 07; vídeo 1:07"),
+    "MW1": dict(nome="Marcenaria pintada branca (estante, maleiro, aéreo, prateleiras)", hex="#EEEDE8", acabamento="semibrilho", rugosidade=0.4,
+                formato="portas lisas, puxador botão", confianca="alta", fonte="foto 04, 09; vídeo 0:07–0:14, 0:40–0:47"),
+    "MW2": dict(nome="Interior do armário inferior da estante (madeira marrom-avermelhada)", hex="#5A2A1E", acabamento="verniz", rugosidade=0.5,
+                formato="—", confianca="baixa", fonte="vídeo 0:44–0:46"),
+    "PD1": dict(nome="Porta de entrada em madeira marrom-escura (e batente)", hex="#3B2B25", acabamento="verniz/esmalte", rugosidade=0.45,
+                formato="folha ~0,75 × 2,10 m", confianca="média", fonte="vídeo 0:00–0:03"),
+    "PD2": dict(nome="Portas internas brancas com almofadas (cozinha, banheiro)", hex="#F0EFEA", acabamento="esmalte semibrilho", rugosidade=0.35,
+                formato="almofadas retangulares; maçaneta cromada", confianca="alta", fonte="fotos 03, 07"),
+    "PD3": dict(nome="Porta da varanda: 2 folhas brancas, vidro em cima, veneziana embaixo + bandeira de vidro", hex="#F0EFEA", acabamento="esmalte", rugosidade=0.35,
+                formato="1,35 m (2 folhas), altura 2,06 + bandeira", confianca="alta", fonte="fotos 01, 02, 04; vídeo 0:54–0:57"),
+    "JN1": dict(nome="Janelas basculantes de alumínio branco", hex="#F2F2F0", acabamento="pintura eletrostática", rugosidade=0.3,
+                formato="cozinha e banheiro, altas", confianca="alta", fonte="foto 09, 07"),
+    "CB1": dict(nome="Parapeito de cobogó de concreto pintado branco-gelo", hex="#D9D7D2", acabamento="fosco", rugosidade=0.9,
+                formato="blocos com furos quadrados ~8 cm; tela de proteção branca acima", confianca="média", fonte="foto 02; vídeo 0:56–0:59"),
+    "INX": dict(nome="Cuba inox escovado (cozinha)", hex="#B8B8B5", acabamento="escovado", rugosidade=0.3, formato="~0,40 × 0,30", confianca="alta", fonte="vídeo 0:05–0:09"),
+    "LC1": dict(nome="Louças brancas (vaso, cuba do banheiro) e metais cromados", hex="#F7F7F5", acabamento="brilhante", rugosidade=0.05, formato="—", confianca="alta", fonte="foto 07"),
+}
+# piso de cada cômodo + direção das réguas ("NS" = no comprimento do apto; "LO" = leste-oeste)
+PISO = {"quarto": ("PV1", "NS"), "varanda": ("PV1", "NS"), "sala": ("PV2", "NS"), "hall": ("PV2", "NS"),
+        "cozinha": ("PV2", "LO"), "banheiro": ("CR1", "grade")}
+PAREDE = {"quarto": "T1", "sala": "T1", "hall": "T1", "varanda": "T2", "cozinha": "AZ1", "banheiro": "AZ2"}
+# exceções por parede (N, S, L, O) — a parede da janela da cozinha é pintada
+PAREDE_EXC = {"cozinha": {"L": "T1"}}
+EXTRAS = {
+    "rodape": "RD em quarto, sala, hall e varanda; cozinha e banheiro sem rodapé (azulejo)",
+    "teto": "TT em todos os cômodos; plafons brancos redondos; ventilador branco com luz no quarto; grelha de exaustão no banheiro",
+    "box": "vidro temperado incolor de correr, perfis de alumínio claro, soleira branca",
+    "eletrica": "placas brancas; um interruptor com placa bege/madeira no quarto, ao lado da estante (vídeo 0:44)",
+    "cozinha_parede_leste": "parede da janela: pintura (T1), confirmado pelo Gustavo",
+}
+json.dump({"versao": "v7", "data": "2026-12-15", "unidades": "metros", "materiais": MATERIAIS,
+           "piso_por_comodo": {k: {"material": v[0], "direcao_reguas": v[1]} for k, v in PISO.items()},
+           "parede_por_comodo": PAREDE, "parede_excecoes": PAREDE_EXC, "comodos": {k: list(v) for k, v in rooms.items()}, "observacoes": EXTRAS},
+          open(os.path.join(OUT_DIR, "planta_materiais.json"), "w"), ensure_ascii=False, indent=2)
+
+# ---------- folha de acabamentos (SVG) ----------
+B = []; Ab = B.append
+WB = 1150
+Ab(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WB}" height="{HEIGHT}" viewBox="0 0 {WB} {HEIGHT}" font-family="Helvetica, Arial, sans-serif">')
+Ab('<rect width="100%" height="100%" fill="#ffffff"/>')
+Ab('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern></defs>')
+Ab(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Acabamentos — pisos, paredes, marcenaria e cores</text>')
+Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v8 (15/12/2026)</text>')
+PL, PC = 0.20, 1.20  # largura e comprimento das réguas
+for name, (x0, y0, x1, y1) in rooms.items():
+    cod, dirr = PISO[name]; m = MATERIAIS[cod]
+    Ab(f'<clipPath id="c_{name}"><rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}"/></clipPath>')
+    Ab(f'<g clip-path="url(#c_{name})"><rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" fill="{m["hex"]}"/>')
+    st = f'stroke="{m["hex2"]}" stroke-width="0.8"'
+    if dirr == "grade":
+        g = 0.45; k = x0
+        while k < x1: Ab(f'<line x1="{X(k):.1f}" y1="{Y(y0):.1f}" x2="{X(k):.1f}" y2="{Y(y1):.1f}" {st}/>'); k += g
+        k = y0
+        while k < y1: Ab(f'<line x1="{X(x0):.1f}" y1="{Y(k):.1f}" x2="{X(x1):.1f}" y2="{Y(k):.1f}" {st}/>'); k += g
+    else:
+        a0, a1, b0, b1 = (x0, x1, y0, y1) if dirr == "NS" else (y0, y1, x0, x1)  # a = transversal, b = longitudinal
+        i = 0; a = a0
+        while a < a1:
+            if dirr == "NS": Ab(f'<line x1="{X(a):.1f}" y1="{Y(b0):.1f}" x2="{X(a):.1f}" y2="{Y(b1):.1f}" {st}/>')
+            else: Ab(f'<line x1="{X(b0):.1f}" y1="{Y(a):.1f}" x2="{X(b1):.1f}" y2="{Y(a):.1f}" {st}/>')
+            b = b0 + (i % 3) * PC / 3
+            while b < b1:
+                if dirr == "NS": Ab(f'<line x1="{X(a):.1f}" y1="{Y(b):.1f}" x2="{X(a+PL):.1f}" y2="{Y(b):.1f}" {st}/>')
+                else: Ab(f'<line x1="{X(b):.1f}" y1="{Y(a):.1f}" x2="{X(b):.1f}" y2="{Y(a+PL):.1f}" {st}/>')
+                b += PC
+            a += PL; i += 1
+    Ab('</g>')
+    # faixa interna = acabamento da parede
+    pm = PAREDE[name]; cor = {"T1": "#d8d4c8", "T2": "#c9b99a", "AZ1": "#5dade2", "AZ2": "#5dade2"}[pm]
+    dash = ' stroke-dasharray="6 3"' if pm.startswith("AZ") else ""
+    Ab(f'<rect x="{X(x0)+2.5:.1f}" y="{Y(y0)+2.5:.1f}" width="{(x1-x0)*S-5:.1f}" height="{(y1-y0)*S-5:.1f}" fill="none" stroke="{cor}" stroke-width="5"{dash}/>')
+    if "L" in PAREDE_EXC.get(name, {}):
+        Ab(f'<line x1="{X(x1)-2.5:.1f}" y1="{Y(y0)+5:.1f}" x2="{X(x1)-2.5:.1f}" y2="{Y(y1)-5:.1f}" stroke="#ffffff" stroke-width="6"/>')
+        Ab(f'<line x1="{X(x1)-2.5:.1f}" y1="{Y(y0)+5:.1f}" x2="{X(x1)-2.5:.1f}" y2="{Y(y1)-5:.1f}" stroke="#d8d4c8" stroke-width="5"/>')
+Ab(f'<path d="{poly_path(walls)}" fill="#2f3a45" fill-rule="evenodd" stroke="#1d2733" stroke-width="1"/>')
+Ab(f'<rect x="{X(px0):.1f}" y="{Y(py0):.1f}" width="{(px1-px0)*S:.1f}" height="{(py1-py0)*S:.1f}" fill="{MATERIAIS["CB1"]["hex"]}" stroke="#2f3a45" stroke-width="1"/>')
+Ab(f'<rect x="{X(2.65):.1f}" y="{Y(9.23):.1f}" width="{0.35*S:.1f}" height="{1.30*S:.1f}" fill="url(#hatch)" opacity="0.6"/>')
+# janelas e portas com a cor do material
+for x0, y0, x1, y1, _ in windows:
+    Ab(f'<rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" fill="#d6eaf8" stroke="#1d2733" stroke-width="1"/>')
+for idx, (hx, hy, L, a0, a1) in enumerate(doors):
+    r1 = math.radians(a1); ex, ey = hx + L * math.cos(r1), hy + L * math.sin(r1)
+    cor = MATERIAIS["PD1"]["hex"] if idx == 0 else "#ffffff"
+    Ab(f'<line x1="{X(hx):.1f}" y1="{Y(hy):.1f}" x2="{X(ex):.1f}" y2="{Y(ey):.1f}" stroke="#1d2733" stroke-width="5"/>')
+    Ab(f'<line x1="{X(hx):.1f}" y1="{Y(hy):.1f}" x2="{X(ex):.1f}" y2="{Y(ey):.1f}" stroke="{cor}" stroke-width="3"/>')
+# marcenaria e bancadas com a cor do material
+mat_fix = {"box": None, "pia": "MB1", "estante embutida": "MW1", "prateleiras": "MW1", "bancada granito": "GR1"}
+for x0, y0, x1, y1, lab, st in fixtures:
+    if st == "dashed" or lab not in mat_fix or mat_fix[lab] is None: continue
+    m = MATERIAIS[mat_fix[lab]]
+    Ab(f'<rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" fill="{m["hex"]}" stroke="#1d2733" stroke-width="1"/>')
+Ab(f'<rect x="{X(1.22):.1f}" y="{Y(10.15):.1f}" width="{0.40*S:.1f}" height="{0.30*S:.1f}" rx="4" fill="{MATERIAIS["INX"]["hex"]}" stroke="#1d2733" stroke-width="0.8"/>')
+Ab(f'<rect x="{X(0.95):.1f}" y="{Y(10.18):.1f}" width="{1.60*S:.1f}" height="{0.35*S:.1f}" fill="none" stroke="#1d2733" stroke-width="1" stroke-dasharray="5 4"/>')
+Ab(f'<rect x="{X(0.00):.1f}" y="{Y(0.00):.1f}" width="{1.15*S:.1f}" height="{0.90*S:.1f}" fill="none" stroke="#1d2733" stroke-width="1"/>')
+Ab(f'<line x1="{X(0.05):.1f}" y1="{Y(0.90):.1f}" x2="{X(1.10):.1f}" y2="{Y(0.90):.1f}" stroke="#85c1e9" stroke-width="3"/>')
+Ab(f'<rect x="{X(tank[0]):.1f}" y="{Y(tank[1]):.1f}" width="{(tank[2]-tank[0])*S:.1f}" height="{(tank[3]-tank[1])*S:.1f}" fill="#fff" stroke="#1d2733"/>')
+Ab(f'<ellipse cx="{X(bx):.1f}" cy="{Y(by):.1f}" rx="{0.24*S:.1f}" ry="{0.18*S:.1f}" fill="#fff" stroke="#1d2733"/>')
+# etiquetas por cômodo (caixa branca para leitura sobre o piso)
+def etiqueta(x, y, linhas):
+    w = max(len(t) for t in linhas) * 6.3 + 12; h = 15 * len(linhas) + 6
+    Ab(f'<rect x="{X(x)-w/2:.1f}" y="{Y(y)-13:.1f}" width="{w:.1f}" height="{h}" rx="3" fill="#ffffff" fill-opacity="0.88" stroke="#5b6672" stroke-width="0.6"/>')
+    for i, t in enumerate(linhas):
+        fw = "bold" if i == 0 else "normal"
+        Ab(f'<text x="{X(x):.1f}" y="{Y(y)+i*15:.1f}" font-size="{12 if i == 0 else 10.5}" font-weight="{fw}" text-anchor="middle" fill="#1d2733">{t}</text>')
+etiqueta(1.43, 3.45, ["QUARTO", "piso PV1 · réguas N-S", "parede T1 · teto TT"])
+etiqueta(1.43, 7.40, ["SALA", "piso PV2 · réguas N-S", "parede T1 · teto TT"])
+etiqueta(2.08, 1.55, ["VARANDA", "piso PV1", "parede T2"])
+etiqueta(0.58, 1.70, ["BANHEIRO", "piso CR1", "parede AZ2"])
+etiqueta(1.75, 9.50, ["COZINHA", "piso PV2 · réguas L-O", "parede AZ1 (leste T1)"])
+etiqueta(0.42, 9.95, ["HALL", "PV2", "T1"])
+def rot(x, y, t, fundo=True):
+    w = len(t) * 5.6 + 8
+    if fundo: Ab(f'<rect x="{X(x)-w/2:.1f}" y="{Y(y)-10:.1f}" width="{w:.1f}" height="14" rx="2" fill="#ffffff" fill-opacity="0.88"/>')
+    Ab(f'<text x="{X(x):.1f}" y="{Y(y):.1f}" font-size="10" text-anchor="middle" fill="#1d2733">{t}</text>')
+rot(0.80, 5.30, "estante MW1 (interior MW2)")
+rot(2.25, 6.62, "prateleiras MW1")
+rot(0.58, 2.20, "pia MB1")
+rot(2.10, 2.56, "porta PD3")
+rot(0.80, -0.27, "janela JN1", False)
+rot(2.08, -0.27, "cobogó CB1", False)
+rot(0.42, 10.90, "porta de entrada PD1", False)
+rot(1.75, 11.12, "bancada GR1 + cuba INX · armário aéreo MW1 (parede sul inteira)", False)
+# legenda com amostras
+LX = X(2.85) + 75; ly = Y(-0.70)
+Ab(f'<text x="{LX:.1f}" y="{ly:.1f}" font-size="14" font-weight="bold" fill="#1d2733">Materiais</text>'); ly += 20
+for cod, m in MATERIAIS.items():
+    Ab(f'<rect x="{LX:.1f}" y="{ly-11:.1f}" width="26" height="15" fill="{m["hex"]}" stroke="#5b6672" stroke-width="0.7"/>')
+    if "hex2" in m: Ab(f'<rect x="{LX+18:.1f}" y="{ly-11:.1f}" width="8" height="15" fill="{m["hex2"]}" stroke="#5b6672" stroke-width="0.7"/>')
+    Ab(f'<text x="{LX+33:.1f}" y="{ly:.1f}" font-size="11" font-weight="bold" fill="#1d2733">{cod}</text>')
+    nome = m["nome"] if len(m["nome"]) <= 70 else m["nome"][:68] + "…"
+    Ab(f'<text x="{LX+66:.1f}" y="{ly:.1f}" font-size="10.5" fill="#1d2733">{nome}</text>')
+    Ab(f'<text x="{LX+66:.1f}" y="{ly+12:.1f}" font-size="9" fill="#7b8794">{m["hex"]} · {m["formato"][:46]} · conf.: {m["confianca"][:34]}</text>')
+    ly += 31
+ly += 6
+Ab(f'<text x="{LX:.1f}" y="{ly:.1f}" font-size="14" font-weight="bold" fill="#1d2733">Leitura da folha</text>'); ly += 18
+for cor, dash, t in [("#d8d4c8", "", "faixa interna: parede pintada (T1)"), ("#c9b99a", "", "faixa interna: textura (T2)"), ("#5dade2", "6 3", "faixa interna: azulejo até o teto (AZ1/AZ2)")]:
+    Ab(f'<line x1="{LX:.1f}" y1="{ly-4:.1f}" x2="{LX+26:.1f}" y2="{ly-4:.1f}" stroke="{cor}" stroke-width="5" stroke-dasharray="{dash}"/>')
+    Ab(f'<text x="{LX+33:.1f}" y="{ly:.1f}" font-size="10.5" fill="#1d2733">{t}</text>'); ly += 17
+for t in ["Rodapé branco (RD) em quarto, sala, hall e varanda", "Teto branco (TT) em todos os cômodos", "Portas internas e batentes brancos (PD2); entrada em madeira escura (PD1)", "Metais cromados; louças brancas (LC1)", "Cozinha: parede da janela pintada (T1); azulejo nas demais"]:
+    Ab(f'<text x="{LX:.1f}" y="{ly:.1f}" font-size="10.5" fill="#5b6672">• {t}</text>'); ly += 16
+sx0 = OX; sy = HEIGHT - 40
+Ab(f'<line x1="{sx0}" y1="{sy}" x2="{sx0+S}" y2="{sy}" stroke="#1d2733" stroke-width="3"/><text x="{sx0+S+8}" y="{sy+4}" font-size="11" fill="#1d2733">1 m</text>')
+Ab('</svg>')
+open(os.path.join(OUT_DIR, "planta_acabamentos.svg"), "w").write("\n".join(B))
+
+# DXF: camada ACABAMENTOS com o código de piso/parede e a direção das réguas de cada cômodo
+doc.layers.add("ACABAMENTOS", color=30)
+for name, (x0, y0, x1, y1) in rooms.items():
+    cod, dirr = PISO[name]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    msp.add_text(f"piso {cod} / parede {PAREDE[name]}", height=0.06, dxfattribs={"layer": "ACABAMENTOS"}).set_placement((cx, fy(cy + 0.18)), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+    if dirr == "NS": msp.add_line((cx, fy(cy + 0.30)), (cx, fy(cy + 0.60)), dxfattribs={"layer": "ACABAMENTOS"})
+    elif dirr == "LO": msp.add_line((cx - 0.15, fy(cy + 0.30)), (cx + 0.15, fy(cy + 0.30)), dxfattribs={"layer": "ACABAMENTOS"})
 doc.saveas(os.path.join(OUT_DIR, "planta_apartamento.dxf"))
 try:
     import cairosvg
-    cairosvg.svg2png(url=os.path.join(OUT_DIR, "planta_apartamento.svg"), write_to=os.path.join(OUT_DIR, "planta_apartamento.png"), scale=1.5)
+    for nome in ("planta_apartamento", "planta_acabamentos"):
+        cairosvg.svg2png(url=os.path.join(OUT_DIR, nome + ".svg"), write_to=os.path.join(OUT_DIR, nome + ".png"), scale=1.5)
 except ImportError:
     print("cairosvg não instalado: PNG não gerado")
+# ======================================================================
+# GEOMETRIA 3D (v8): exporta planta_geometria.json para scripts/gerar_modelo_3d.py (Blender).
+# Alturas em metros a partir do piso. Medidas: portas 2,06 (alta). Demais alturas são estimativas (baixa).
+# ======================================================================
+PE_DIREITO = 2.60
+ABERTURAS = {  # nome do vão (cuts) -> tipo, peitoril, topo do vão (acima vira verga/parede)
+    "porta_entrada":     dict(tipo="porta", peitoril=0.0, topo=2.10),
+    "porta_cozinha":     dict(tipo="porta", peitoril=0.0, topo=2.10),
+    "vao_hall_sala":     dict(tipo="vao",   peitoril=0.0, topo=2.20),
+    "vao_sala_quarto":   dict(tipo="vao",   peitoril=0.0, topo=2.15),
+    "porta_banheiro":    dict(tipo="porta", peitoril=0.0, topo=2.45, bandeira=[2.10, 2.45]),  # porta 2,06 + bandeira de vidro
+    "porta_varanda":     dict(tipo="porta", peitoril=0.0, topo=2.45, bandeira=[2.10, 2.45]),
+    "varanda_parapeito": dict(tipo="fachada", peitoril=0.0, topo=2.35),  # parapeito de cobogó é objeto à parte; viga em cima
+    "shaft":             dict(tipo="vazio"),
+}
+JANELAS_3D = {  # índice em `windows` -> peitoril, topo
+    0: dict(nome="janela_banheiro", peitoril=1.75, topo=2.30),
+    1: dict(nome="janela_cozinha", peitoril=1.70, topo=2.25),
+}
+FURO_AC = dict(box=[2.68, 9.11, 2.82, 9.25], peitoril=2.15, topo=2.30)
+PORTAS_3D = ["porta_entrada", "porta_cozinha", "porta_banheiro", "porta_varanda_esq", "porta_varanda_dir"]
+PORTA_MAT = ["PD1", "PD2", "PD2", "PD3", "PD3"]
+
+def _poly(g):
+    ps = [g] if g.geom_type == "Polygon" else list(g.geoms)
+    return [{"externo": [list(c) for c in p.exterior.coords], "furos": [[list(c) for c in r.coords] for r in p.interiors]} for p in ps]
+paredes3d = walls.difference(unary_union([box(*w[:4]) for w in windows] + [box(*FURO_AC["box"])]))
+geo = {
+    "versao": "v8", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
+    "pe_direito": PE_DIREITO, "pe_direito_confianca": "baixa (estimado)",
+    "comodos": {k: list(v) for k, v in rooms.items()},
+    "paredes": _poly(paredes3d),
+    "aberturas": {k: dict(box=list(cuts[k]), **v) for k, v in ABERTURAS.items()},
+    "janelas": [dict(box=list(windows[i][:4]), **JANELAS_3D[i]) for i in range(len(windows))],
+    "furo_ac": FURO_AC,
+    "parapeito": dict(box=list(parapet), altura=1.00),
+    "portas": [dict(nome=PORTAS_3D[i], dobradica=[d[0], d[1]], largura=d[2], ang_fechada=d[3], ang_aberta=d[4], altura=2.06, material=PORTA_MAT[i]) for i, d in enumerate(doors)],
+    "moveis": [dict(rotulo=f[4], box=list(f[:4]), estilo=f[5]) for f in fixtures],
+    "vaso": dict(caixa=list(tank), bacia=[bx, by]),
+    "luzes": [dict(x=l[0], y=l[1], tipo=l[2]) for l in lights],
+    "tomadas": [dict(x=o[0], y=o[1], parede=o[2]) for o in outlets],
+    "agua": [dict(x=w[0], y=w[1], tipo=w[2]) for w in water],
+    "vao_tecnico": [2.65, 9.23, 3.00, 10.53],
+    "externo": list(outer.bounds),
+}
+json.dump(geo, open(os.path.join(OUT_DIR, "planta_geometria.json"), "w"), ensure_ascii=False, indent=1)
 print("planta gerada em", os.path.abspath(OUT_DIR))

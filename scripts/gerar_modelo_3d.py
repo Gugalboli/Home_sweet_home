@@ -1,0 +1,407 @@
+"""Gera o modelo 3D do apartamento no Blender (bpy) a partir de:
+   blueprints/atual/planta_geometria.json   (gerado por gerar_planta.py)
+   blueprints/atual/planta_materiais.json   (idem)
+
+Saída:  modelo3d/apartamento.blend, modelo3d/apartamento.glb e site/modelo/apartamento.glb (Draco + texturas WebP)
+
+Uso:    pip install -r scripts/requirements-3d.txt      (bpy = Blender como módulo Python; requer Python 3.13)
+        python scripts/gerar_planta.py && python scripts/gerar_modelo_3d.py
+
+Eixos: planta (x = leste, y = sul)  ->  Blender (X = x, Y = -y, Z = altura).
+       No glTF (Y para cima) isso vira three.js (x = leste, y = altura, z = sul = y da planta).
+"""
+import json, math, os, shutil, subprocess, sys
+
+import bpy
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
+from shapely.geometry import Point, LineString, Polygon, box as sbox
+from shapely.ops import unary_union
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+sys.path.insert(0, AQUI)
+import texturas  # noqa: E402
+
+ENT = os.path.join(RAIZ, "blueprints", "atual")
+SAI = os.path.join(RAIZ, "modelo3d")
+WEB = os.path.join(RAIZ, "site", "modelo")
+os.makedirs(SAI, exist_ok=True); os.makedirs(WEB, exist_ok=True)
+
+G = json.load(open(os.path.join(ENT, "planta_geometria.json")))
+MJ = json.load(open(os.path.join(ENT, "planta_materiais.json")))
+MAT = MJ["materiais"]
+PISO = MJ["piso_por_comodo"]; PAREDE = MJ["parede_por_comodo"]; PAREDE_EXC = MJ.get("parede_excecoes", {})
+H = G["pe_direito"]
+
+# materiais extras (não vêm das fotos; são de apoio ao modelo)
+EXTRA = {
+    "EXT":    dict(hex="#B9BCBC", rugosidade=0.9),             # face externa / vão técnico
+    "CORR":   dict(hex="#D8C68E", rugosidade=0.9),             # corredor do prédio (parede amarela, vídeo 0:00)
+    "CORRP":  dict(hex="#C9C2B4", rugosidade=0.7),             # piso do corredor
+    "VIDRO":  dict(hex="#DCEBF2", rugosidade=0.05, alpha=0.18),
+    "CROMO":  dict(hex="#D0D2D4", rugosidade=0.2, metal=1.0),
+    "ESCURO": dict(hex="#1C1C1C", rugosidade=0.9),
+    "LUZ":    dict(hex="#FFFFFF", rugosidade=0.5, emissao=3.0),
+}
+
+# ---------------------------------------------------------------- cena
+bpy.ops.wm.read_factory_settings(use_empty=True)
+cena = bpy.context.scene
+cena.unit_settings.system = "METRIC"
+
+def colecao(nome):
+    c = bpy.data.collections.get(nome) or bpy.data.collections.new(nome)
+    if c.name not in cena.collection.children: cena.collection.children.link(c)
+    return c
+
+# ---------------------------------------------------------------- materiais
+TEX = texturas.gerar_todas(MAT, os.path.join(SAI, "texturas"))
+TAM = texturas.TAM_MUNDO
+
+def lin(h):
+    h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c] + [1.0]
+
+_mats = {}
+def material(cod):
+    if cod in _mats: return _mats[cod]
+    d = MAT.get(cod) or EXTRA[cod]
+    m = bpy.data.materials.new(cod); m.use_nodes = True
+    nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = lin(d["hex"])
+    bsdf.inputs["Roughness"].default_value = d.get("rugosidade", 0.6)
+    bsdf.inputs["Metallic"].default_value = d.get("metal", 0.0)
+    if cod in TEX:
+        img = bpy.data.images.load(TEX[cod]); img.pack()
+        tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img
+        nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
+        if cod == "CB1":  # furos vazados: alpha clip (glTF alphaMode MASK)
+            gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.5
+            nt.links.new(tn.outputs["Alpha"], gt.inputs[0]); nt.links.new(gt.outputs[0], bsdf.inputs["Alpha"])
+            m.surface_render_method = "DITHERED"
+    if "alpha" in d:
+        bsdf.inputs["Alpha"].default_value = d["alpha"]; m.surface_render_method = "BLENDED"
+    if "emissao" in d:
+        bsdf.inputs["Emission Color"].default_value = lin(d["hex"]); bsdf.inputs["Emission Strength"].default_value = d["emissao"]
+    m.diffuse_color = lin(d["hex"])
+    _mats[cod] = m
+    return m
+
+# ---------------------------------------------------------------- malhas
+def _ccw(pts):
+    a = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    return pts if a > 0 else pts[::-1]
+
+def _uv(co, n, cod, rot):
+    s = TAM.get(cod, 1.0)
+    if abs(n.z) > 0.7:
+        u, v = co.x / s, co.y / s
+        if rot: u, v = v, u
+    elif abs(n.x) > abs(n.y):
+        u, v = co.y / s, co.z / s
+    else:
+        u, v = co.x / s, co.z / s
+    return u, v
+
+def criar_objeto(nome, verts, faces, fmat, frot, col):
+    """faces: listas de índices; fmat: código de material por face; frot: rotação de UV por face."""
+    me = bpy.data.meshes.new(nome)
+    me.from_pydata(verts, [], faces); me.update()
+    cods = []
+    for c in fmat:
+        if c not in cods: cods.append(c)
+    for c in cods: me.materials.append(material(c))
+    uv = me.uv_layers.new(name="UV")
+    for p in me.polygons:
+        p.material_index = cods.index(fmat[p.index])
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uv.data[li].uv = _uv(co, p.normal, fmat[p.index], frot[p.index])
+    ob = bpy.data.objects.new(nome, me); col.objects.link(ob)
+    return ob
+
+def prisma(nome, coords, z0, z1, mat, col, classifica=None, mat_topo=None, mat_base=None, rot=False, so_topo=False, so_base=False):
+    """Extruda um polígono da planta (x, y) entre z0 e z1. `classifica(mx, my, nx, ny)` escolhe o material de cada face lateral."""
+    pts = [tuple(p) for p in coords]
+    if pts[0] == pts[-1]: pts = pts[:-1]
+    bl = _ccw([(x, -y) for x, y in pts]); n = len(bl)
+    verts = [(x, y, z0) for x, y in bl] + [(x, y, z1) for x, y in bl]
+    tris = tessellate_polygon([[Vector((x, y, 0)) for x, y in bl]])
+    faces, fmat, frot = [], [], []
+    for a, b, c in tris:
+        va, vb, vc = Vector(verts[a]), Vector(verts[b]), Vector(verts[c])
+        up = ((vb - va).cross(vc - va)).z > 0
+        t = (a, b, c) if up else (a, c, b)
+        if not so_base:
+            faces.append(tuple(n + i for i in t)); fmat.append(mat_topo or mat); frot.append(rot)
+        if not so_topo:
+            faces.append(t[::-1]); fmat.append(mat_base or mat); frot.append(rot)
+    if not (so_topo or so_base):
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((i, j, n + j, n + i))
+            if classifica:
+                (x0, y0), (x1, y1) = bl[i], bl[j]
+                dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy) or 1
+                nbx, nby = dy / L, -dx / L                        # normal externa (Blender)
+                fmat.append(classifica((x0 + x1) / 2, -(y0 + y1) / 2, nbx, -nby))  # de volta para a planta
+            else:
+                fmat.append(mat)
+            frot.append(False)
+    return criar_objeto(nome, verts, faces, fmat, frot, col)
+
+def caixa(nome, x0, y0, x1, y1, z0, z1, mat, col, **kw):
+    return prisma(nome, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1, mat, col, **kw)
+
+def cilindro(nome, cx, cy, rx, ry, z0, z1, mat, col, seg=28):
+    pts = [(cx + rx * math.cos(2 * math.pi * i / seg), cy + ry * math.sin(2 * math.pi * i / seg)) for i in range(seg)]
+    return prisma(nome, pts, z0, z1, mat, col)
+
+def painel(nome, p0, p1, esp, z0, z1, mat, col):
+    """Placa vertical entre dois pontos da planta, com espessura `esp` (portas, vidros)."""
+    (ax, ay), (bx, by) = p0, p1
+    dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy); nx, ny = -dy / L * esp / 2, dx / L * esp / 2
+    return prisma(nome, [(ax + nx, ay + ny), (bx + nx, by + ny), (bx - nx, by - ny), (ax - nx, ay - ny)], z0, z1, mat, col)
+
+# ---------------------------------------------------------------- classificação das faces de parede
+COM = {k: sbox(*v) for k, v in G["comodos"].items()}
+OUT = sbox(*G["externo"])
+SHAFT = sbox(*G["vao_tecnico"])
+Y_CORR = G["externo"][3]
+
+def classifica_parede(mx, my, nx, ny):
+    q = Point(mx + nx * 0.03, my + ny * 0.03)
+    for k, b in COM.items():
+        if b.contains(q):
+            lado = "O" if nx > 0.7 else "L" if nx < -0.7 else "N" if ny > 0.7 else "S"
+            return PAREDE_EXC.get(k, {}).get(lado, PAREDE[k])
+    if q.y > Y_CORR - 0.001: return "CORR"
+    if not OUT.contains(q) or SHAFT.contains(q): return "EXT"
+    return "T1"  # laterais de vãos (batentes)
+
+# ---------------------------------------------------------------- paredes, vergas, peitoris
+cP = colecao("Paredes")
+for i, p in enumerate(G["paredes"]):
+    prisma(f"Parede_{i:02d}", p["externo"], 0, H, "T1", cP, classifica=classifica_parede, mat_topo="EXT", mat_base="EXT")
+
+zona_parede = OUT.difference(unary_union(list(COM.values())))  # onde há parede (ou vão)
+
+def regiao_no_muro(b):
+    g = sbox(*b).intersection(zona_parede)
+    return [g] if g.geom_type == "Polygon" else [x for x in getattr(g, "geoms", []) if x.geom_type == "Polygon"]
+
+for nome, a in G["aberturas"].items():
+    if a["tipo"] == "vazio": continue
+    for k, g in enumerate(regiao_no_muro(a["box"])):
+        if g.area < 1e-4: continue
+        coords = list(g.exterior.coords)
+        prisma(f"Parede_verga_{nome}_{k}", coords, a["topo"], H, "T1", cP, classifica=classifica_parede, mat_base="T1", mat_topo="EXT")
+        if "bandeira" in a:  # bandeira de vidro sobre a porta + travessa branca
+            z0, z1 = a["bandeira"]
+            minx, miny, maxx, maxy = g.bounds
+            if maxx - minx > maxy - miny:
+                ym = (miny + maxy) / 2
+                painel(f"Vidro_bandeira_{nome}", (minx, ym), (maxx, ym), 0.01, z0, z1, "VIDRO", cP)
+                caixa(f"Parede_travessa_{nome}", minx, ym - 0.03, maxx, ym + 0.03, 2.06, z0, "PD2", cP)
+for k, j in enumerate(G["janelas"] + [dict(nome="furo_ac", box=G["furo_ac"]["box"], peitoril=G["furo_ac"]["peitoril"], topo=G["furo_ac"]["topo"])]):
+    for m_, g in enumerate(regiao_no_muro(j["box"])):
+        if g.area < 1e-4: continue
+        coords = list(g.exterior.coords)
+        prisma(f"Parede_peitoril_{j['nome']}_{m_}", coords, 0, j["peitoril"], "T1", cP, classifica=classifica_parede, mat_topo="T1", mat_base="EXT")
+        prisma(f"Parede_verga_{j['nome']}_{m_}", coords, j["topo"], H, "T1", cP, classifica=classifica_parede, mat_base="T1", mat_topo="EXT")
+        if j["nome"] != "furo_ac":
+            minx, miny, maxx, maxy = g.bounds
+            if maxx - minx > maxy - miny:
+                ym = (miny + maxy) / 2; p0, p1 = (minx, ym), (maxx, ym)
+            else:
+                xm = (minx + maxx) / 2; p0, p1 = (xm, miny), (xm, maxy)
+            painel(f"Vidro_{j['nome']}", p0, p1, 0.006, j["peitoril"] + 0.03, j["topo"] - 0.03, "VIDRO", cP)
+            painel(f"Parede_caixilho_{j['nome']}_b", p0, p1, 0.05, j["peitoril"], j["peitoril"] + 0.03, "JN1", cP)
+            painel(f"Parede_caixilho_{j['nome']}_t", p0, p1, 0.05, j["topo"] - 0.03, j["topo"], "JN1", cP)
+            zm = (j["peitoril"] + j["topo"]) / 2
+            painel(f"Parede_caixilho_{j['nome']}_m", p0, p1, 0.04, zm - 0.015, zm + 0.015, "JN1", cP)
+
+# parapeito de cobogó da varanda + peitoril
+pp = G["parapeito"]; x0, y0, x1, y1 = pp["box"]
+caixa("Parapeito_cobogo", x0, y0, x1, y1, 0, pp["altura"], "CB1", cP)
+caixa("Parapeito_peitoril", x0, y0 - 0.02, x1, y1, pp["altura"], pp["altura"] + 0.05, "CB1", cP)
+
+# ---------------------------------------------------------------- pisos, soleiras, teto, rodapés
+cF = colecao("Pisos")
+for k, (x0, y0, x1, y1) in G["comodos"].items():
+    caixa(f"Piso_{k}", x0, y0, x1, y1, -0.02, 0, PISO[k]["material"], cF, rot=PISO[k]["direcao_reguas"] == "LO", so_topo=True)
+SOLEIRA = {"porta_entrada": "PV2", "porta_cozinha": "PV2", "vao_hall_sala": "PV2", "vao_sala_quarto": "PV2",
+           "porta_banheiro": "CR1", "porta_varanda": "PV1"}
+for nome, mat_ in SOLEIRA.items():
+    for k, g in enumerate(regiao_no_muro(G["aberturas"][nome]["box"])):
+        prisma(f"Piso_soleira_{nome}_{k}", list(g.exterior.coords), -0.02, 0, mat_, cF, so_topo=True)
+
+cT = colecao("Teto")
+teto = OUT.difference(SHAFT)
+prisma("Teto", list(teto.exterior.coords), H, H + 0.02, "TT", cT, so_base=True)
+
+cR = colecao("Rodapes")
+cortes = unary_union([sbox(*a["box"]) for a in G["aberturas"].values() if a["tipo"] != "vazio"])
+for k in ("quarto", "sala", "hall", "varanda"):
+    x0, y0, x1, y1 = G["comodos"][k]; e = 0.012
+    lados = [((x0, y0), (x1, y0), (0, 1)), ((x1, y0), (x1, y1), (-1, 0)), ((x1, y1), (x0, y1), (0, -1)), ((x0, y1), (x0, y0), (1, 0))]
+    for i, (a, b, (nx, ny)) in enumerate(lados):
+        seg = LineString([a, b]).difference(cortes)
+        for j, s in enumerate([seg] if seg.geom_type == "LineString" else list(getattr(seg, "geoms", []))):
+            if s.is_empty or s.length < 0.05: continue
+            (ax, ay), (bx, by) = s.coords[0], s.coords[-1]
+            painel(f"Rodape_{k}_{i}_{j}", (ax + nx * e / 2, ay + ny * e / 2), (bx + nx * e / 2, by + ny * e / 2), e, 0, 0.07, "RD", cR)
+
+# ---------------------------------------------------------------- portas (folhas na posição aberta da planta)
+cD = colecao("Portas")
+for p in G["portas"]:
+    hx, hy = p["dobradica"]; L = p["largura"]; a = math.radians(p["ang_aberta"])
+    d = (math.cos(a), math.sin(a)); fim = (hx + L * d[0], hy + L * d[1])
+    if p["material"] == "PD3":  # folha da varanda: veneziana embaixo, vidro em cima
+        def pt(t): return (hx + L * t * d[0], hy + L * t * d[1])
+        painel(f"Porta_{p['nome']}_baixo", pt(0), pt(1), 0.035, 0, 1.05, "PD3", cD)
+        painel(f"Porta_{p['nome']}_topo", pt(0), pt(1), 0.035, 1.95, p["altura"], "PD3", cD)
+        painel(f"Porta_{p['nome']}_mont1", pt(0), pt(0.12), 0.035, 1.05, 1.95, "PD3", cD)
+        painel(f"Porta_{p['nome']}_mont2", pt(0.88), pt(1), 0.035, 1.05, 1.95, "PD3", cD)
+        painel(f"Porta_{p['nome']}_vidro", pt(0.12), pt(0.88), 0.008, 1.05, 1.95, "VIDRO", cD)
+        for z in [0.15 + 0.07 * i for i in range(12)]:  # palhetas da veneziana (relevo)
+            painel(f"Porta_{p['nome']}_palheta", pt(0.1), pt(0.9), 0.045, z, z + 0.02, "PD3", cD)
+    else:
+        painel(f"Porta_{p['nome']}", (hx, hy), fim, 0.035, 0, p["altura"], p["material"], cD)
+        mx = (hx + 0.9 * L * d[0], hy + 0.9 * L * d[1])
+        painel(f"Porta_{p['nome']}_macaneta", (mx[0] - 0.05 * d[0], mx[1] - 0.05 * d[1]), mx, 0.09, 1.02, 1.05, "CROMO", cD)
+
+# ---------------------------------------------------------------- marcenaria, bancadas e louças
+cM = colecao("Moveis")
+mov = {m["rotulo"]: m["box"] for m in G["moveis"] if m["rotulo"]}
+tracejados = [m["box"] for m in G["moveis"] if not m["rotulo"]]
+
+# estante embutida do quarto (frente para o norte; fundo encostado na parede do vão)
+x0, y0, x1, y1 = mov["estante embutida"]
+caixa("Movel_estante_lado_o", x0, y0, x0 + 0.02, y1, 0, 2.45, "MW1", cM)
+caixa("Movel_estante_lado_l", x1 - 0.02, y0, x1, y1, 0, 2.45, "MW1", cM)
+caixa("Movel_estante_armario", x0, y0, x1, y1, 0, 0.85, "MW1", cM)
+for z in (1.15, 1.45):
+    caixa(f"Movel_estante_prat_{z}", x0, y0 + 0.02, x1, y1, z, z + 0.025, "MW1", cM)
+caixa("Movel_estante_maleiro", x0, y0, x1, y1, 1.75, 2.45, "MW1", cM)
+caixa("Movel_estante_fundo", x0, y1 - 0.015, x1, y1, 0.85, 1.75, "MW1", cM)
+
+# prateleiras da sala (encostadas na parede norte da sala, frente para o sul)
+x0, y0, x1, y1 = mov["prateleiras"]
+caixa("Movel_prat_sala_lado_o", x0, y0, x0 + 0.02, y1, 0.95, 2.15, "MW1", cM)
+caixa("Movel_prat_sala_lado_l", x1 - 0.02, y0, x1, y1, 0.95, 2.15, "MW1", cM)
+for z in (0.95, 1.25, 1.55, 1.85, 2.13):
+    caixa(f"Movel_prat_sala_{z}", x0, y0, x1, y1, z, z + 0.022, "MW1", cM)
+
+# cozinha: bancada de granito colada na parede oeste, pé na ponta leste, cuba inox, aéreo e prateleirinha
+x0, y0, x1, y1 = mov["bancada granito"]
+caixa("Movel_bancada_tampo", x0, y0, x1, y1, 0.87, 0.90, "GR1", cM)
+caixa("Movel_bancada_espelho", x0, y1 - 0.02, x1, y1, 0.90, 1.00, "GR1", cM)
+cilindro("Movel_bancada_pe", x1 - 0.06, y0 + 0.06, 0.022, 0.022, 0, 0.87, "MW1", cM)
+caixa("Movel_cuba_inox", 1.22, 10.15, 1.62, 10.45, 0.90, 0.903, "INX", cM)
+cilindro("Movel_cuba_ralo", 1.42, 10.30, 0.03, 0.03, 0.903, 0.905, "ESCURO", cM)
+caixa("Movel_torneira_cozinha", 1.30, 10.38, 1.34, 10.53, 1.06, 1.09, "CROMO", cM)
+x0, y0, x1, y1 = mov["armario aereo"]
+caixa("Movel_aereo", x0, y0, x1, y1, 1.60, 2.40, "MW1", cM)
+caixa("Movel_aereo_aba", x0, y0 - 0.03, x1, y1, 1.56, 1.60, "MW1", cM)
+for xs in (1.35, 1.75, 2.15):  # frestas das portas do aéreo
+    caixa(f"Movel_aereo_fresta_{xs}", xs, y0 - 0.002, xs + 0.004, y0, 1.62, 2.38, "ESCURO", cM)
+px0, py0, px1, py1 = [b for b in tracejados if abs(b[0] - 1.50) < 1e-6][0]
+caixa("Movel_prateleirinha", px0, py0, px1, py1, 1.25, 1.27, "MW1", cM)
+
+# banheiro: box de vidro, pia de mármore, vaso
+caixa("Box_vidro", 0.05, 0.895, 1.10, 0.905, 0.02, 1.95, "VIDRO", cM)
+caixa("Box_trilho", 0.0, 0.88, 1.15, 0.92, 1.95, 1.98, "CROMO", cM)
+caixa("Box_soleira", 0.0, 0.87, 1.15, 0.93, 0, 0.02, "MB1", cM)
+x0, y0, x1, y1 = mov["pia"]
+caixa("Movel_pia_tampo", x0, y0, x1, y1, 0.82, 0.85, "MB1", cM)
+cilindro("Movel_pia_cuba", 0.22, 1.80, 0.13, 0.17, 0.851, 0.853, "LC1", cM)
+caixa("Movel_pia_torneira", 0.02, 1.78, 0.10, 1.82, 0.95, 0.98, "CROMO", cM)
+t = G["vaso"]["caixa"]; bx, by = G["vaso"]["bacia"]
+caixa("Movel_vaso_caixa", t[0], t[1], t[2], t[3], 0.40, 0.80, "LC1", cM)
+cilindro("Movel_vaso_bacia", bx - 0.04, by, 0.22, 0.17, 0, 0.40, "LC1", cM)
+cilindro("Movel_vaso_assento", bx - 0.04, by, 0.23, 0.18, 0.40, 0.43, "LC1", cM)
+
+# varanda: aquecedor a gás e torneira
+caixa("Movel_aquecedor", 1.30, 0.45, 1.42, 0.85, 1.30, 1.90, "LC1", cM)
+
+# hall: alçapão no teto (aberto/escuro)
+ax0, ay0, ax1, ay1 = [b for b in tracejados if abs(b[0] - 0.27) < 1e-6][0]
+caixa("Teto_alcapao", ax0, ay0, ax1, ay1, H - 0.004, H - 0.002, "ESCURO", cT)
+
+# tomadas (placas na parede)
+for i, o in enumerate(G["tomadas"]):
+    x, y, w = o["x"], o["y"], o["parede"]
+    z = 1.10 if (w == "S" and y > 10) else 0.30
+    if w in ("L", "O"):
+        xx = x - 0.005 if w == "L" else x + 0.005
+        caixa(f"Movel_tomada_{i}", min(x, xx), y - 0.04, max(x, xx), y + 0.04, z - 0.06, z + 0.06, "LC1", cM)
+    else:
+        yy = y - 0.005 if w == "S" else y + 0.005
+        caixa(f"Movel_tomada_{i}", x - 0.04, min(y, yy), x + 0.04, max(y, yy), z - 0.06, z + 0.06, "LC1", cM)
+
+# luzes: plafons emissivos, ventilador no quarto e marcadores para o visualizador web
+cL = colecao("Luzes")
+for i, l in enumerate(G["luzes"]):
+    if l["tipo"] == "fan":
+        cilindro("Teto_ventilador_haste", l["x"], l["y"], 0.02, 0.02, 2.30, H, "LC1", cL)
+        cilindro("Teto_ventilador_corpo", l["x"], l["y"], 0.11, 0.11, 2.20, 2.32, "LC1", cL)
+        cilindro("Teto_ventilador_luz", l["x"], l["y"], 0.09, 0.09, 2.17, 2.20, "LUZ", cL)
+        for k in range(3):
+            a = 2 * math.pi * k / 3
+            painel(f"Teto_ventilador_pa_{k}", (l["x"] + 0.1 * math.cos(a), l["y"] + 0.1 * math.sin(a)),
+                   (l["x"] + 0.62 * math.cos(a), l["y"] + 0.62 * math.sin(a)), 0.11, 2.27, 2.28, "LC1", cL)
+        zl = 2.15
+    else:
+        cilindro(f"Teto_plafon_{i}", l["x"], l["y"], 0.15, 0.15, H - 0.06, H, "LUZ", cL)
+        zl = H - 0.12
+    e = bpy.data.objects.new(f"Luz_{i}", None); e.location = (l["x"], -l["y"], zl); cL.objects.link(e)
+
+# ---------------------------------------------------------------- entorno: corredor do prédio, vão técnico e árvores
+cE = colecao("Entorno")
+yc = G["externo"][3]
+caixa("Entorno_corredor_piso", -2.5, yc, 5.0, yc + 1.6, -0.02, 0, "CORRP", cE, so_topo=True)
+caixa("Entorno_corredor_parede", -2.5, yc + 1.6, 5.0, yc + 1.7, 0, H, "CORR", cE)
+caixa("Entorno_corredor_teto", -2.5, yc, 5.0, yc + 1.6, H, H + 0.02, "TT", cE, so_base=True)
+sx0, sy0, sx1, sy1 = G["vao_tecnico"]
+caixa("Entorno_vao_tecnico_fundo", sx1, sy0 - 0.15, sx1 + 0.1, sy1 + 0.15, -1.0, H + 0.6, "EXT", cE)
+caixa("Entorno_condensadora", sx0 + 0.05, sy0 + 0.40, sx1 - 0.03, sy0 + 1.10, 1.0, 1.55, "LC1", cE)
+# fundo das árvores com emissão (não depende de luz)
+m = bpy.data.materials.new("ARVORES"); m.use_nodes = True
+b = m.node_tree.nodes["Principled BSDF"]; tn = m.node_tree.nodes.new("ShaderNodeTexImage")
+tn.image = bpy.data.images.load(TEX["ARVORES"]); tn.image.pack()
+m.node_tree.links.new(tn.outputs["Color"], b.inputs["Base Color"]); m.node_tree.links.new(tn.outputs["Color"], b.inputs["Emission Color"])
+b.inputs["Emission Strength"].default_value = 1.0
+me = bpy.data.meshes.new("Fundo_arvores")
+me.from_pydata([(-7, 5, -6), (10, 5, -6), (10, 5, 7), (-7, 5, 7)], [], [(0, 1, 2, 3)])
+uv = me.uv_layers.new(name="UV")
+for li, (u, v) in zip(range(4), [(0, 1), (1, 1), (1, 0), (0, 0)]): uv.data[li].uv = (u, 1 - v)
+me.materials.append(m)
+ob = bpy.data.objects.new("Fundo_arvores", me); cE.objects.link(ob)
+
+# ---------------------------------------------------------------- luz e câmera do .blend (o site usa a própria iluminação)
+sol = bpy.data.lights.new("Sol", "SUN"); sol.energy = 3.0
+so = bpy.data.objects.new("Sol", sol); so.rotation_euler = (math.radians(55), 0, math.radians(180)); colecao("Apoio").objects.link(so)
+cam = bpy.data.cameras.new("Camera"); cam.lens = 16
+co = bpy.data.objects.new("Camera", cam); co.location = (0.45, -10.2, 1.65); co.rotation_euler = (math.radians(90), 0, 0)
+colecao("Apoio").objects.link(co); cena.camera = co
+w = bpy.data.worlds.new("Mundo"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs["Color"].default_value = (0.75, 0.85, 0.95, 1); cena.world = w
+
+# ---------------------------------------------------------------- exportar
+blend = os.path.join(SAI, "apartamento.blend"); glb = os.path.join(SAI, "apartamento.glb")
+bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+# texturas em WebP; as malhas são comprimidas depois com meshopt (o bpy do PyPI não traz Draco nem meshopt)
+bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_yup=True, export_apply=True,
+                          export_lights=False, export_cameras=False, use_selection=False,
+                          export_image_format="WEBP", export_image_quality=85)
+destino = os.path.join(WEB, "apartamento.glb")
+try:  # EXT_meshopt_compression via gltf-transform (Node.js); o site decodifica com o MeshoptDecoder do three.js
+    subprocess.run(["npx", "--yes", "@gltf-transform/cli@4.5.1", "meshopt", glb, destino, "--level", "medium"],
+                   check=True, capture_output=True, text=True)
+except (OSError, subprocess.CalledProcessError) as e:
+    print("AVISO: compressão meshopt falhou; copiando o .glb sem comprimir as malhas.", getattr(e, "stderr", e))
+    shutil.copy(glb, destino)
+for j in ("planta_geometria.json", "planta_materiais.json"): shutil.copy(os.path.join(ENT, j), os.path.join(WEB, j))
+n_obj = len([o for o in bpy.data.objects if o.type == "MESH"])
+print(f"modelo 3D: {n_obj} malhas · .glb {os.path.getsize(glb) / 1e3:.0f} KB · site {os.path.getsize(destino) / 1e3:.0f} KB · {blend}")
