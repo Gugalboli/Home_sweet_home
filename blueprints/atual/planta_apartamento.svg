@@ -2,7 +2,7 @@
 <rect width="100%" height="100%" fill="#ffffff"/>
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern><marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>
 <text x="170" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>
-<text x="170" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v9 (15/12/2026)</text>
+<text x="170" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v10 (15/12/2026)</text>
 <rect x="170.0" y="175.0" width="132.2" height="264.5" fill="#eef3f7"/>
 <rect x="319.5" y="175.0" width="178.2" height="264.5" fill="#eef3f7"/>
 <rect x="170.0" y="451.0" width="327.8" height="402.5" fill="#f6f3ee"/>
@@ -26,8 +26,7 @@
 <path d="M279.2,1322.7 A80.5,80.5 0 0 0 359.8,1242.2" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
 <line x1="296.5" y1="439.5" x2="296.5" y2="364.8" stroke="#1d2733" stroke-width="2"/>
 <path d="M221.8,439.5 A74.8,74.8 0 0 1 296.5,364.8" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
-<line x1="336.8" y1="439.5" x2="336.8" y2="361.9" stroke="#1d2733" stroke-width="2"/>
-<path d="M414.4,439.5 A77.6,77.6 0 0 0 336.8,361.9" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
+<polyline points="336.8,439.5 364.2,412.1 391.6,439.5" fill="none" stroke="#1d2733" stroke-width="2"/>
 <line x1="492.0" y1="439.5" x2="492.0" y2="361.9" stroke="#1d2733" stroke-width="2"/>
 <path d="M414.4,439.5 A77.6,77.6 0 0 1 492.0,361.9" fill="none" stroke="#7b8794" stroke-width="1" stroke-dasharray="3 3"/>
 <rect x="170.0" y="175.0" width="132.2" height="103.5" fill="#ffffff" stroke="#3b6ea5" stroke-width="1.3"/>

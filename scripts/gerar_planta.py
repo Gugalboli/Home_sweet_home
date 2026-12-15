@@ -52,13 +52,13 @@ windows = [
     (2.55, 9.45, 2.65, 10.05, "janela basculante alta (dá p/ o vão técnico)"),
 ]
 
-# portas: (hinge_x, hinge_y, leaf_len, ang_closed_deg, ang_open_deg)
-# ângulos em coords de tela (y para baixo)
+# portas: (hinge_x, hinge_y, leaf_len, ang_closed_deg, ang_open_deg[, n_folhas])
+# ângulos em coords de tela (y para baixo). n_folhas = 2: porta sanfonada (2 folhas unidas por dobradiça)
 doors = [
     (0.05, 10.53, 0.75, 0, 270),     # entrada: dobradiça OESTE (vídeo 0:01–0:03), abre para dentro do hall, folha encosta na parede oeste
     (0.95, 9.28, 0.70, 90, 0),       # cozinha: dobradiça norte, abre para dentro da cozinha (folha encosta na parede norte)
     (1.10, 2.30, 0.65, 180, 270),    # banheiro: dobradiça leste, abre para dentro do banheiro (norte)
-    (1.45, 2.30, 0.675, 0, 270),     # varanda folha esquerda (abre para a varanda)
+    (1.45, 2.30, 0.675, 0, 270, 2),  # varanda lado esquerdo: 2 folhas estreitas dobráveis (v10; fotos de 15/12 e Gustavo)
     (2.80, 2.30, 0.675, 180, 270),   # varanda folha direita
 ]
 
@@ -110,7 +110,7 @@ A('<rect width="100%" height="100%" fill="#ffffff"/>')
 A('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern>'
   '<marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>')
 A(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>')
-A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v9 (15/12/2026)</text>')
+A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v10 (15/12/2026)</text>')
 
 # pisos
 for name, (x0, y0, x1, y1) in rooms.items():
@@ -147,9 +147,19 @@ for x0, y0, x1, y1, _ in windows:
         A(f'<line x1="{X(xm):.1f}" y1="{Y(y0):.1f}" x2="{X(xm):.1f}" y2="{Y(y1):.1f}" stroke="#1d2733" stroke-width="1"/>')
 
 # portas
-for hx, hy, L, a0, a1 in doors:
+def sanfona(hx, hy, L, a0, a1):
+    """Porta de 2 folhas dobráveis meio aberta (zigue-zague a 45°): dobradiça -> junta -> ponta na linha da parede."""
+    l, c = L / 2, math.sqrt(0.5); r0, r1 = math.radians(a0), math.radians(a1)
+    d0, d1 = (math.cos(r0), math.sin(r0)), (math.cos(r1), math.sin(r1))
+    return [(hx, hy), (hx + l * c * (d0[0] + d1[0]), hy + l * c * (d0[1] + d1[1])), (hx + 2 * l * c * d0[0], hy + 2 * l * c * d0[1])]
+for d_ in doors:
+    hx, hy, L, a0, a1 = d_[:5]
     r0, r1 = math.radians(a0), math.radians(a1)
     ex, ey = hx + L * math.cos(r1), hy + L * math.sin(r1)
+    if len(d_) > 5:  # sanfonada: zigue-zague de 2 folhas
+        pts = " ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in sanfona(hx, hy, L, a0, a1))
+        A(f'<polyline points="{pts}" fill="none" stroke="#1d2733" stroke-width="2"/>')
+        continue
     sx, sy = hx + L * math.cos(r0), hy + L * math.sin(r0)
     A(f'<line x1="{X(hx):.1f}" y1="{Y(hy):.1f}" x2="{X(ex):.1f}" y2="{Y(ey):.1f}" stroke="#1d2733" stroke-width="2"/>')
     sweep = 1 if ((a1 - a0) % 360) < 180 else 0
@@ -337,8 +347,12 @@ for name, (x0, y0, x1, y1) in rooms.items():
     msp.add_text(name.upper(), height=0.12, dxfattribs={"layer": "TEXTO"}).set_placement(((x0 + x1) / 2, fy((y0 + y1) / 2)), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 for x0, y0, x1, y1, lab in windows:
     msp.add_lwpolyline([(x0, fy(y0)), (x1, fy(y0)), (x1, fy(y1)), (x0, fy(y1))], close=True, dxfattribs={"layer": "JANELAS"})
-for hx, hy, L, a0, a1 in doors:
+for d_ in doors:
+    hx, hy, L, a0, a1 = d_[:5]
     r1 = math.radians(a1)
+    if len(d_) > 5:
+        msp.add_lwpolyline([(a, fy(b)) for a, b in sanfona(hx, hy, L, a0, a1)], dxfattribs={"layer": "PORTAS"})
+        continue
     msp.add_line((hx, fy(hy)), (hx + L * math.cos(r1), fy(hy + L * math.sin(r1))), dxfattribs={"layer": "PORTAS"})
     s, e = -a1, -a0
     if (a1 - a0) % 360 >= 180: s, e = -a0, -a1
@@ -400,12 +414,14 @@ MATERIAIS = {
                 formato="folha ~0,75 × 2,10 m", confianca="média", fonte="vídeo 0:00–0:03"),
     "PD2": dict(nome="Portas internas brancas com almofadas (cozinha, banheiro)", hex="#F0EFEA", acabamento="esmalte semibrilho", rugosidade=0.35,
                 formato="almofadas retangulares; maçaneta cromada", confianca="alta", fonte="fotos 03, 07"),
-    "PD3": dict(nome="Porta da varanda: 2 folhas brancas, vidro em cima, veneziana embaixo + bandeira de vidro", hex="#F0EFEA", acabamento="esmalte", rugosidade=0.35,
-                formato="1,35 m (2 folhas), altura 2,06 + bandeira", confianca="alta", fonte="fotos 01, 02, 04; vídeo 0:54–0:57"),
+    "PD3": dict(nome="Porta da varanda: 3 folhas brancas (2 dobráveis à esquerda + 1 à direita), vidro em cima, veneziana embaixo + bandeira de vidro", hex="#F0EFEA", acabamento="esmalte", rugosidade=0.35,
+                formato="vão 1,35 m: esquerda 2 × 0,34 (sanfonada), direita 0,675; altura 2,06 + bandeira; vidro ~52% de cima, veneziana embaixo", confianca="alta", fonte="fotos 01, 02, 04 e da varanda (15/12); vídeo 0:54–0:57"),
     "JN1": dict(nome="Janelas basculantes de alumínio branco", hex="#F2F2F0", acabamento="pintura eletrostática", rugosidade=0.3,
                 formato="cozinha e banheiro, altas", confianca="alta", fonte="foto 09, 07"),
-    "CB1": dict(nome="Parapeito de cobogó de concreto pintado branco-gelo", hex="#D9D7D2", acabamento="fosco", rugosidade=0.9,
-                formato="blocos com furos quadrados ~8 cm; tela de proteção branca acima", confianca="média", fonte="foto 02; vídeo 0:56–0:59"),
+    "CB1": dict(nome="Parapeito de alvenaria branca com painel de cobogó (12 × 5 furos)", hex="#D9D7D2", acabamento="fosco", rugosidade=0.9,
+                formato="mureta 1,00 m com rodapé e peitoril; painel de cobogó 1,26 × 0,53 m encostado na parede leste (furos ~6,5 cm, passo 10,5 cm, base inclinada); tela de proteção branca acima", confianca="média", fonte="fotos da varanda (15/12); foto 02; vídeo 0:56–0:59"),
+    "RE1": dict(nome="Tela de proteção de nylon branca (losangos)", hex="#F4F4F2", acabamento="fio", rugosidade=0.8,
+                formato="malha ~5 cm, do peitoril até a viga", confianca="alta", fonte="fotos da varanda (15/12)"),
     "INX": dict(nome="Cuba inox escovado (cozinha)", hex="#B8B8B5", acabamento="escovado", rugosidade=0.3, formato="~0,40 × 0,30", confianca="alta", fonte="vídeo 0:05–0:09"),
     "LC1": dict(nome="Louças brancas (vaso, cuba do banheiro) e metais cromados", hex="#F7F7F5", acabamento="brilhante", rugosidade=0.05, formato="—", confianca="alta", fonte="foto 07"),
 }
@@ -434,7 +450,7 @@ Ab(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WB}" height="{HEIGHT}" view
 Ab('<rect width="100%" height="100%" fill="#ffffff"/>')
 Ab('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern></defs>')
 Ab(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Acabamentos — pisos, paredes, marcenaria e cores</text>')
-Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v9 (15/12/2026)</text>')
+Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v10 (15/12/2026)</text>')
 PL, PC = 0.20, 1.20  # largura e comprimento das réguas
 for name, (x0, y0, x1, y1) in rooms.items():
     cod, dirr = PISO[name]; m = MATERIAIS[cod]
@@ -472,9 +488,15 @@ Ab(f'<rect x="{X(2.65):.1f}" y="{Y(9.23):.1f}" width="{0.35*S:.1f}" height="{1.3
 # janelas e portas com a cor do material
 for x0, y0, x1, y1, _ in windows:
     Ab(f'<rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" fill="#d6eaf8" stroke="#1d2733" stroke-width="1"/>')
-for idx, (hx, hy, L, a0, a1) in enumerate(doors):
+for idx, d_ in enumerate(doors):
+    hx, hy, L, a0, a1 = d_[:5]
     r1 = math.radians(a1); ex, ey = hx + L * math.cos(r1), hy + L * math.sin(r1)
     cor = MATERIAIS["PD1"]["hex"] if idx == 0 else "#ffffff"
+    if len(d_) > 5:
+        pts = " ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in sanfona(hx, hy, L, a0, a1))
+        Ab(f'<polyline points="{pts}" fill="none" stroke="#1d2733" stroke-width="5"/>')
+        Ab(f'<polyline points="{pts}" fill="none" stroke="{cor}" stroke-width="3"/>')
+        continue
     Ab(f'<line x1="{X(hx):.1f}" y1="{Y(hy):.1f}" x2="{X(ex):.1f}" y2="{Y(ey):.1f}" stroke="#1d2733" stroke-width="5"/>')
     Ab(f'<line x1="{X(hx):.1f}" y1="{Y(hy):.1f}" x2="{X(ex):.1f}" y2="{Y(ey):.1f}" stroke="{cor}" stroke-width="3"/>')
 # marcenaria e bancadas com a cor do material
@@ -579,15 +601,20 @@ def _poly(g):
     return [{"externo": [list(c) for c in p.exterior.coords], "furos": [[list(c) for c in r.coords] for r in p.interiors]} for p in ps]
 paredes3d = walls.difference(unary_union([box(*w[:4]) for w in windows] + [box(*FURO_AC["box"])]))
 geo = {
-    "versao": "v9", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
+    "versao": "v10", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
     "pe_direito": PE_DIREITO, "pe_direito_confianca": "baixa (estimado)",
     "comodos": {k: list(v) for k, v in rooms.items()},
     "paredes": _poly(paredes3d),
     "aberturas": {k: dict(box=list(cuts[k]), **v) for k, v in ABERTURAS.items()},
     "janelas": [dict(box=list(windows[i][:4]), **JANELAS_3D[i]) for i in range(len(windows))],
     "furo_ac": FURO_AC,
-    "parapeito": dict(box=list(parapet), altura=1.00),
-    "portas": [dict(nome=PORTAS_3D[i], dobradica=[d[0], d[1]], largura=d[2], ang_fechada=d[3], ang_aberta=d[4], altura=2.06, material=PORTA_MAT[i]) for i, d in enumerate(doors)],
+    "parapeito": dict(box=list(parapet), altura=1.00,
+                      # painel de cobogó (fotos da varanda, 15/12): 3 blocos de 5 × 5 furos, o 3º cortado pela parede leste
+                      cobogo=dict(x0=2.85 - 12 * 0.105, x1=2.85, z0=0.22, z1=0.22 + 5 * 0.105, passo=0.105, furo=0.065, colunas=12, linhas=5),
+                      peitoril=dict(z0=0.96, z1=1.00, beiral_dentro=0.02, beiral_fora=0.03),
+                      tela=dict(z0=1.00, z1=2.35, malha=0.05)),
+    "portas": [dict(nome=PORTAS_3D[i], dobradica=[d[0], d[1]], largura=d[2], ang_fechada=d[3], ang_aberta=d[4], altura=2.06, material=PORTA_MAT[i],
+                    folhas=d[5] if len(d) > 5 else 1) for i, d in enumerate(doors)],
     "moveis": [dict(rotulo=f[4], box=list(f[:4]), estilo=f[5]) for f in fixtures],
     "vaso": dict(caixa=list(tank), bacia=[bx, by]),
     "luzes": [dict(x=l[0], y=l[1], tipo=l[2]) for l in lights],

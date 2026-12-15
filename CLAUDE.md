@@ -9,7 +9,8 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 ## Como publicar (fluxo de deploy)
 1. Trabalhe numa branch `claude/...`, regenere os arquivos e teste localmente: `python -m http.server -d site` e Playwright, ou `npx wrangler dev`. Não pode haver 404 nem erro no console.
 2. Abra um PR para a `main`. O Gustavo faz o merge.
-3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub: se der erro, o Gustavo cola o log do painel.
+3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub.
+   - **Conferir e destravar pela API:** o ambiente da sessão tem um token da API do Cloudflare, que o proxy injeta em `api.cloudflare.com` (nunca peça a chave no chat nem a grave no repositório). Depois de um merge, confira os builds em `GET /accounts/{conta}/builds/workers/{tag do script}/builds`. Se o aviso do GitHub se perdeu e não houver build para o commit (aconteceu no merge do PR 2), dispare um com `POST /accounts/{conta}/builds/triggers/{uuid do gatilho}/builds` e o corpo `{"branch":"main"}`. Depois confira o site no ar (o `versao` de `modelo/planta_geometria.json`). A conta vem de `GET /accounts`, a tag de `GET /accounts/{conta}/workers/services/home-sweet-home` e o gatilho de `GET .../builds/workers/{tag}/triggers`.
 4. Depois que um PR é mergeado, recomece a branch a partir da `main` atualizada.
 
 ## Como trabalhar aqui
@@ -39,13 +40,13 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/pendencias.md` | Dúvidas em aberto e próximos passos |
 | `docs/acabamentos.md` | Pisos, paredes, marcenaria e cores (com hex, fonte e confiança) |
 | `docs/historico.md` | Log de versões da planta |
-| `scripts/` | Gerador da planta, gerador do modelo 3D (Blender), texturas procedurais e requirements |
+| `scripts/` | Gerador da planta, gerador do modelo 3D (Blender), texturas procedurais, vista da varanda (`paisagem.py`) e requirements |
 | `modelo3d/` | `apartamento.blend` (editável) e `apartamento.glb`, gerados; não edite à mão |
 | `site/` | Site estático (three.js), sem build, para andar pelo apartamento. Publicado pelo Cloudflare Workers (`wrangler.jsonc` → `assets.directory: ./site`) a cada push na `main` |
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 
-## Resumo do estado atual (v9, 15/12/2026; site publicado)
+## Resumo do estado atual (v10, 15/12/2026; site publicado)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada (norte, com árvores) para a entrada (sul):
 
 1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
@@ -56,7 +57,7 @@ Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. 
 
 Acabamentos: piso vinílico amadeirado greige no quarto e na varanda; mais escuro (marrom-taupe) na sala, no hall e na cozinha (na cozinha, réguas L-O); cerâmica branca no banheiro. Paredes brancas, com azulejo branco no banheiro e na cozinha (nas paredes norte e sul; a da janela é pintada). Ver `docs/acabamentos.md`.
 
-Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz calculada no Blender (cerca de 2,5 min para gerar) e sol em tempo real no site. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
+Varanda (v10): porta de 3 folhas (2 dobráveis à esquerda + 1 à direita), mureta com painel de cobogó 12 × 5, tela de proteção e vista com árvores pintadas (`scripts/paisagem.py`). No site, as portas abrem e fecham. A orientação da fachada ainda não foi confirmada: o endereço não entra no repositório, só o ângulo `FACHADA_AZ`. Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz calculada no Blender (cerca de 2,5 min para gerar) e sol em tempo real no site. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
 
 ## Convenções
 - Medidas **internas**, em **metros**, com vírgula decimal nos textos.

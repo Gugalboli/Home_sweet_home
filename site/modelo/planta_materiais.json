@@ -146,13 +146,13 @@
       "fonte": "fotos 03, 07"
     },
     "PD3": {
-      "nome": "Porta da varanda: 2 folhas brancas, vidro em cima, veneziana embaixo + bandeira de vidro",
+      "nome": "Porta da varanda: 3 folhas brancas (2 dobráveis à esquerda + 1 à direita), vidro em cima, veneziana embaixo + bandeira de vidro",
       "hex": "#F0EFEA",
       "acabamento": "esmalte",
       "rugosidade": 0.35,
-      "formato": "1,35 m (2 folhas), altura 2,06 + bandeira",
+      "formato": "vão 1,35 m: esquerda 2 × 0,34 (sanfonada), direita 0,675; altura 2,06 + bandeira; vidro ~52% de cima, veneziana embaixo",
       "confianca": "alta",
-      "fonte": "fotos 01, 02, 04; vídeo 0:54–0:57"
+      "fonte": "fotos 01, 02, 04 e da varanda (15/12); vídeo 0:54–0:57"
     },
     "JN1": {
       "nome": "Janelas basculantes de alumínio branco",
@@ -164,13 +164,22 @@
       "fonte": "foto 09, 07"
     },
     "CB1": {
-      "nome": "Parapeito de cobogó de concreto pintado branco-gelo",
+      "nome": "Parapeito de alvenaria branca com painel de cobogó (12 × 5 furos)",
       "hex": "#D9D7D2",
       "acabamento": "fosco",
       "rugosidade": 0.9,
-      "formato": "blocos com furos quadrados ~8 cm; tela de proteção branca acima",
+      "formato": "mureta 1,00 m com rodapé e peitoril; painel de cobogó 1,26 × 0,53 m encostado na parede leste (furos ~6,5 cm, passo 10,5 cm, base inclinada); tela de proteção branca acima",
       "confianca": "média",
-      "fonte": "foto 02; vídeo 0:56–0:59"
+      "fonte": "fotos da varanda (15/12); foto 02; vídeo 0:56–0:59"
+    },
+    "RE1": {
+      "nome": "Tela de proteção de nylon branca (losangos)",
+      "hex": "#F4F4F2",
+      "acabamento": "fio",
+      "rugosidade": 0.8,
+      "formato": "malha ~5 cm, do peitoril até a viga",
+      "confianca": "alta",
+      "fonte": "fotos da varanda (15/12)"
     },
     "INX": {
       "nome": "Cuba inox escovado (cozinha)",

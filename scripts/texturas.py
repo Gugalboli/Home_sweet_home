@@ -11,7 +11,7 @@ RNG = np.random.default_rng(42)
 
 # material -> tamanho (m) que a textura cobre no mundo
 TAM_MUNDO = {"PV1": 1.20, "PV2": 1.20, "CR1": 0.90, "AZ1": 0.60, "AZ2": 1.20, "GR1": 0.40,
-             "T2": 0.50, "CB1": 0.40, "MB1": 0.60}
+             "T2": 0.50, "CB1": 0.50, "MB1": 0.60, "REDE": 0.50}
 
 
 def _rgb(h):
@@ -110,37 +110,6 @@ def marmore(base, veio, n=512):
     return np.tile(b, (n, n, 1)) * (1 - f[..., None]) + v * f[..., None]
 
 
-def cobogo(base, n=512, tam=0.40):
-    """RGBA com furos quadrados vazados (alpha = 0) — blocos de cobogó."""
-    b = _rgb(base)
-    img = np.zeros((n, n, 4), np.float32)
-    img[..., :3] = b * (0.95 + 0.05 * _ruido(n, 10))[..., None]
-    img[..., 3] = 255
-    px = n / tam
-    passo, furo = 0.10, 0.065
-    for i in range(4):
-        for j in range(4):
-            x0 = int((i * passo + (passo - furo) / 2) * px)
-            y0 = int((j * passo + (passo - furo) / 2) * px)
-            img[y0:y0 + int(furo * px), x0:x0 + int(furo * px), 3] = 0
-    return img
-
-
-def arvores(n=1024):
-    """Fundo da fachada: céu em cima, copas de árvores (ruído verde) embaixo."""
-    w, h = 2 * n, n
-    img = np.zeros((h, w, 3), np.float32)
-    ceu = np.linspace(0, 1, h)[:, None]
-    img[...] = (np.array([150, 195, 235]) * (1 - ceu) + np.array([200, 225, 240]) * ceu)[:, None, :][:, 0:1, :]
-    r = np.asarray(Image.fromarray((_ruido(n, 8, 5) * 255).astype(np.uint8)).resize((w, h)), np.float32) / 255
-    topo = (0.18 + 0.12 * np.asarray(Image.fromarray((_ruido(n, 3, 3) * 255).astype(np.uint8)).resize((w, 1)), np.float32)[0] / 255)
-    yy = np.arange(h)[:, None] / h
-    folha = yy > topo[None, :]
-    verde = np.array([45, 95, 40]) * (0.6 + 0.8 * r[..., None]) + np.array([20, 30, 10]) * (r[..., None] > 0.7)
-    img[folha] = verde[folha]
-    return img
-
-
 def gerar_todas(materiais, pasta):
     os.makedirs(pasta, exist_ok=True)
     m = materiais
@@ -156,6 +125,9 @@ def gerar_todas(materiais, pasta):
     put("GR1", granito(m["GR1"]["hex"], m["GR1"]["hex2"]))
     put("T2", textura_parede(m["T2"]["hex"], forca=0.025))
     put("MB1", marmore(m["MB1"]["hex"], m["MB1"]["hex2"]))
-    put("CB1", cobogo(m["CB1"]["hex"]))
-    put("ARVORES", arvores())
+    put("CB1", textura_parede(m["CB1"]["hex"], forca=0.03))  # mureta lisa; os furos do cobogó são geometria (v10)
+    import paisagem
+    put("REDE", paisagem.rede())
+    for nome, f in [("perto", paisagem.camada_perto), ("meio", paisagem.camada_meio), ("longe", paisagem.camada_longe)]:
+        put(f"ARVORES_{nome.upper()}", f())
     return arqs
