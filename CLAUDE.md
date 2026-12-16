@@ -46,6 +46,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `referencias/objetos/` | Fotos dos objetos do Gustavo |
 | `site/` | Site estático (three.js), sem build, para andar pelo apartamento. Publicado pelo Cloudflare Workers (`wrangler.jsonc` → `assets.directory: ./site`) a cada push na `main` |
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
+| `worker/index.js` | Worker que responde em `/api/arranjo`: salva na nuvem (Durable Object) o arranjo do menu Objetos. O resto do site são os arquivos de `site/` |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 
 ## Resumo do estado atual (v11, 15/12/2026; site publicado)

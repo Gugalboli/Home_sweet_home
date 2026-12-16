@@ -62,9 +62,16 @@ kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; paddin
 .obj-campo span { font-size: 12px; }
 .obj-campo input[type=range] { width: 100%; accent-color: #e67e22; }
 #painel-objetos input[type=number] { width: 64px; font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid #ccd3da; border-radius: 5px; }
-#obj-dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.obj-dim { display: flex; flex-direction: column; font-size: 11.5px; gap: 2px; }
-.obj-dim small { display: none; }
+.obj-tam { display: grid; grid-template-columns: 30px 1fr 30px 56px 14px; gap: 4px; align-items: center; }
+.obj-tam input[type=range] { width: 100%; accent-color: #e67e22; }
+#painel-objetos button.obj-mais { padding: 3px 0; font-size: 15px; line-height: 1.1; touch-action: manipulation; }
+#painel-objetos h4 small { font-weight: 400; font-size: 11px; }
+#obj-dims { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.obj-dim { display: grid; grid-template-columns: 1fr 30px 64px 30px 22px; gap: 4px; align-items: center; font-size: 12px; }
+.obj-dim small { color: #5b6672; }
+.obj-nuvem { margin: 2px 0 6px; font-size: 12px; color: #2f7d4a; }
+.obj-nuvem.pendente { color: #8a6d1d; }
+.obj-nuvem.erro { color: #b03a2e; }
 .obj-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12px; }
 .obj-linha { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0; color: #5b6672; font-size: 12px; }
 .obj-botoes { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }

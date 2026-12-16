@@ -2,7 +2,16 @@
   // Site estático servido pelo Cloudflare Workers (deploy automático a cada push em main)
   "name": "home-sweet-home",
   "compatibility_date": "2026-12-01",
+  // worker/index.js responde só em /api/* (arranjo dos objetos salvo na nuvem); o resto é a pasta site/
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./site"
-  }
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // armazenamento do arranjo: Durable Object com SQLite (não precisa criar nada no painel)
+  "durable_objects": {
+    "bindings": [{ "name": "ARRANJO", "class_name": "Arranjo" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arranjo"] }]
 }
