@@ -101,3 +101,12 @@ kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; paddin
 #planta-folha { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #planta-folha svg { display: block; }
 @media (max-width: 640px) { #planta { padding: 6px; } #planta-versao { display: none; } }
+
+/* física do menu Objetos: cotas (distâncias) e aviso */
+#cotas { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#cotas span { position: absolute; left: 0; top: 0; background: #1565c0; color: #fff; font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+#cotas span.leve { background: rgba(29,39,51,.75); font-weight: 400; }
+.obj-encostar { align-items: center; }
+.obj-encostar span { font-size: 12px; color: #5b6672; }
+.obj-alerta { color: #b03a2e; }
+.obj-alerta:empty { display: none; }
