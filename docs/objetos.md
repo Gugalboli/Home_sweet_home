@@ -58,6 +58,9 @@ Pedido do Gustavo em 16/12/2026: itens para planejar a casa que ele **ainda não
 
 **Luminárias prontas para a luz** (contrato com o site, `site/luzes.js`): cada luminária tem no catálogo a lista `luz` com `tipo` (`ponto` ou `spot`), `pos` (sistema do glTF do objeto, y = altura), `dir`, `lumens`, `kelvin`, `angulo`, `penumbra` e `sombra`. Os materiais que brilham começam com `Emissor` e as cúpulas que deixam a luz passar (tecido, vidro, palha) são malhas com nome começando por `Cupula`. Um nó vazio `Luz_<id>_<n>` marca cada ponto de luz no `.glb`.
 
+## Rede de dormir
+A rede não vem do Blender: é feita e simulada no site (`site/rede.js`), com física própria entre dois ganchos que o Gustavo escolhe. Ver `docs/modelo_3d.md`.
+
 ## Não modelado
 Itens pequenos que aparecem nas fotos: ventilador de mesa, chaleira, planta, livros e criado-mudo. A cama fica sem o criado-mudo, porque ele não estava na lista.
 

@@ -8,6 +8,8 @@
 // rotacao (graus): 0 = frente do objeto virada para o sul (entrada); 90 = leste; 180 = norte (varanda); -90 = oeste.
 // escala: [largura, altura, profundidade], 1 = tamanho do catálogo.
 import * as THREE from 'three';
+import { ITEM_REDE, configurarRedes, criarRede, montarPainelRede, superficieNaTela } from './rede.js';
+import { criarFisica } from './fisica.js';
 
 const CHAVE = 'hsh.arranjo.v2', CHAVE_V1 = 'hsh.arranjo.v1', API = 'api/arranjo', RAD = Math.PI / 180;
 const $ = (id) => document.getElementById(id);
@@ -19,8 +21,10 @@ const FRENTE = (g) => {  // para onde a frente aponta, em palavras
   return Math.abs(a - melhor[0]) <= 22 ? melhor[1] : `${Math.round(a)}°`;
 };
 
-export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader }) {
+export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader, modelo }) {
   const catalogo = await fetch('objetos/catalogo.json').then((r) => r.json());
+  catalogo.itens.push(ITEM_REDE);  // rede de dormir: feita no site, com física própria (rede.js)
+  configurarRedes({ camera, orbita, getModo, geo, modelo: modelo ?? scene });
   const porId = Object.fromEntries(catalogo.itens.map((i) => [i.id, i]));
   const modelos = new Map();  // id -> Promise<Object3D> (cada .glb é baixado só uma vez)
   const carregar = (id) => {
@@ -32,10 +36,18 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const colocados = [];  // { uid, id, obj (Object3D), malhas[] }
   let sel = null, seq = 0;
   const caixa = new THREE.Box3Helper(new THREE.Box3(), 0xe67e22); caixa.visible = false; scene.add(caixa);
+  // física: colisão, ímã nas paredes e entre objetos, cotas (site/fisica.js)
+  const fis = criarFisica({ scene, camera, geo, colisores, porId, colocados, caixa });
 
   // ------------------------------------------------------------ colocar / tirar
   async function adicionar(id, d = {}) {
     const item = porId[id]; if (!item) return null;
+    if (item.tipo === 'rede') {  // a rede não é um .glb: é simulada (rede.js)
+      const rede = criarRede(d, () => { salvar(); if (sel?.rede === rede) atualizar(); });
+      const c = { uid: ++seq, id, obj: rede.obj, malhas: rede.malhas, rede };
+      rede.obj.userData.colocado = c; grupo.add(rede.obj); colocados.push(c); colisores.push(rede.tecido);
+      return c;
+    }
     const base = await carregar(id);
     const obj = base.clone(true); obj.name = `Objeto_${id}`;
     const malhas = [];
@@ -50,12 +62,13 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     return c;
   }
   function remover(c) {
+    c.rede?.destruir();
     grupo.remove(c.obj); colocados.splice(colocados.indexOf(c), 1);
     for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); }
     if (sel === c) selecionar(null);
     salvar(); listar();
   }
-  const paraDados = (c) => ({
+  const paraDados = (c) => (c.rede ? c.rede.dados() : {
     id: c.id, x: +c.obj.position.x.toFixed(3), y: +c.obj.position.z.toFixed(3), altura: +c.obj.position.y.toFixed(3),
     rotacao: Math.round(((c.obj.rotation.y / RAD) % 360 + 540) % 360 - 180), escala: c.obj.scale.toArray().map((v) => +v.toFixed(3)),
   });
@@ -92,7 +105,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   addEventListener('pagehide', aoSair);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') aoSair(); });
   async function aplicar(a, { guardar = true } = {}) {
-    [...colocados].forEach((c) => { grupo.remove(c.obj); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
+    [...colocados].forEach((c) => { c.rede?.destruir(); grupo.remove(c.obj); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
     colocados.length = 0; selecionar(null);
     for (const d of a?.objetos ?? []) if (porId[d.id]) await adicionar(d.id, d);
     if (guardar) salvar();
@@ -134,14 +147,16 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
 
   // ------------------------------------------------------------ painel
   const painel = $('painel-objetos'), lista = $('obj-colocados'), ed = $('obj-editor');
+  const painelRede = montarPainelRede($('obj-editor-rede'), { salvar: () => salvar(), aviso: (t) => aviso(t) });
   const cat = $('obj-catalogo');
   // catálogo agrupado por categoria (campo "categoria" do catalogo.json); só "Do Gustavo" começa aberto
-  const CATEGORIAS = { gustavo: 'Do Gustavo', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros' };
+  const CATEGORIAS = { gustavo: 'Do Gustavo', rede: 'Rede de dormir', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros' };
+  const catDe = (i) => i.categoria ?? (i.tipo === 'rede' ? 'rede' : 'gustavo');
   const grades = {};
   const grade = (k) => {
     if (!grades[k]) {
       const det = document.createElement('details'); det.className = 'obj-grupo'; det.open = k === 'gustavo';
-      const n = catalogo.itens.filter((i) => (i.categoria ?? 'gustavo') === k).length;
+      const n = catalogo.itens.filter((i) => catDe(i) === k).length;
       det.innerHTML = `<summary>${CATEGORIAS[k] ?? k} <small>(${n})</small></summary><div class="obj-grade"></div>`;
       cat.appendChild(det); grades[k] = det.lastElementChild;
     }
@@ -152,10 +167,11 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     b.innerHTML = `${it.miniatura ? `<img src="objetos/${it.miniatura}" alt="">` : ''}<span>${it.nome.replace(/ \(par\)$/, '')}</span>`;
     b.onclick = async () => {
       b.disabled = true;
-      const c = await adicionar(it.id, posicaoNova(it));
+      const c = await adicionar(it.id, it.tipo === 'rede' ? {} : posicaoNova(it));
+      if (!c.rede) fis.soltarNovo(c);
       b.disabled = false; selecionar(c); salvar(); listar();
     };
-    grade(it.categoria ?? 'gustavo').appendChild(b);
+    grade(catDe(it)).appendChild(b);
   }
   function listar() {
     lista.innerHTML = '';
@@ -206,6 +222,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     if (!sel || !(pct > 0)) return;
     pct = Math.max(10, Math.min(300, pct));
     sel.obj.scale.multiplyScalar(pct / 100 / sel.obj.scale.x);
+    fis.acomodar(sel, 'tamanho');
     atualizar(); salvar();
   }
   const pctAtual = () => (sel ? sel.obj.scale.x * 100 : 100);
@@ -219,6 +236,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     const o = sel.obj;
     if (k === 'x') o.position.x = v; else if (k === 'y') o.position.z = v; else if (k === 'altura') o.position.y = v;
     else if (k === 'rotacao') o.rotation.y = v * RAD;
+    fis.acomodar(sel, k);
     atualizar(); salvar();
   }
   function mudarDim(k, v) {
@@ -226,12 +244,18 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     const it = porId[sel.id], i = DIMS.find((d) => d[0] === k)[1], s = sel.obj.scale.toArray();
     const novo = Math.max(0.05, Math.min(5, v / it[k]));
     if ($('obj-proporcao').checked) { const f = novo / s[i]; sel.obj.scale.multiplyScalar(f); } else { s[i] = novo; sel.obj.scale.fromArray(s); }
+    fis.acomodar(sel, 'tamanho');
     atualizar(); salvar();
   }
   function atualizar() {  // painel e caixa de seleção refletem o objeto selecionado
     ed.classList.toggle('oculto', !sel);
-    caixa.visible = !!sel && !painel.classList.contains('oculto');
-    if (!sel) return;
+    const aberto = !painel.classList.contains('oculto');
+    for (const c of colocados) c.rede?.alcas(c === sel && aberto);  // rede: bolinhas nos ganchos em vez da caixa
+    $('obj-generico').classList.toggle('oculto', !!sel?.rede); $('obj-duplicar').classList.toggle('oculto', !!sel?.rede);
+    if (painelRede.rede !== (sel?.rede ?? null)) painelRede.mostrar(sel?.rede ?? null);
+    caixa.visible = !!sel && aberto && !sel.rede;
+    if (!sel) { fis.mostrar(null, false); return; }
+    if (sel.rede) { fis.mostrar(null, false); $('obj-nome').textContent = porId[sel.id].nome; painelRede.atualizar(); return; }
     const d = paraDados(sel), it = porId[sel.id];
     $('obj-nome').textContent = it.nome;
     for (const [k] of CAMPOS) {
@@ -246,6 +270,8 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     $('obj-escala').textContent = prop ? `Original: ${Math.round(it.largura * 100)} × ${Math.round(it.altura * 100)} × ${Math.round(it.profundidade * 100)} cm (L × A × P)`
       : `Fora da proporção original (${d.escala.map((v) => Math.round(v * 100)).join(' / ')}%)`;
     caixa.box.setFromObject(sel.obj);
+    const pen = fis.mostrar(sel, caixa.visible);
+    $('obj-fisica-txt').textContent = !fis.ativa ? '' : pen > 0.01 ? `Está ${Math.round(pen * 100)} cm dentro de algo (caixa vermelha). Arraste ou use Encostar.` : '';
   }
   function selecionar(c) {
     sel = c; atualizar();
@@ -253,7 +279,18 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   $('obj-girar-esq').onclick = () => sel && definir('rotacao', paraDados(sel).rotacao + 90);
   $('obj-girar-dir').onclick = () => sel && definir('rotacao', paraDados(sel).rotacao - 90);
-  $('obj-encostar').onclick = () => { if (sel) { if (!encostar(sel)) aviso('Nenhuma parede atrás do objeto (até 3 m).'); atualizar(); salvar(); } };
+  const encostarLado = (lado) => {
+    if (!sel) return;
+    const ok = fis.ativa ? fis.encostar(sel, lado) : (lado === 'tras' && encostar(sel));
+    if (!ok) aviso(fis.ativa ? 'Nada para encostar nessa direção (até 3,5 m), ou o objeto está preso dentro de algo.' : 'Nenhuma parede atrás do objeto (até 3 m).');
+    atualizar(); salvar();
+  };
+  $('obj-encostar').onclick = () => encostarLado('tras');
+  $('obj-encostar-esq').onclick = () => encostarLado('esq');
+  $('obj-encostar-dir').onclick = () => encostarLado('dir');
+  $('obj-fisica').checked = fis.ativa;
+  $('obj-fisica').onchange = (e) => { fis.ativa = e.target.checked; atualizar(); };
+  $('obj-ajeitar').onclick = () => { const n = fis.ajeitarTodos(); aviso(n ? `${n} objeto(s) ajeitado(s).` : 'Tudo já estava no lugar.'); if (n) salvar(); atualizar(); };
   $('obj-original').onclick = () => { if (sel) { sel.obj.scale.set(1, 1, 1); atualizar(); salvar(); } };
   $('obj-duplicar').onclick = async () => {
     if (!sel) return; const d = paraDados(sel); d.x += 0.3; d.y += 0.3;
@@ -289,27 +326,42 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   let arraste = null;
   addEventListener('pointerdown', (e) => {
     if (e.target !== canvas || painel.classList.contains('oculto') || document.pointerLockElement) return;
+    if (painelRede.escolhendo && painelRede.clique(ndc(e))) { e.preventDefault(); e.stopPropagation(); return; }  // rede: escolhendo os ganchos
     ray.setFromCamera(ndc(e), camera); ray.far = 60;
-    const h = ray.intersectObjects(grupo.children, true)[0]; if (!h) return;
+    const visivel = (x) => { for (let p = x; p; p = p.parent) if (!p.visible) return false; return true; };
+    const h = ray.intersectObjects(grupo.children, true).find((x) => visivel(x.object)); if (!h) return;
     let o = h.object; while (o && !o.userData.colocado) o = o.parent;
     if (!o) return;
     e.preventDefault(); e.stopPropagation();  // não gira a câmera nem mexe em porta
     selecionar(o.userData.colocado);
+    if (sel.rede) {  // rede: arrastar uma bolinha leva o gancho pela parede; o tecido só seleciona
+      const k = h.object.userData.gancho;
+      if (k !== undefined) arraste = { id: e.pointerId, gancho: k, moveu: false };
+      return;
+    }
     arraste = { id: e.pointerId, plano: new THREE.Plane(new THREE.Vector3(0, 1, 0), -h.point.y), desl: o.position.clone().sub(h.point), moveu: false };
+    arraste.f = fis.inicio(o.userData.colocado, h, arraste.plano);
   }, true);
   addEventListener('touchstart', (e) => { if (arraste) e.stopPropagation(); }, true);
   addEventListener('touchmove', (e) => { if (arraste) e.stopPropagation(); }, true);
   addEventListener('pointermove', (e) => {
     if (!arraste || e.pointerId !== arraste.id || !sel) return;
     e.stopPropagation();
+    if (arraste.gancho !== undefined) {
+      const s = superficieNaTela(ndc(e));
+      if (s && s.normal.y < 0.6) { sel.rede.moverGancho(arraste.gancho, s.ponto.addScaledVector(s.normal, 0.03), s.normal); arraste.moveu = true; }
+      return;
+    }
     ray.setFromCamera(ndc(e), camera);
+    // com a física: desliza nas paredes, não atravessa nada e encosta sozinho (Alt solta); quadros andam pela parede
+    if (fis.ativa) { if (fis.arrastar(sel, ray, arraste.f, e.altKey)) { arraste.moveu = true; atualizar(); } return; }
     const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(arraste.plano, p)) return;
     const lim = (v, a, b) => Math.max(a, Math.min(b, v));  // não deixa o objeto sair do apartamento
     sel.obj.position.x = lim(p.x + arraste.desl.x, ex0, ex1); sel.obj.position.z = lim(p.z + arraste.desl.z, ey0, ey1); arraste.moveu = true; atualizar();
   }, true);
   addEventListener('pointerup', (e) => {
     if (!arraste || e.pointerId !== arraste.id) return;
-    if (arraste.moveu) salvar();
+    if (arraste.moveu) { salvar(); if (sel?.rede) painelRede.atualizar(); }
     arraste = null; e.stopPropagation();
   }, true);
   addEventListener('keydown', (e) => {
@@ -317,13 +369,15 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     if (e.code === 'KeyO') alternarPainel();
     if (painel.classList.contains('oculto') || !sel) return;
     if (e.code === 'Delete' || e.code === 'Backspace') remover(sel);
+    if (sel.rede && e.code !== 'Delete' && e.code !== 'Backspace') return;
     if (e.code === 'KeyR') definir('rotacao', paraDados(sel).rotacao + (e.shiftKey ? -90 : 90));
+    if (e.code === 'KeyG') encostarLado('tras');
     if (e.code === 'Equal' || e.code === 'NumpadAdd') escalarPara(Math.round(pctAtual()) + 5);
     if (e.code === 'Minus' || e.code === 'NumpadSubtract') escalarPara(Math.round(pctAtual()) - 5);
   });
   // Shift + rodinha do mouse sobre a cena: muda o tamanho do objeto selecionado (2% por passo)
   canvas.addEventListener('wheel', (e) => {
-    if (!e.shiftKey || !sel || painel.classList.contains('oculto')) return;
+    if (!e.shiftKey || !sel || sel.rede || painel.classList.contains('oculto')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const d = (e.deltaY || e.deltaX) > 0 ? -2 : 2;
     escalarPara(Math.round(pctAtual()) + d);
@@ -356,5 +410,5 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   if (semApi) status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro');
   else if (nuvem === false) tRetentar = setTimeout(() => { pendente = pendente || !!localNaoEnviado; enviar(); }, 15000);
-  return { colocados, adicionar, remover, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
+  return { colocados, fisica: fis, adicionar, remover, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
 }

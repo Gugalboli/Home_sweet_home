@@ -383,7 +383,7 @@ renderer.setAnimationLoop((t) => {
 // objetos do Gustavo: menu para colocar, mover, girar e mudar o tamanho (site/objetos.js)
 let objetos = null;
 try {
-  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo });
+  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene });
 } catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
 
 // depuração / testes automatizados

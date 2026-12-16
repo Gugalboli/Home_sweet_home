@@ -48,12 +48,18 @@
   <div id="obj-colocados"></div>
   <div id="obj-editor" class="oculto">
     <h3 id="obj-nome"></h3>
+    <div id="obj-editor-rede"></div>
+    <div id="obj-generico">
     <div id="obj-campos"></div>
     <div class="obj-linha"><span id="obj-frente"></span></div>
     <div class="obj-botoes">
       <button id="obj-girar-esq" title="Girar 90° (R)">⟲ 90°</button><button id="obj-girar-dir" title="Girar −90° (Shift+R)">⟳ 90°</button>
-      <button id="obj-encostar" title="Encosta a parte de trás na parede mais próxima atrás do objeto">Encostar na parede</button>
     </div>
+    <div class="obj-botoes obj-encostar">
+      <span>Encostar:</span>
+      <button id="obj-encostar-esq" title="Anda para a esquerda (vendo o objeto de frente) até tocar na parede ou num móvel">⇠ Esquerda</button><button id="obj-encostar" title="Anda para trás até tocar na parede ou num móvel (G)">Atrás</button><button id="obj-encostar-dir" title="Anda para a direita (vendo o objeto de frente) até tocar na parede ou num móvel">Direita ⇢</button>
+    </div>
+    <div class="obj-linha"><span id="obj-fisica-txt" class="obj-alerta"></span></div>
     <h4>Tamanho <small>(<kbd>+</kbd> <kbd>−</kbd> ou Shift + rodinha do mouse)</small></h4>
     <div class="obj-tam">
       <button class="obj-mais" id="obj-menor" title="Diminuir 5%">−</button><input type="range" id="obj-pct" min="10" max="300" step="1" aria-label="Tamanho em %"><button class="obj-mais" id="obj-maior" title="Aumentar 5%">+</button><input type="number" id="obj-pct-n" min="10" max="300" step="1" aria-label="Tamanho em %"><small>%</small>
@@ -61,10 +67,14 @@
     <div id="obj-dims"></div>
     <div class="obj-linha"><label class="obj-check"><input type="checkbox" id="obj-proporcao" checked> Manter proporção</label> <button id="obj-original">Tamanho original</button></div>
     <div class="obj-linha"><span id="obj-escala"></span></div>
+    </div>
     <div class="obj-botoes">
       <button id="obj-duplicar">Duplicar</button><button id="obj-remover" class="perigo" title="Tirar da casa (Delete)">Remover</button>
     </div>
   </div>
+  <h3>Física</h3>
+  <div class="obj-linha"><label class="obj-check"><input type="checkbox" id="obj-fisica" checked> Colisão, ímã e cotas</label> <button id="obj-ajeitar" title="Tira de dentro das paredes e dos outros móveis todos os objetos que estiverem encavalados">Ajeitar todos</button></div>
+  <p class="dica">Arrastando, o objeto não atravessa paredes nem móveis, encosta sozinho quando chega a 5 cm e se alinha com os vizinhos (linha rosa). Quadros andam pela parede e param com o centro a 1,50 m. As linhas azuis são as distâncias livres. Segure <kbd>Alt</kbd> para soltar sem ímã.</p>
   <h3>Arranjo</h3>
   <p class="dica">Cada mudança é salva sozinha, na nuvem: vale para qualquer aparelho e continua lá quando você fecha o site.</p>
   <p id="obj-nuvem" class="obj-nuvem">—</p>
@@ -81,7 +91,8 @@
   <p><b>Portas:</b> clique (ou toque) numa porta para abrir ou fechar; <kbd>E</kbd> mexe na porta do centro da tela e <kbd>P</kbd> abre ou fecha todas. A porta da varanda tem 2 folhas dobráveis à esquerda e 1 à direita.</p>
   <p><b>Celular:</b> arraste no lado esquerdo da tela para andar e no lado direito para olhar.</p>
   <p><b>Planta:</b> o botão <i>Planta</i> (ou <kbd>B</kbd>) mostra a planta baixa atual e a folha de acabamentos, com um ponto laranja onde você está. Roda do mouse ou pinça para aproximar, arraste para mover.</p>
-  <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos e as placas. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90°, <kbd>+</kbd> e <kbd>−</kbd> (ou Shift + rodinha) mudam o tamanho e <kbd>Delete</kbd> remove. Tudo é salvo sozinho, na nuvem.</p>
+  <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos, as placas e a rede. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90°, <kbd>+</kbd> e <kbd>−</kbd> (ou Shift + rodinha) mudam o tamanho e <kbd>Delete</kbd> remove. Os objetos não atravessam paredes nem móveis e encostam sozinhos (<kbd>Alt</kbd> solta; <kbd>G</kbd> encosta atrás); as linhas azuis mostram as distâncias livres. Tudo é salvo sozinho, na nuvem.</p>
+  <p><b>Rede:</b> a rede se acomoda sozinha (física) entre dois ganchos. Com ela selecionada, use <i>Escolher os 2 pontos</i> e clique na parede, num pilar ou no teto, ou arraste as bolinhas laranja. Dá para mudar a altura dos ganchos, as cordas, o tecido e a cor, ver o fundo com alguém deitado e balançar.</p>
   <p><b>Luz:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
   <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
   <p class="nota">Modelo gerado a partir da planta (v10). Medidas com confiança baixa: pé-direito (2,60), banheiro, varanda e alturas de janelas. Ver <code>docs/</code> no repositório.</p>
