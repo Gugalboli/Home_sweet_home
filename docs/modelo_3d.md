@@ -53,6 +53,15 @@ No site, o botão **Objetos** (atalho `O`) abre o menu (`site/objetos.js`):
 - com o menu aberto, clicar num objeto na cena seleciona e arrastar move (no plano horizontal);
 - móveis de piso bloqueiam a passagem ao andar; objetos de parede, não.
 
+**Física** (`site/fisica.js`, caixa *Colisão, ímã e cotas* no menu; `Alt` ao arrastar solta tudo):
+- obstáculos: paredes (polígonos de `planta_geometria.json` quebrados em retângulos) e caixas das malhas fixas do modelo (móveis embutidos, mureta, box, vergas, peitoris); as portas ficam de fora. Cada objeto colocado vira uma caixa por peça, com a faixa de altura dela: a cadeira entra embaixo do tampo e um quadro passa por cima da cabeceira;
+- arrastar anda em passos de 4 cm e empurra o objeto para fora do que tocar (colisão por eixos separadores): ele desliza rente à parede e não atravessa nada; passa por portas e vãos se couber;
+- ímã: a menos de 5 cm de uma parede ou móvel, encosta; a menos de 3 cm, alinha bordas e centros com os outros objetos (linha rosa); perto de 0/90/180/270° o giro fica reto;
+- objetos de parede (`tipo: "parede"`) andam pela superfície da parede e giram sozinhos ao trocar de parede (vidro não conta); o centro para a 1,50 m, alinha com quadros vizinhos e centraliza sobre o móvel da frente (cama, mesa);
+- `tipo: "teto"` fica preso ao teto; itens com `"apoiavel": true` (ou pequenos, até 70 cm) pousam na superfície sob o cursor (bancada, tampo, prateleira) e o que está em cima de um móvel anda junto com ele;
+- cotas azuis: distância livre até a parede ou móvel mais próximo em cada direção (quadros: dos lados e até o chão ou o móvel de baixo); pegada laranja no piso; a caixa fica vermelha se o objeto estiver dentro de algo;
+- botões *Encostar: Esquerda / Atrás / Direita* (vistos de frente para o objeto; `G` = atrás) e *Ajeitar todos* (tira de dentro das paredes o que estiver encavalado).
+
 **Salvamento contínuo na nuvem:** cada mudança é enviada sozinha (0,8 s depois da última, e também ao fechar a página) para `/api/arranjo`. Quem responde é o `worker/index.js`, que guarda o arranjo num Durable Object do Cloudflare (com SQLite; declarado no `wrangler.jsonc`, não precisa criar nada no painel). Vale para qualquer aparelho e não some ao limpar o navegador. O navegador também guarda uma cópia (`localStorage`): sem internet, a mudança fica nele e sobe sozinha quando a conexão volta. O menu mostra o estado ("✓ Salvo na nuvem às …").
 - Histórico: o worker guarda uma cópia do arranjo anterior a cada 10 minutos de mudanças (até 60), em `GET /api/arranjo/historico` e `GET /api/arranjo/historico/<n>`. Para voltar a uma delas, baixe a cópia e abra no menu (*Abrir arquivo*), usando o campo `arranjo`.
 - O site é público: qualquer pessoa com o link pode mexer no arranjo. O histórico serve para desfazer.
