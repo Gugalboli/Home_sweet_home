@@ -4,24 +4,14 @@
   "unidades": "metros",
   "materiais": {
     "PV1": {
-      "nome": "Piso vinílico amadeirado cinza-claro (greige)",
+      "nome": "Piso vinílico amadeirado cinza-claro (greige), em todo o apartamento menos o banheiro",
       "hex": "#ABA59C",
       "hex2": "#8F8980",
       "acabamento": "fosco",
       "rugosidade": 0.6,
       "formato": "réguas ~0,20 × 1,20 m, juntas desencontradas",
       "confianca": "cor média; formato baixa",
-      "fonte": "fotos 01, 02, 04; vídeo 0:44–0:55"
-    },
-    "PV2": {
-      "nome": "Piso vinílico amadeirado marrom-taupe (sala, hall e cozinha)",
-      "hex": "#7F705B",
-      "hex2": "#5F5242",
-      "acabamento": "fosco",
-      "rugosidade": 0.6,
-      "formato": "réguas ~0,20 × 1,20 m, juntas desencontradas",
-      "confianca": "cor média; formato baixa",
-      "fonte": "fotos 05, 06, 08, 09, 10; vídeo 0:04–0:30 (cozinha = mesmo piso, confirmado pelo Gustavo)"
+      "fonte": "fotos 01, 02, 04; vídeo 0:44–0:55; v11: o Gustavo pediu o mesmo piso na sala, no hall e na cozinha"
     },
     "CR1": {
       "nome": "Piso cerâmico branco-gelo (banheiro)",
@@ -168,18 +158,9 @@
       "hex": "#D9D7D2",
       "acabamento": "fosco",
       "rugosidade": 0.9,
-      "formato": "mureta 1,00 m com rodapé e peitoril; painel de cobogó 1,26 × 0,53 m encostado na parede leste (furos ~6,5 cm, passo 10,5 cm, base inclinada); tela de proteção branca acima",
+      "formato": "mureta 1,00 m com rodapé e peitoril; painel de cobogó 1,26 × 0,53 m encostado na parede leste (furos ~6,5 cm, passo 10,5 cm, base inclinada). A tela de proteção que aparece nas fotos ficou fora do modelo, a pedido do Gustavo",
       "confianca": "média",
       "fonte": "fotos da varanda (15/12); foto 02; vídeo 0:56–0:59"
-    },
-    "RE1": {
-      "nome": "Tela de proteção de nylon branca (losangos)",
-      "hex": "#F4F4F2",
-      "acabamento": "fio",
-      "rugosidade": 0.8,
-      "formato": "malha ~5 cm, do peitoril até a viga",
-      "confianca": "alta",
-      "fonte": "fotos da varanda (15/12)"
     },
     "INX": {
       "nome": "Cuba inox escovado (cozinha)",
@@ -210,15 +191,15 @@
       "direcao_reguas": "NS"
     },
     "sala": {
-      "material": "PV2",
+      "material": "PV1",
       "direcao_reguas": "NS"
     },
     "hall": {
-      "material": "PV2",
+      "material": "PV1",
       "direcao_reguas": "NS"
     },
     "cozinha": {
-      "material": "PV2",
+      "material": "PV1",
       "direcao_reguas": "LO"
     },
     "banheiro": {

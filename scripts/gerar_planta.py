@@ -110,7 +110,7 @@ A('<rect width="100%" height="100%" fill="#ffffff"/>')
 A('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern>'
   '<marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>')
 A(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>')
-A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v10 (15/12/2026)</text>')
+A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito estimado 2,60 m · v11 (15/12/2026)</text>')
 
 # pisos
 for name, (x0, y0, x1, y1) in rooms.items():
@@ -224,7 +224,7 @@ def room_label(name, dims, x, y, sub=None):
     if sub:
         A(f'<text x="{X(x):.1f}" y="{Y(y)+30:.1f}" font-size="10.5" text-anchor="middle" fill="#8a94a0">{sub}</text>')
 A(f'<text x="{X(0.87):.1f}" y="{Y(1.18):.1f}" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1d2733">BANHEIRO</text><text x="{X(0.87):.1f}" y="{Y(1.18)+13:.1f}" font-size="10" text-anchor="middle" fill="#5b6672">1,15 × 2,30</text>')
-room_label("VARANDA / A.S.", "1,55 × 2,30", 2.10, 1.30, "cobogó + tela")
+room_label("VARANDA / A.S.", "1,55 × 2,30", 2.10, 1.30, "cobogó")
 room_label("QUARTO", "2,85 × 3,50", 1.55, 3.30, "ventilador de teto")
 room_label("SALA", "2,85 × 2,90", 1.30, 7.35)
 A(f'<text x="{X(0.42):.1f}" y="{Y(9.43):.1f}" font-size="12" font-weight="bold" text-anchor="middle" fill="#1d2733">HALL</text><text x="{X(0.42):.1f}" y="{Y(9.43)+13:.1f}" font-size="10" text-anchor="middle" fill="#5b6672">0,85 × 1,30</text>')
@@ -386,10 +386,8 @@ msp.add_text("furo AC", height=0.05, dxfattribs={"layer": "TEXTO"}).set_placemen
 import json
 MATERIAIS = {
     # código: nome, hex base, hex secundário (veio/rejunte), acabamento, rugosidade sugerida, formato, confiança, fonte
-    "PV1": dict(nome="Piso vinílico amadeirado cinza-claro (greige)", hex="#ABA59C", hex2="#8F8980", acabamento="fosco", rugosidade=0.6,
-                formato="réguas ~0,20 × 1,20 m, juntas desencontradas", confianca="cor média; formato baixa", fonte="fotos 01, 02, 04; vídeo 0:44–0:55"),
-    "PV2": dict(nome="Piso vinílico amadeirado marrom-taupe (sala, hall e cozinha)", hex="#7F705B", hex2="#5F5242", acabamento="fosco", rugosidade=0.6,
-                formato="réguas ~0,20 × 1,20 m, juntas desencontradas", confianca="cor média; formato baixa", fonte="fotos 05, 06, 08, 09, 10; vídeo 0:04–0:30 (cozinha = mesmo piso, confirmado pelo Gustavo)"),
+    "PV1": dict(nome="Piso vinílico amadeirado cinza-claro (greige), em todo o apartamento menos o banheiro", hex="#ABA59C", hex2="#8F8980", acabamento="fosco", rugosidade=0.6,
+                formato="réguas ~0,20 × 1,20 m, juntas desencontradas", confianca="cor média; formato baixa", fonte="fotos 01, 02, 04; vídeo 0:44–0:55; v11: o Gustavo pediu o mesmo piso na sala, no hall e na cozinha"),
     "CR1": dict(nome="Piso cerâmico branco-gelo (banheiro)", hex="#E4E1D6", hex2="#C9C6BD", acabamento="acetinado", rugosidade=0.35,
                 formato="placas ~0,45 × 0,45 m, rejunte cinza-claro", confianca="cor média; formato baixa", fonte="foto 07; vídeo 1:06–1:10"),
     "T1":  dict(nome="Pintura acrílica branca fosca", hex="#F1F0EB", acabamento="fosco", rugosidade=0.9,
@@ -419,15 +417,13 @@ MATERIAIS = {
     "JN1": dict(nome="Janelas basculantes de alumínio branco", hex="#F2F2F0", acabamento="pintura eletrostática", rugosidade=0.3,
                 formato="cozinha e banheiro, altas", confianca="alta", fonte="foto 09, 07"),
     "CB1": dict(nome="Parapeito de alvenaria branca com painel de cobogó (12 × 5 furos)", hex="#D9D7D2", acabamento="fosco", rugosidade=0.9,
-                formato="mureta 1,00 m com rodapé e peitoril; painel de cobogó 1,26 × 0,53 m encostado na parede leste (furos ~6,5 cm, passo 10,5 cm, base inclinada); tela de proteção branca acima", confianca="média", fonte="fotos da varanda (15/12); foto 02; vídeo 0:56–0:59"),
-    "RE1": dict(nome="Tela de proteção de nylon branca (losangos)", hex="#F4F4F2", acabamento="fio", rugosidade=0.8,
-                formato="malha ~5 cm, do peitoril até a viga", confianca="alta", fonte="fotos da varanda (15/12)"),
+                formato="mureta 1,00 m com rodapé e peitoril; painel de cobogó 1,26 × 0,53 m encostado na parede leste (furos ~6,5 cm, passo 10,5 cm, base inclinada). A tela de proteção que aparece nas fotos ficou fora do modelo, a pedido do Gustavo", confianca="média", fonte="fotos da varanda (15/12); foto 02; vídeo 0:56–0:59"),
     "INX": dict(nome="Cuba inox escovado (cozinha)", hex="#B8B8B5", acabamento="escovado", rugosidade=0.3, formato="~0,40 × 0,30", confianca="alta", fonte="vídeo 0:05–0:09"),
     "LC1": dict(nome="Louças brancas (vaso, cuba do banheiro) e metais cromados", hex="#F7F7F5", acabamento="brilhante", rugosidade=0.05, formato="—", confianca="alta", fonte="foto 07"),
 }
 # piso de cada cômodo + direção das réguas ("NS" = no comprimento do apto; "LO" = leste-oeste)
-PISO = {"quarto": ("PV1", "NS"), "varanda": ("PV1", "NS"), "sala": ("PV2", "NS"), "hall": ("PV2", "NS"),
-        "cozinha": ("PV2", "LO"), "banheiro": ("CR1", "grade")}
+PISO = {"quarto": ("PV1", "NS"), "varanda": ("PV1", "NS"), "sala": ("PV1", "NS"), "hall": ("PV1", "NS"),
+        "cozinha": ("PV1", "LO"), "banheiro": ("CR1", "grade")}
 PAREDE = {"quarto": "T1", "sala": "T1", "hall": "T1", "varanda": "T2", "cozinha": "AZ1", "banheiro": "AZ2"}
 # exceções por parede (N, S, L, O) — a parede da janela da cozinha é pintada
 PAREDE_EXC = {"cozinha": {"L": "T1"}}
@@ -450,7 +446,7 @@ Ab(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WB}" height="{HEIGHT}" view
 Ab('<rect width="100%" height="100%" fill="#ffffff"/>')
 Ab('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern></defs>')
 Ab(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Acabamentos — pisos, paredes, marcenaria e cores</text>')
-Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v10 (15/12/2026)</text>')
+Ab(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Cores tiradas das fotos e do vídeo, com balanço de branco · traços no piso = direção das réguas · v11 (15/12/2026)</text>')
 PL, PC = 0.20, 1.20  # largura e comprimento das réguas
 for name, (x0, y0, x1, y1) in rooms.items():
     cod, dirr = PISO[name]; m = MATERIAIS[cod]
@@ -519,11 +515,11 @@ def etiqueta(x, y, linhas):
         fw = "bold" if i == 0 else "normal"
         Ab(f'<text x="{X(x):.1f}" y="{Y(y)+i*15:.1f}" font-size="{12 if i == 0 else 10.5}" font-weight="{fw}" text-anchor="middle" fill="#1d2733">{t}</text>')
 etiqueta(1.43, 3.45, ["QUARTO", "piso PV1 · réguas N-S", "parede T1 · teto TT"])
-etiqueta(1.43, 7.40, ["SALA", "piso PV2 · réguas N-S", "parede T1 · teto TT"])
+etiqueta(1.43, 7.40, ["SALA", "piso PV1 · réguas N-S", "parede T1 · teto TT"])
 etiqueta(2.08, 1.55, ["VARANDA", "piso PV1", "parede T2"])
 etiqueta(0.58, 1.70, ["BANHEIRO", "piso CR1", "parede AZ2"])
-etiqueta(1.75, 9.50, ["COZINHA", "piso PV2 · réguas L-O", "parede AZ1 (leste T1)"])
-etiqueta(0.42, 9.95, ["HALL", "PV2", "T1"])
+etiqueta(1.75, 9.50, ["COZINHA", "piso PV1 · réguas L-O", "parede AZ1 (leste T1)"])
+etiqueta(0.42, 9.95, ["HALL", "PV1", "T1"])
 def rot(x, y, t, fundo=True):
     w = len(t) * 5.6 + 8
     if fundo: Ab(f'<rect x="{X(x)-w/2:.1f}" y="{Y(y)-10:.1f}" width="{w:.1f}" height="14" rx="2" fill="#ffffff" fill-opacity="0.88"/>')
@@ -601,7 +597,7 @@ def _poly(g):
     return [{"externo": [list(c) for c in p.exterior.coords], "furos": [[list(c) for c in r.coords] for r in p.interiors]} for p in ps]
 paredes3d = walls.difference(unary_union([box(*w[:4]) for w in windows] + [box(*FURO_AC["box"])]))
 geo = {
-    "versao": "v10", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
+    "versao": "v11", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
     "pe_direito": PE_DIREITO, "pe_direito_confianca": "baixa (estimado)",
     "comodos": {k: list(v) for k, v in rooms.items()},
     "paredes": _poly(paredes3d),
@@ -612,7 +608,7 @@ geo = {
                       # painel de cobogó (fotos da varanda, 15/12): 3 blocos de 5 × 5 furos, o 3º cortado pela parede leste
                       cobogo=dict(x0=2.85 - 12 * 0.105, x1=2.85, z0=0.22, z1=0.22 + 5 * 0.105, passo=0.105, furo=0.065, colunas=12, linhas=5),
                       peitoril=dict(z0=0.96, z1=1.00, beiral_dentro=0.02, beiral_fora=0.03),
-                      tela=dict(z0=1.00, z1=2.35, malha=0.05)),
+                      ),
     "portas": [dict(nome=PORTAS_3D[i], dobradica=[d[0], d[1]], largura=d[2], ang_fechada=d[3], ang_aberta=d[4], altura=2.06, material=PORTA_MAT[i],
                     folhas=d[5] if len(d) > 5 else 1) for i, d in enumerate(doors)],
     "moveis": [dict(rotulo=f[4], box=list(f[:4]), estilo=f[5]) for f in fixtures],
