@@ -39,3 +39,17 @@ kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; paddin
   #mapa { width: 75px; height: 250px; }
   button { padding: 7px 9px; font-size: 12px; }
 }
+
+/* planta baixa (botão "Planta") */
+#planta { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: rgba(29,39,51,.55); padding: 14px; gap: 8px; }
+#planta .barra-planta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border-radius: 10px; padding: 8px 10px; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 14px; }
+#planta-versao { color: #5b6672; font-size: 12px; margin-right: auto; }
+#planta .abas, #planta .zoom { display: flex; gap: 4px; }
+#planta .barra-planta button { box-shadow: none; border: 1px solid #d5dbe1; padding: 6px 10px; }
+#planta .barra-planta button.ativo { border-color: #1d2733; }
+#planta-svg { color: #3b6ea5; font-size: 13px; }
+#planta-vista { flex: 1; position: relative; overflow: hidden; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.2); touch-action: none; cursor: grab; }
+#planta-vista:active { cursor: grabbing; }
+#planta-folha { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#planta-folha svg { display: block; }
+@media (max-width: 640px) { #planta { padding: 6px; } #planta-versao { display: none; } }
