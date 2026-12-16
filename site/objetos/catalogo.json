@@ -149,6 +149,27 @@
       "categoria": "gustavo"
     },
     {
+      "id": "mesa_preta",
+      "nome": "Mesa preta com pés de madeira",
+      "tipo": "piso",
+      "arquivo": "mesa_preta.glb",
+      "miniatura": "mesa_preta.webp",
+      "largura": 1.1,
+      "profundidade": 0.7,
+      "altura": 0.75,
+      "bbox_min": [
+        -0.55,
+        -0.7,
+        0.0
+      ],
+      "bbox_max": [
+        0.55,
+        0.0,
+        0.75
+      ],
+      "categoria": "gustavo"
+    },
+    {
       "id": "geladeira",
       "nome": "Geladeira duplex inox",
       "tipo": "piso",
