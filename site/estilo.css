@@ -101,3 +101,55 @@ kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; paddin
 #planta-folha { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #planta-folha svg { display: block; }
 @media (max-width: 640px) { #planta { padding: 6px; } #planta-versao { display: none; } }
+
+/* painel de iluminação (site/luzes.js) */
+#painel-luz { position: fixed; top: 100px; right: 12px; width: 340px; max-height: calc(100vh - 160px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 13px; }
+#painel-luz h2 { margin: 0; font-size: 16px; }
+#painel-luz h3 { margin: 12px 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+#painel-luz h3 small { font-weight: 400; color: #5b6672; font-size: 11px; }
+#painel-luz .dica { margin: 4px 0 8px; color: #5b6672; font-size: 12px; line-height: 1.4; }
+#painel-luz button { box-shadow: none; border: 1px solid #d5dbe1; padding: 5px 9px; }
+#painel-luz button.ativo { background: #1d2733; color: #fff; border-color: #1d2733; }
+#painel-luz button.perigo { color: #b03a2e; border-color: #e3b5af; }
+.luz-periodo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.luz-acoes { display: flex; gap: 4px; }
+#painel-luz .luz-acoes button { font-size: 11px; padding: 3px 6px; font-weight: 400; }
+.luz-grupo { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #8a939c; margin: 8px 0 2px; }
+.luz-item { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.luz-item input { accent-color: #e67e22; width: 16px; height: 16px; }
+#painel-luz .luz-nome { flex: 1; text-align: left; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.luz-item.ativo .luz-nome { border-color: #e67e22; background: #fff6ec; }
+.luz-nome small { color: #5b6672; margin-left: auto; font-size: 11px; }
+.luz-bolinha { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+#luz-editor { margin-top: 8px; padding-top: 4px; border-top: 1px solid #e5e9ee; }
+#luz-editor h3 { color: #e67e22; }
+.luz-campo { display: grid; grid-template-columns: 70px 1fr 64px 18px; gap: 6px; align-items: center; margin: 4px 0; font-size: 12px; }
+.luz-campo input[type=range] { width: 100%; accent-color: #e67e22; }
+.luz-campo input[type=range].luz-k { accent-color: #888; background: linear-gradient(90deg, #ffb46b, #ffe4c4, #fff6ee, #e6efff); border-radius: 4px; height: 8px; }
+#painel-luz input[type=number] { width: 64px; font: inherit; font-size: 12px; padding: 3px 4px; border: 1px solid #ccd3da; border-radius: 5px; }
+#painel-luz .luz-pre button { font-size: 11px; padding: 3px 6px; }
+#luz-novos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+#painel-luz .luz-novo { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 3px; }
+.luz-novo b { font-size: 18px; line-height: 1.1; color: #e67e22; }
+.luz-novo span { font-size: 11px; line-height: 1.15; text-align: center; }
+.luz-novo small { font-size: 10px; color: #8a939c; }
+#luz-tabela { width: 100%; border-collapse: collapse; font-size: 12px; }
+#luz-tabela th { text-align: left; color: #5b6672; font-weight: 600; padding: 2px 4px; border-bottom: 1px solid #e5e9ee; }
+#luz-tabela td { padding: 3px 4px; border-bottom: 1px solid #f0f2f4; font-variant-numeric: tabular-nums; }
+#luz-tabela td small { display: block; color: #8a939c; font-size: 10px; }
+#luz-tabela tr.ok td:nth-child(2) { color: #2f7d4a; font-weight: 700; }
+#luz-tabela tr.quase td:nth-child(2) { color: #a07a10; font-weight: 700; }
+#luz-tabela tr.baixo td:nth-child(2) { color: #b03a2e; font-weight: 700; }
+#luz-legenda { display: flex; margin: 4px 0 8px; border-radius: 4px; overflow: hidden; }
+#luz-legenda span { flex: 1; height: 22px; display: grid; place-items: center; }
+#luz-legenda b { font-size: 9.5px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.obj-icone { font-size: 26px; line-height: 52px; height: 52px; color: #e67e22; }
+#medidor { position: fixed; inset: 0; pointer-events: none; }
+#medidor .mira { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+#medidor-txt { position: absolute; left: 50%; top: calc(50% + 20px); transform: translateX(-50%); background: rgba(29,39,51,.88); color: #fff; padding: 5px 10px; border-radius: 8px; font-size: 13px; text-align: center; max-width: 80vw; }
+#medidor-txt b { font-size: 16px; }
+#medidor-txt small { display: block; font-size: 11px; opacity: .8; }
+@media (max-width: 640px) {
+  #painel-luz { top: auto; bottom: 56px; left: 3vw; right: 3vw; width: auto; max-height: 38vh; }
+  #medidor-txt { top: calc(50% - 80px); }
+}

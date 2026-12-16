@@ -19,12 +19,16 @@ const FRENTE = (g) => {  // para onde a frente aponta, em palavras
   return Math.abs(a - melhor[0]) <= 22 ? melhor[1] : `${Math.round(a)}°`;
 };
 
-export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader }) {
+// luz: motor de iluminação (site/luzes.js). Luminárias (itens com "luz") viram fontes de luz; o estado de cada uma
+// (ligada, lúmens, cor, dimmer) vai junto no arranjo, no campo "luz" do objeto, e o das luminárias do apartamento
+// em "luzes". Os pontos de luz genéricos (spot, plafon, pendente…) vêm de luz.catalogo, desenhados no próprio site.
+export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader, luz = null }) {
   const catalogo = await fetch('objetos/catalogo.json').then((r) => r.json());
+  catalogo.itens.push(...(luz?.catalogo ?? []).filter((it) => !catalogo.itens.some((x) => x.id === it.id)));
   const porId = Object.fromEntries(catalogo.itens.map((i) => [i.id, i]));
   const modelos = new Map();  // id -> Promise<Object3D> (cada .glb é baixado só uma vez)
   const carregar = (id) => {
-    if (!modelos.has(id)) modelos.set(id, loader.loadAsync(`objetos/${porId[id].arquivo}`).then((g) => g.scene));
+    if (!modelos.has(id)) modelos.set(id, porId[id].criar ? Promise.resolve(porId[id].criar()) : loader.loadAsync(`objetos/${porId[id].arquivo}`).then((g) => g.scene));
     return modelos.get(id);
   };
 
@@ -46,11 +50,12 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     obj.rotation.y = (d.rotacao ?? 0) * RAD;
     obj.scale.fromArray(d.escala ?? [1, 1, 1]);
     grupo.add(obj); colocados.push(c);
-    if (item.tipo !== 'parede') colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
+    if (item.tipo !== 'parede' && item.tipo !== 'teto') colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
+    luz?.aoAdicionar(c, item, d.luz);
     return c;
   }
   function remover(c) {
-    grupo.remove(c.obj); colocados.splice(colocados.indexOf(c), 1);
+    grupo.remove(c.obj); colocados.splice(colocados.indexOf(c), 1); luz?.aoRemover(c);
     for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); }
     if (sel === c) selecionar(null);
     salvar(); listar();
@@ -58,8 +63,9 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const paraDados = (c) => ({
     id: c.id, x: +c.obj.position.x.toFixed(3), y: +c.obj.position.z.toFixed(3), altura: +c.obj.position.y.toFixed(3),
     rotacao: Math.round(((c.obj.rotation.y / RAD) % 360 + 540) % 360 - 180), escala: c.obj.scale.toArray().map((v) => +v.toFixed(3)),
+    ...(c.lampada && Object.keys(luz.dados(c)).length ? { luz: luz.dados(c) } : {}),
   });
-  const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados) });
+  const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados), ...(luz ? { luzes: luz.arranjoExtra() } : {}) });
   // ---- salvamento contínuo: navegador na hora; nuvem 0,8 s depois da última mudança (e ao fechar a página)
   let nuvem = null;  // null = ainda não sei; true = a nuvem responde; false = sem nuvem (offline ou servidor local)
   let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;  // semApi: servidor sem /api (ex.: python -m http.server)
@@ -92,9 +98,10 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   addEventListener('pagehide', aoSair);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') aoSair(); });
   async function aplicar(a, { guardar = true } = {}) {
-    [...colocados].forEach((c) => { grupo.remove(c.obj); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
+    [...colocados].forEach((c) => { grupo.remove(c.obj); luz?.aoRemover(c); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
     colocados.length = 0; selecionar(null);
     for (const d of a?.objetos ?? []) if (porId[d.id]) await adicionar(d.id, d);
+    luz?.aplicarExtra(a?.luzes);
     if (guardar) salvar();
     listar();
   }
@@ -107,14 +114,14 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const ray = new THREE.Raycaster();
   function posicaoNova(item) {
     const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-    const alt = item.tipo === 'parede' ? 1.5 : 0;
+    const alt = item.tipo === 'parede' ? 1.5 : item.tipo === 'teto' ? geo.pe_direito : 0;
     if (getModo() !== 'andar') return { x: orbita.target.x, y: orbita.target.z, altura: alt, rotacao: 0 };
     ray.set(new THREE.Vector3(camera.position.x, 1.0, camera.position.z), fwd); ray.far = 5;
     const h = ray.intersectObjects(colisores.filter((m) => !m.userData.objeto), false).find((x) => x.face);
     const virarPara = (v) => Math.atan2(v.x, v.z) / RAD;
-    if (item.tipo === 'piso_solto' || !h) {
+    if (item.tipo === 'piso_solto' || item.tipo === 'teto' || !h) {
       const d = h ? Math.max(0.6, Math.min(1.3, h.distance - 0.5)) : 1.3;
-      return { x: camera.position.x + fwd.x * d, y: camera.position.z + fwd.z * d, altura: 0, rotacao: virarPara(fwd.clone().negate()) };
+      return { x: camera.position.x + fwd.x * d, y: camera.position.z + fwd.z * d, altura: item.tipo === 'teto' ? alt : 0, rotacao: virarPara(fwd.clone().negate()) };
     }
     const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); n.y = 0; n.normalize();
     return { x: h.point.x, y: h.point.z, altura: alt, rotacao: virarPara(n) };
@@ -136,13 +143,13 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const cat = $('obj-catalogo');
   for (const it of catalogo.itens) {
     const b = document.createElement('button'); b.className = 'obj-cat'; b.title = `Adicionar: ${it.nome} (${fmt(it.largura)} × ${fmt(it.profundidade)} × ${fmt(it.altura)} m)`;
-    b.innerHTML = `${it.miniatura ? `<img src="objetos/${it.miniatura}" alt="">` : ''}<span>${it.nome.replace(/ \(par\)$/, '')}</span>`;
-    b.onclick = async () => {
-      b.disabled = true;
-      const c = await adicionar(it.id, posicaoNova(it));
-      b.disabled = false; selecionar(c); salvar(); listar();
-    };
+    b.innerHTML = `${it.miniatura ? `<img src="objetos/${it.miniatura}" alt="">` : it.icone ? `<b class="obj-icone">${it.icone}</b>` : ''}<span>${it.nome.replace(/ \(par\)$/, '')}</span>`;
+    b.onclick = async () => { b.disabled = true; await colocarNovo(it.id); b.disabled = false; };
     cat.appendChild(b);
+  }
+  async function colocarNovo(id) {
+    const c = await adicionar(id, posicaoNova(porId[id]));
+    selecionar(c); salvar(); listar(); return c;
   }
   function listar() {
     lista.innerHTML = '';
@@ -264,7 +271,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   function aviso(t) { const el = $('obj-aviso'); el.textContent = t; el.classList.remove('oculto'); clearTimeout(tAviso); tAviso = setTimeout(() => el.classList.add('oculto'), 3500); }
   function alternarPainel(v = painel.classList.contains('oculto')) {
     painel.classList.toggle('oculto', !v); $('bt-objetos').classList.toggle('ativo', v);
-    if (v) $('ajuda').classList.add('oculto');
+    if (v) { $('ajuda').classList.add('oculto'); $('painel-luz')?.classList.add('oculto'); $('bt-luz')?.classList.remove('ativo'); $('medidor')?.classList.add('oculto'); }
     if (v && document.pointerLockElement) document.exitPointerLock();
     atualizar();
   }
@@ -343,5 +350,5 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   if (semApi) status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro');
   else if (nuvem === false) tRetentar = setTimeout(() => { pendente = pendente || !!localNaoEnviado; enviar(); }, 15000);
-  return { colocados, adicionar, remover, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
+  return { colocados, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
 }

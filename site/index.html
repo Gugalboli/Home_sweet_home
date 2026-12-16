@@ -24,7 +24,7 @@
 <div id="ferramentas">
   <button id="bt-modo" title="Alternar entre andar e maquete (M)">Maquete</button>
   <button id="bt-teto" title="Mostrar ou esconder o teto (T)">Esconder teto</button>
-  <button id="bt-luz" title="Dia ou noite (L)">Noite</button>
+  <button id="bt-luz" title="Iluminação: dia/noite, luminárias, medidor de lux (I)">Luz</button>
   <button id="bt-portas" title="Abrir ou fechar todas as portas (P)">Portas</button>
   <button id="bt-planta" title="Ver a planta baixa atual (B)">Planta</button>
   <button id="bt-objetos" title="Colocar e mexer nos objetos (O)">Objetos</button>
@@ -37,6 +37,40 @@
   <span id="hora-txt">10h00</span>
   <button data-estacao="verao">Verão</button><button data-estacao="inverno">Inverno</button>
 </div>
+
+<aside id="painel-luz" class="oculto" aria-label="Iluminação">
+  <div class="obj-topo"><h2>Iluminação</h2><button id="luz-fechar" title="Fechar (I)">×</button></div>
+  <div class="luz-periodo"><button data-periodo="dia">☀ Dia</button><button data-periodo="noite">☾ Noite</button></div>
+  <p class="dica">As lâmpadas têm luz real: potência em lúmens, cor em kelvin, sombras e a luz que rebate nas paredes. À noite só elas iluminam; de dia somam com o sol. Mire o centro da tela numa superfície para medir a luz (lux).</p>
+  <label class="obj-check" id="luz-dedia-linha"><input type="checkbox" id="luz-dedia"> Lâmpadas acesas também de dia</label>
+  <h3>Luminárias <span class="luz-acoes"><button id="luz-todas-on">Acender todas</button><button id="luz-todas-off">Apagar todas</button></span></h3>
+  <div id="luz-lista"></div>
+  <div id="luz-editor" class="oculto">
+    <h3 id="luz-ed-nome"></h3>
+    <label class="obj-check"><input type="checkbox" id="luz-ligada"> Ligada</label>
+    <div class="luz-campo"><span>Potência</span><input type="range" id="luz-lumens" min="50" max="4000" step="10"><input type="number" id="luz-lumens-n" min="10" max="10000" step="10"><small>lm</small></div>
+    <div class="obj-botoes luz-pre"><button data-lm="250">250</button><button data-lm="450">450</button><button data-lm="806">806</button><button data-lm="1100">1100</button><button data-lm="1600">1600</button><button data-lm="2500">2500</button></div>
+    <p class="dica" id="luz-equiv"></p>
+    <div class="luz-campo"><span>Dimmer</span><input type="range" id="luz-dimmer" min="0" max="100" step="1"><span id="luz-dimmer-txt"></span></div>
+    <div class="luz-campo"><span>Cor</span><input type="range" id="luz-kelvin" min="2200" max="6500" step="100" class="luz-k"><span></span></div>
+    <div class="obj-linha"><span id="luz-kelvin-txt"></span></div>
+    <div class="obj-botoes luz-pre"><button data-k="2700">2700 K</button><button data-k="3000">3000 K</button><button data-k="4000">4000 K</button><button data-k="6500">6500 K</button></div>
+    <div class="obj-botoes"><button id="luz-original">Valores originais</button><span id="luz-objeto"><button id="luz-mover">Mover (Objetos)</button> <button id="luz-remover" class="perigo">Remover</button></span></div>
+  </div>
+  <h3>Adicionar ponto de luz</h3>
+  <p class="dica">Vai para onde você está olhando (no teto, na parede ou no chão). Depois mova pelo menu Objetos.</p>
+  <div id="luz-novos"></div>
+  <h3>Luz em cada cômodo <small>(plano de trabalho, 0,75 m)</small></h3>
+  <table id="luz-tabela"></table>
+  <p class="dica">Estimativa só das lâmpadas. Indicado: antiga NBR 5413 para residências. Verde = atende; amarelo = perto; vermelho = pouca luz.</p>
+  <h3>Ver</h3>
+  <label class="obj-check"><input type="checkbox" id="luz-falsa"> Mapa de lux (cores falsas)</label>
+  <div id="luz-legenda" class="oculto"></div>
+  <label class="obj-check"><input type="checkbox" id="luz-auto" checked> Olho se adapta (exposição automática)</label>
+  <div class="luz-campo"><span>Exposição</span><input type="range" id="luz-ev" min="-3" max="3" step="0.1" value="0"><span id="luz-ev-txt">0,0</span></div>
+</aside>
+
+<div id="medidor" class="oculto"><div class="mira"></div><div id="medidor-txt">—</div></div>
 
 <canvas id="mapa" width="150" height="500" title="Clique para ir até o ponto"></canvas>
 
@@ -82,8 +116,9 @@
   <p><b>Celular:</b> arraste no lado esquerdo da tela para andar e no lado direito para olhar.</p>
   <p><b>Planta:</b> o botão <i>Planta</i> (ou <kbd>B</kbd>) mostra a planta baixa atual e a folha de acabamentos, com um ponto laranja onde você está. Roda do mouse ou pinça para aproximar, arraste para mover.</p>
   <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos e as placas. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90°, <kbd>+</kbd> e <kbd>−</kbd> (ou Shift + rodinha) mudam o tamanho e <kbd>Delete</kbd> remove. Tudo é salvo sozinho, na nuvem.</p>
-  <p><b>Luz:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
-  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
+  <p><b>Iluminação:</b> o botão <i>Luz</i> (ou <kbd>I</kbd>) abre o painel: dia ou noite, liga/desliga e ajusta cada lâmpada (lúmens, dimmer, cor em kelvin), adiciona spots, plafons, pendentes, arandelas, abajures e luminárias de chão, mede a luz em lux no centro da tela e mostra o mapa de lux em cores.</p>
+  <p><b>Sol:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
+  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>I</kbd> iluminação · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
   <p class="nota">Modelo gerado a partir da planta (v10). Medidas com confiança baixa: pé-direito (2,60), banheiro, varanda e alturas de janelas. Ver <code>docs/</code> no repositório.</p>
   <button id="bt-imersivo">Imersivo (travar mouse)</button> <button id="bt-fechar">Fechar</button>
 </div>

@@ -50,3 +50,7 @@ O menu **Objetos** do site já permite colocar, mover, girar e redimensionar est
 
 ## Próximo passo
 Para usar um item no apartamento, importe o `.glb` (ou anexe a coleção do `objetos.blend`) no `gerar_modelo_3d.py`, na posição escolhida, e regenere o 3D.
+
+## Luminárias (objetos que acendem)
+Um item do catálogo vira fonte de luz no site quando tem `"categoria": "luminaria"` e a lista `"luz"` (posição da lâmpada no sistema do glTF do objeto, lúmens, kelvin, tipo e facho). Materiais que brilham começam com `Emissor`; cúpulas que deixam a luz passar, com `Cupula`. Tipo `teto`: origem no ponto de fixação no teto, cresce para baixo. Detalhes em `docs/modelo_3d.md` (Iluminação física).
+

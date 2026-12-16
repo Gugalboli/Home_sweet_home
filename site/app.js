@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { iniciarObjetos } from './objetos.js';
+import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;  // preserva o branco das paredes
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.05 / ESCALA_DIA;  // a cena está em lux (ver luzes.js); a exposição faz o papel do olho
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#cfe3f3');
@@ -31,18 +32,20 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 //  - luz indireta (céu de dia / lâmpadas à noite) "assada" no Blender em cada vértice (COLOR_0 e _noite),
 //    aplicada só à parcela indireta pelo shader de luzAssada() -> cantos e fundo do apartamento mais escuros;
 //  - sol em tempo real, com sombras, posicionado pela hora e pela estação (Rio de Janeiro);
-//  - reflexos suaves (metais, vidro, azulejo) pelo mapa de ambiente.
+//  - reflexos suaves (metais, vidro, azulejo) pelo mapa de ambiente;
+//  - luminárias com luz física (lúmens, cor, sombras) e luz rebatida por cômodo: site/luzes.js.
+// O sol e o céu foram ajustados no olho; ESCALA_DIA os põe em lux, na mesma escala das lâmpadas.
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.35;
-const ambiente = new THREE.AmbientLight('#ffffff', 1.9);
-const sol = new THREE.DirectionalLight('#fff1dc', 3.0);
+scene.environmentIntensity = 0.35 * ESCALA_DIA;
+const ambiente = new THREE.AmbientLight('#ffffff', 1.9 * ESCALA_DIA);
+const sol = new THREE.DirectionalLight('#fff1dc', 3.0 * ESCALA_DIA);
 sol.castShadow = true;
 sol.shadow.mapSize.set(2048, 2048);
 Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 40 });
 sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
-let noite = false;
+let noite = false, luzes = null;
 // a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
 // (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
 const LAT = -22.97, FACHADA_AZ = 125;
@@ -53,8 +56,9 @@ function posicionarSol() {
   const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H)) - FACHADA_AZ * r;
   const d = new THREE.Vector3(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e));
   sol.position.copy(sol.target.position).addScaledVector(d, 20);
-  sol.intensity = noite ? 0 : 3.0 * Math.max(0, Math.min(1, sinE * 4));
+  sol.intensity = noite ? 0 : 3.0 * ESCALA_DIA * Math.max(0, Math.min(1, sinE * 4));
   sol.shadow.camera.updateProjectionMatrix();
+  luzes?.marcarSombras();
 }
 posicionarSol();
 
@@ -78,15 +82,10 @@ const PONTOS = {
 // ---------------------------------------------------------------- modelo
 const colisores = [], tetos = [], fundo = [], geomNoite = [], matsArvores = [];
 // a cor por vértice é irradiância (luz), não cor: multiplica só a luz indireta, não a textura nem o sol
+// (o shader fica em luzes.js, junto com a luz rebatida das lâmpadas e o mapa de lux)
 function luzAssada(m, g) {
   if (g.attributes._noite) geomNoite.push(g);
-  if (m.userData.luzAssada) return;
-  m.userData.luzAssada = true;
-  m.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <color_fragment>', '')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\treflectedLight.indirectDiffuse *= vColor.rgb;\n\treflectedLight.indirectSpecular *= vColor.rgb;');
-  };
+  prepararMaterial(m, true);
 }
 const raiz = (o, pref) => { for (let p = o; p; p = p.parent) if (pref.some((s) => p.name.startsWith(s))) return true; return false; };
 const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -99,13 +98,14 @@ gltf.scene.traverse((o) => {
     const m = o.material;
     if (raiz(o, ['Fundo_arvores'])) {  // árvores pintadas: cor como na pintura, sem luz da cena
       o.material = new THREE.MeshBasicMaterial({ map: m.map, alphaTest: 0.5, side: THREE.DoubleSide });
+      o.material.color.setScalar(ESCALA_DIA);
       matsArvores.push(o.material); fundo.push(o); return;
     }
     if (m.transparent) m.depthWrite = false;
     o.receiveShadow = true;
     o.castShadow = !m.transparent && !raiz(o, ['Fundo']);
     m.shadowSide = THREE.DoubleSide;  // teto e pisos têm uma face só: precisam bloquear o sol dos dois lados
-    if (m.vertexColors) luzAssada(m, o.geometry);
+    if (m.vertexColors) luzAssada(m, o.geometry); else prepararMaterial(m);
     if (m.map) m.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
     if (raiz(o, ['Teto', 'Entorno_corredor_teto'])) tetos.push(o);
     if (raiz(o, ['Fundo', 'Entorno_corredor_parede'])) fundo.push(o);
@@ -285,17 +285,16 @@ function mostrarTeto(v) {
 // ---------------------------------------------------------------- dia / noite
 function alternarLuz() {
   noite = !noite;
-  ambiente.intensity = noite ? 1.6 : 1.9;
-  scene.environmentIntensity = noite ? 0.06 : 0.35;
-  for (const g of geomNoite) {  // troca a luz assada: dia (COLOR_0) <-> noite (_noite)
-    if (!g.userData.dia) g.userData.dia = g.attributes.color;
-    g.setAttribute('color', noite ? g.attributes._noite : g.userData.dia);
-  }
+  // noite: só o brilho da cidade entra pelas janelas (~3 lux, com a forma da luz do céu calculada no Blender);
+  // o resto é das luminárias, em tempo real (luzes.js). A antiga luz da noite "assada" (_noite) não é mais usada.
+  ambiente.intensity = (noite ? 0.02 : 1.9) * ESCALA_DIA;
+  scene.environmentIntensity = (noite ? 0.004 : 0.35) * ESCALA_DIA;
+  luzes?.definirNoite(noite);
   posicionarSol(); $('painel-sol').classList.toggle('oculto', noite);
   scene.background.set(noite ? '#0d1522' : '#cfe3f3');
   ceuMat.uniforms.noite.value = noite ? 1 : 0;
-  matsArvores.forEach((m) => m.color.setScalar(noite ? 0.1 : 1));
-  $('bt-luz').textContent = noite ? 'Dia' : 'Noite';
+  matsArvores.forEach((m) => m.color.setScalar((noite ? 0.03 : 1) * ESCALA_DIA));
+  document.querySelectorAll('[data-periodo]').forEach((b) => b.classList.toggle('ativo', (b.dataset.periodo === 'noite') === noite));
 }
 
 // ---------------------------------------------------------------- interface
@@ -305,7 +304,8 @@ Object.keys(PONTOS).forEach((k, i) => {
 });
 $('bt-modo').onclick = alternarModo;
 $('bt-teto').onclick = () => mostrarTeto(!tetoVisivel);
-$('bt-luz').onclick = alternarLuz;
+$('bt-luz').onclick = () => luzes?.alternarPainel();
+document.querySelectorAll('[data-periodo]').forEach((b) => { b.onclick = () => { if ((b.dataset.periodo === 'noite') !== noite) alternarLuz(); }; });
 $('bt-portas').onclick = alternarTodas;
 // painel do sol: hora do dia e estação (o sol do Rio muda muito entre verão e inverno)
 const fmtHora = (h) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
@@ -326,6 +326,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') alternarModo();
   if (e.code === 'KeyT') mostrarTeto(!tetoVisivel);
   if (e.code === 'KeyL') alternarLuz();
+  if (e.code === 'KeyI') luzes?.alternarPainel();
   if (e.code === 'KeyE' && modo === 'andar') alternarPorta(portaNaMira(0, 0));
   if (e.code === 'KeyP') alternarTodas();
   if (e.code === 'KeyH') $('ajuda').classList.toggle('oculto');
@@ -373,6 +374,7 @@ let ultimo = '';
 renderer.setAnimationLoop((t) => {
   relogio.update(t); const dt = Math.min(0.1, relogio.getDelta());
   animarPortas(dt);
+  luzes?.atualizar(dt);
   if (modo === 'andar') { mover(dt); camera.rotation.set(pitch, yaw, 0); } else orbita.update();
   const k = comodoEm(camera.position.x, camera.position.z);
   const txt = modo === 'maquete' ? 'Maquete' : k ? `${NOMES[k]} · ${fmt(geo.comodos[k][2] - geo.comodos[k][0])} × ${fmt(geo.comodos[k][3] - geo.comodos[k][1])} m` : '—';
@@ -381,14 +383,17 @@ renderer.setAnimationLoop((t) => {
   renderer.render(scene, camera);
 });
 // objetos do Gustavo: menu para colocar, mover, girar e mudar o tamanho (site/objetos.js)
+// iluminação: luminárias do apartamento e das que forem colocadas pelo menu Objetos (site/luzes.js)
+luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
 let objetos = null;
 try {
-  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo });
+  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, luz: luzes });
+  luzes.conectar(objetos);
 } catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, luzes, renderer, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

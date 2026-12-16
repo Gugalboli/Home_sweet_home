@@ -69,8 +69,26 @@ O arranjo também pode ser baixado ou aberto em JSON. O arranjo **oficial do pro
 - Durante o cálculo entram lajes provisórias (contrapiso e laje de cima) para a luz não vazar. Elas são removidas antes da exportação.
 - O resultado é suavizado (média com os vizinhos), normalizado com uma curva de "adaptação do olho" e gravado como cor de vértice: `COLOR_0` para o dia e `_NOITE` para a noite.
 - Controles por variável de ambiente: `BAKE_AMOSTRAS` (256), `BAKE_PASSO` (0,12) e `BAKE_SUAVIZAR` (6). Leva cerca de 2,5 min numa CPU de 4 núcleos.
-- **No site:** a cor de vértice multiplica **só a luz indireta**, com um shader injetado em `luzAssada()`. Assim a textura e o sol direto não escurecem. O botão dia/noite troca `color` por `_noite`.
+- **No site:** a cor de vértice multiplica **só a luz indireta** (shader em `site/luzes.js`, `prepararMaterial()`). Assim a textura e o sol direto não escurecem. A cor do dia (`COLOR_0`) é usada de dia e de noite (à noite, como a forma do brilho da cidade entrando pelas janelas, ~3 lux). A noite assada (`_NOITE`) não é mais usada no site: as lâmpadas agora são luzes em tempo real (abaixo).
 - **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; a varanda aponta para ~125° (leste-sudeste; `FACHADA_AZ` em `site/app.js`), então o sol entra de manhã e a tarde é de sombra.
+
+### Iluminação física (luminárias) — `site/luzes.js`
+Feita para **planejar a iluminação**: as lâmpadas se comportam como as reais, e o painel mede a luz em lux.
+- **Unidades reais.** A cena está em lux. Cada lâmpada tem potência em **lúmens**, **cor em kelvin** e **dimmer**; o site converte lúmens em candelas pelo ângulo do facho (`ponto` = esfera, `hemisferio` = plafon, só para baixo, `spot` = cone com `angulo` e `penumbra`) e a luz cai com o quadrado da distância (three.js com `decay = 2`, `distance = 0`). O sol e o céu, ajustados no olho, são multiplicados por `ESCALA_DIA` (150) para ficarem na mesma escala; o visual do dia não mudou.
+- **Cor da luz:** aproximação do corpo negro (Tanner Helland), com os lúmens mantidos. O "balanço de branco" do olho fica em 3500 K à noite e 6000 K de dia, então 2700 K parece amarelada e 6500 K, azulada.
+- **Sombras:** as 6 luzes acesas mais perto de você (primeiro as do seu cômodo) fazem sombra (spots com mapa de 1024 px, pontos/plafons com 512 px). As sombras só são refeitas quando algo muda (porta, objeto, sol ou lâmpada), não a cada quadro.
+- **Luz rebatida:** por cômodo, com o método das cavidades. A cada rebatida as superfícies devolvem a refletância média do cômodo (teto 0,85, paredes 0,75, piso vinílico 0,30, cerâmica do banheiro 0,70); a parte que chega aos vãos e às portas **abertas** passa para o cômodo vizinho, e as janelas e a fachada da varanda deixam a luz sair. O resultado é uma iluminância média somada à luz indireta de cada superfície do cômodo (uniforms `hswSala`/`hswSalaE`).
+- **Olho (exposição):** à noite a exposição se adapta à luz média do cômodo em ~1 s, mas não por completo (expoente 0,6): um cômodo com pouca luz continua parecendo mais escuro. Dá para desligar a adaptação (exposição fixa, para comparar cômodos) e corrigir em EV.
+- **Medidor de lux:** no centro da tela (círculo), soma a luz direta de cada lâmpada (com teste de obstáculo) e a rebatida do cômodo. De dia ele mostra só a parte das lâmpadas.
+- **Mapa de lux (cores falsas):** cada superfície pinta a sua iluminância (azul < 50, verde 150, amarelo 300, laranja 500, vermelho 750, branco ≥ 1000 lux). Na maquete, vira um mapa de luz do apartamento.
+- **Tabela por cômodo:** média e mínimo no plano de trabalho (0,75 m, grade de 25 cm, só lâmpadas do próprio cômodo, sem obstáculos), comparados com a antiga NBR 5413 para residências (150 lux geral; 300–500 lux em bancada, leitura e espelho; 100 lux em circulação).
+- **Luminárias do apartamento:** os 4 plafons e a luz do ventilador (de `planta_geometria.json → luzes`) começam com lâmpadas de 806 lm (LED de 9 W), 3000 K. Ainda não sabemos as lâmpadas reais (confiança baixa).
+- **Pontos de luz do site:** spot embutido (450 lm, 40°), plafon LED (1600 lm), pendente (806 lm), arandela (2 × 250 lm, para cima e para baixo), abajur (450 lm) e luminária de chão (1500 lm, para o teto). São desenhados em `LUMINARIAS` (luzes.js) e entram no menu Objetos como qualquer objeto (tipo `teto` = origem no teto, cresce para baixo).
+- **Salvamento:** o estado de cada luminária colocada vai no arranjo, no campo `luz` do objeto (`ligada`, `lumens`, `kelvin`, `dimmer`; só o que mudou do original); o das luminárias do apartamento vai em `luzes.fixas` (chaves `Luz_<n>`).
+
+**Como um objeto vira luminária** (contrato com `scripts/gerar_objetos.py`, ver `docs/objetos.md`): no `catalogo.json`, `"categoria": "luminaria"` e `"luz": [{"tipo": "ponto" | "spot" | "hemisferio", "pos": [x, y, z], "dir": [0, -1, 0], "lumens": 806, "kelvin": 2700, "angulo": 60, "penumbra": 0.5, "sombra": true}]`, com `pos`/`dir` no sistema do glTF do objeto, a luz ~2 cm para fora do emissor. Materiais que brilham começam com `Emissor`; malhas de cúpula que deixam a luz passar começam com `Cupula`. A luminária não faz sombra da própria luz.
+
+Limites: a luz rebatida é uma média por cômodo (não faz degradê dentro do cômodo, nem "sangra" cor de uma parede colorida); fitas de LED viram spots; o brilho da lâmpada não ofusca (sem *bloom*).
 
 ## Visualizador (site/)
 - **Andar:**
