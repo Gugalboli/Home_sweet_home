@@ -42,6 +42,9 @@ Nenhum objeto foi medido com trena. As medidas vêm de tamanhos-padrão e das pr
 | 6 | Cama (`cama_casal`) | Casal-padrão de 1,38 × 1,88 m. Box até 0,30 e colchão até 0,55. O edredom branco tem listras finas cinza (período de 8,5 cm) e cai pelas laterais. Tem 3 travesseiros brancos e um rolo cinza. Sem cabeceira. | Medida-padrão de casal; fotos 06 e 07 | média (tipo); baixa (medidas) |
 | 7 | Placas de samba (`placas_samba`) | Cada uma com 0,30 × 0,225 m e 4 mm de espessura, pretas, com moldura e texto creme. Ficam uma sobre a outra, com 13,5 cm entre elas. Textos: "SAMBA TAMBÉM É REZA" e "VIVE MELHOR QUEM SAMBA". | Proporção 1,32 na foto 05; o tamanho é estimado | baixa (tamanho); alta (desenho) |
 
+## Rede de dormir
+A rede não vem do Blender: é feita e simulada no site (`site/rede.js`), com física própria entre dois ganchos que o Gustavo escolhe. Ver `docs/modelo_3d.md`.
+
 ## Não modelado
 Itens pequenos que aparecem nas fotos: ventilador de mesa, chaleira, planta, livros e criado-mudo. A cama fica sem o criado-mudo, porque ele não estava na lista.
 
