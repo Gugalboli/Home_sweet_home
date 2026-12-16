@@ -30,14 +30,14 @@ e abra <http://localhost:8000>.
   - janelas basculantes altas (banheiro de 1,75 a 2,30, cozinha de 1,70 a 2,25);
   - furo do ar-condicionado.
 - **Pisos** com textura em escala real e réguas no sentido certo; **teto** e **rodapés**.
-- **Portas** na posição aberta da planta. A porta de entrada é de madeira escura; a da varanda tem vidro em cima e veneziana embaixo.
+- **Portas que abrem e fecham.** Cada porta gira num pivô na dobradiça (`PortaPivo_<nome>` no glTF); o site lê os ângulos de `planta_geometria.json`. A de entrada é de madeira escura; as internas têm almofadas. A da varanda tem 3 folhas: 2 dobráveis à esquerda (pivô extra `PortaPivo_porta_varanda_esq_b` na junta) e 1 à direita, com vidro em cima e veneziana de palhetas inclinadas embaixo.
 - **Marcenaria e louças:**
   - estante embutida do quarto, prateleiras da sala;
   - na cozinha: bancada de granito com pé, cuba inox, armário aéreo e prateleirinha;
   - no banheiro: box de vidro, pia de mármore e vaso;
-  - na varanda: aquecedor, cobogó com furos vazados;
+  - na varanda: aquecedor com duto, mureta com painel de cobogó (furos em geometria real, base inclinada), peitoril, rodapé e tela de proteção (textura com transparência);
   - tomadas, plafons e ventilador de teto.
-- **Entorno simples:** corredor do prédio (paredes amarelas), vão técnico com a condensadora e um fundo de árvores na fachada.
+- **Entorno simples:** corredor do prédio (paredes amarelas), vão técnico com a condensadora e a **vista da varanda**: 3 planos de árvores pintadas por `scripts/paisagem.py` (6, 16 e 32 m da fachada; flamboyant, araucária, árvore de flor amarela, mata e prédios), desenhados no site sem luz da cena, mais um céu em degradê.
 
 Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `PE_DIREITO` no fim do `gerar_planta.py`. Os móveis estão em `gerar_modelo_3d.py`.
 
@@ -52,7 +52,7 @@ A cama, a mesa com o computador, a cadeira, os quadros, os remos e as placas fic
 - O resultado é suavizado (média com os vizinhos), normalizado com uma curva de "adaptação do olho" e gravado como cor de vértice: `COLOR_0` para o dia e `_NOITE` para a noite.
 - Controles por variável de ambiente: `BAKE_AMOSTRAS` (256), `BAKE_PASSO` (0,12) e `BAKE_SUAVIZAR` (6). Leva cerca de 2,5 min numa CPU de 4 núcleos.
 - **No site:** a cor de vértice multiplica **só a luz indireta**, com um shader injetado em `luzAssada()`. Assim a textura e o sol direto não escurecem. O botão dia/noite troca `color` por `_noite`.
-- **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; em junho vem do norte e entra pela varanda. A fachada é suposta para o norte (`FACHADA_AZ` em `site/app.js`, a confirmar).
+- **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; a varanda aponta para ~125° (leste-sudeste; `FACHADA_AZ` em `site/app.js`), então o sol entra de manhã e a tarde é de sombra.
 
 ## Visualizador (site/)
 - **Andar:**
@@ -60,6 +60,7 @@ A cama, a mesa com o computador, a cadeira, os quadros, os remos e as placas fic
   - no celular, o lado esquerdo da tela é o joystick e o lado direito serve para olhar;
   - colisão com paredes, móveis e portas.
 - **Maquete:** vista orbital sem teto (`M`).
+- **Portas:** clique ou toque numa porta para abrir ou fechar; `E` mexe na porta do centro da tela; `P` ou o botão *Portas* abre ou fecha todas. A luz calculada é a das portas abertas.
 - **Ferramentas:** sol por hora e estação, teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
 - O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 

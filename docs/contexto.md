@@ -40,7 +40,8 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 
 **Varanda / área de serviço:**
 - Aquecedor a gás na parede esquerda (oeste), com uma torneira embaixo (possível ponto de máquina).
-- Parapeito de cobogó com tela de proteção, com vista para as árvores.
+- Mureta branca de ~1 m com um painel de cobogó (12 × 5 furos) encostado na parede direita, peitoril e tela de proteção branca até a viga. Vista para as árvores: flamboyant na frente, araucária alta e uma árvore de flores amarelas (fotos de 15/12).
+- Porta para o quarto com 3 folhas que abrem para a varanda: 2 dobráveis à esquerda e 1 à direita.
 - Na parede direita **não há porta**. O único acesso é pelo quarto.
 
 ## Correções e regras dadas pelo Gustavo (não contradizer)
@@ -53,3 +54,4 @@ Você entra pela porta do apartamento num **hall** estreito (corredor). À **dir
 7. Na cozinha, a bancada é **colada na parede da esquerda** (oeste, a da porta) e o espaço livre fica do lado da janela. Em cima dela há **armário aéreo**.
 8. A estante do quarto fica **virada para o centro do quarto**, embutida na parede oeste.
 9. As medições do app Medida podem ter erro. Quando houver conflito, **normalize com estimativa coerente**.
+10. A porta da varanda tem **3 folhas**: à esquerda, 2 peças unidas por dobradiça (dobráveis); à direita, 1 peça (fotos de 15/12).

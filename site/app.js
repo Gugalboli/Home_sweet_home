@@ -42,8 +42,10 @@ sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
 let noite = false;
-const LAT = -22.97, FACHADA_AZ = 0;  // fachada (árvores) suposta para o norte — a confirmar
-const solCfg = { hora: 10, estacao: 'inverno' };
+// a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
+// (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
+const LAT = -22.97, FACHADA_AZ = 125;
+const solCfg = { hora: 9, estacao: 'verao' };
 function posicionarSol() {
   const r = Math.PI / 180, dec = (solCfg.estacao === 'verao' ? -23.3 : 23.3) * r, lat = LAT * r, H = 15 * (solCfg.hora - 12) * r;
   const sinE = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H), e = Math.asin(sinE);
@@ -73,7 +75,7 @@ const PONTOS = {
 };
 
 // ---------------------------------------------------------------- modelo
-const colisores = [], tetos = [], fundo = [], geomNoite = [];
+const colisores = [], tetos = [], fundo = [], geomNoite = [], matsArvores = [];
 // a cor por vértice é irradiância (luz), não cor: multiplica só a luz indireta, não a textura nem o sol
 function luzAssada(m, g) {
   if (g.attributes._noite) geomNoite.push(g);
@@ -93,6 +95,10 @@ scene.add(gltf.scene);
 gltf.scene.traverse((o) => {
   if (o.isMesh) {
     const m = o.material;
+    if (raiz(o, ['Fundo_arvores'])) {  // árvores pintadas: cor como na pintura, sem luz da cena
+      o.material = new THREE.MeshBasicMaterial({ map: m.map, alphaTest: 0.5, side: THREE.DoubleSide });
+      matsArvores.push(o.material); fundo.push(o); return;
+    }
     if (m.transparent) m.depthWrite = false;
     o.receiveShadow = true;
     o.castShadow = !m.transparent && !raiz(o, ['Fundo']);
@@ -105,6 +111,59 @@ gltf.scene.traverse((o) => {
   }
 });
 $('carregando').classList.add('oculto');
+
+// céu: cúpula com degradê (azul forte no alto, claro no horizonte, verde-escuro embaixo das copas)
+const ceuMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, toneMapped: false,
+  uniforms: { noite: { value: 0 } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float noite; varying vec3 vP;
+    void main(){
+      float h = vP.y;
+      vec3 alto = vec3(0.22, 0.50, 0.86), hor = vec3(0.68, 0.82, 0.94), chao = vec3(0.16, 0.26, 0.15);
+      vec3 c = h > 0.0 ? mix(hor, alto, pow(h, 0.55)) : mix(hor * 0.7, chao, clamp(-h * 6.0, 0.0, 1.0));
+      c = mix(c, vec3(0.03, 0.05, 0.09) + c * 0.06, noite);
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+const ceu = new THREE.Mesh(new THREE.SphereGeometry(85, 32, 16), ceuMat);
+ceu.position.set(1.4, 0, 5.3); ceu.renderOrder = -1; scene.add(ceu); fundo.push(ceu);
+
+// ---------------------------------------------------------------- portas (abrir e fechar)
+// Cada porta gira no pivô da dobradiça (PortaPivo_<nome>, vindo do Blender). Começam abertas, como na planta.
+// A porta sanfonada da varanda (folhas = 2) dobra a 2ª folha sobre a 1ª (pivô _b).
+const RAD = Math.PI / 180, EIXO_Y = new THREE.Vector3(0, 1, 0), SANFONA = 170;
+const portas = [];
+for (const p of geo.portas) {
+  const a = gltf.scene.getObjectByName(`PortaPivo_${p.nome}`); if (!a) continue;
+  const d = ((((p.ang_fechada - p.ang_aberta) % 360) + 540) % 360) - 180;  // caminho mais curto, em graus da planta
+  portas.push({ nome: p.nome, a, b: gltf.scene.getObjectByName(`PortaPivo_${p.nome}_b`), aberta: -p.ang_aberta * RAD, giro: -d * RAD, t: 1, alvo: 1 });
+}
+function posePorta(q) {
+  const e = q.t * q.t * (3 - 2 * q.t);  // suaviza início e fim
+  q.a.quaternion.setFromAxisAngle(EIXO_Y, q.aberta + (1 - e) * q.giro);
+  if (q.b) q.b.quaternion.setFromAxisAngle(EIXO_Y, -SANFONA * RAD * e);
+}
+portas.forEach(posePorta);
+function animarPortas(dt) {
+  for (const q of portas) {
+    if (q.t === q.alvo) continue;
+    q.t = q.alvo > q.t ? Math.min(q.alvo, q.t + dt / 0.9) : Math.max(q.alvo, q.t - dt / 0.9);
+    posePorta(q);
+  }
+}
+const portaDe = (o) => { for (let p = o; p; p = p.parent) { const q = portas.find((x) => x.a === p); if (q) return q; } return null; };
+// a porta da varanda é uma só (sanfonada + folha direita): clicar numa folha mexe nela só
+function portaNaMira(ndcX, ndcY) {
+  const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera); r.far = 4;
+  const h = r.intersectObjects(colisores, false)[0];
+  return h ? portaDe(h.object) : null;
+}
+function alternarPorta(q) { if (q) q.alvo = q.alvo > 0.5 ? 0 : 1; return !!q; }
+function alternarTodas() {
+  const abrir = portas.every((q) => q.alvo < 0.5);
+  portas.forEach((q) => { q.alvo = abrir ? 1 : 0; });
+}
 
 // ---------------------------------------------------------------- andar (primeira pessoa)
 const teclas = new Set();
@@ -150,8 +209,16 @@ let arrastando = false;
 const olhar = (dx, dy, k = 0.0042) => {
   yaw -= dx * k; pitch = Math.max(-1.3, Math.min(1.3, pitch - dy * k));
 };
-canvas.addEventListener('mousedown', () => { arrastando = true; });
-addEventListener('mouseup', () => { arrastando = false; });
+let clique = null;
+canvas.addEventListener('mousedown', (e) => { arrastando = true; clique = [e.clientX, e.clientY]; });
+addEventListener('mouseup', (e) => {
+  arrastando = false;
+  if (clique && e.target === canvas && Math.hypot(e.clientX - clique[0], e.clientY - clique[1]) < 5) {  // clique (sem arrastar)
+    if (document.pointerLockElement === canvas) alternarPorta(portaNaMira(0, 0));
+    else alternarPorta(portaNaMira((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+  }
+  clique = null;
+});
 addEventListener('mousemove', (e) => {
   if (modo !== 'andar') return;
   if (document.pointerLockElement === canvas || arrastando) olhar(e.movementX, e.movementY);
@@ -166,7 +233,7 @@ canvas.addEventListener('touchstart', (e) => {
       Object.assign(joy, { id: t.identifier, x0: t.clientX, y0: t.clientY });
       const j = $('joystick'); j.classList.remove('oculto');
       j.style.left = `${t.clientX - 60}px`; j.style.top = `${t.clientY - 60}px`; j.style.bottom = 'auto';
-    } else toques.set(t.identifier, [t.clientX, t.clientY]);
+    } else toques.set(t.identifier, [t.clientX, t.clientY, t.clientX, t.clientY]);
   }
 }, { passive: true });
 canvas.addEventListener('touchmove', (e) => {
@@ -177,13 +244,16 @@ canvas.addEventListener('touchmove', (e) => {
       joy.r = (L / 50) * Math.cos(a); joy.f = -(L / 50) * Math.sin(a);
       $('manete').style.transform = `translate(${L * Math.cos(a)}px, ${L * Math.sin(a)}px)`;
     } else if (toques.has(t.identifier)) {
-      const [x, y] = toques.get(t.identifier); olhar(t.clientX - x, t.clientY - y, 0.006); toques.set(t.identifier, [t.clientX, t.clientY]);
+      const [x, y, x0, y0] = toques.get(t.identifier); olhar(t.clientX - x, t.clientY - y, 0.006); toques.set(t.identifier, [t.clientX, t.clientY, x0, y0]);
     }
   }
 }, { passive: true });
 canvas.addEventListener('touchend', (e) => {
   for (const t of e.changedTouches) {
     if (t.identifier === joy.id) { Object.assign(joy, { id: null, f: 0, r: 0 }); $('manete').style.transform = ''; $('joystick').classList.add('oculto'); }
+    const tq = toques.get(t.identifier);
+    if (tq && modo === 'andar' && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
+      alternarPorta(portaNaMira((t.clientX / innerWidth) * 2 - 1, -(t.clientY / innerHeight) * 2 + 1));
     toques.delete(t.identifier);
   }
 });
@@ -221,6 +291,8 @@ function alternarLuz() {
   }
   posicionarSol(); $('painel-sol').classList.toggle('oculto', noite);
   scene.background.set(noite ? '#0d1522' : '#cfe3f3');
+  ceuMat.uniforms.noite.value = noite ? 1 : 0;
+  matsArvores.forEach((m) => m.color.setScalar(noite ? 0.1 : 1));
   $('bt-luz').textContent = noite ? 'Dia' : 'Noite';
 }
 
@@ -232,6 +304,7 @@ Object.keys(PONTOS).forEach((k, i) => {
 $('bt-modo').onclick = alternarModo;
 $('bt-teto').onclick = () => mostrarTeto(!tetoVisivel);
 $('bt-luz').onclick = alternarLuz;
+$('bt-portas').onclick = alternarTodas;
 // painel do sol: hora do dia e estação (o sol do Rio muda muito entre verão e inverno)
 const fmtHora = (h) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 $('hora').value = solCfg.hora; $('hora-txt').textContent = fmtHora(solCfg.hora);
@@ -250,6 +323,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') alternarModo();
   if (e.code === 'KeyT') mostrarTeto(!tetoVisivel);
   if (e.code === 'KeyL') alternarLuz();
+  if (e.code === 'KeyE' && modo === 'andar') alternarPorta(portaNaMira(0, 0));
+  if (e.code === 'KeyP') alternarTodas();
   if (e.code === 'KeyH') $('ajuda').classList.toggle('oculto');
   const n = Number(e.key); if (n >= 1 && n <= 6) irPara(Object.keys(PONTOS)[n - 1]);
 });
@@ -294,6 +369,7 @@ const relogio = new THREE.Timer();
 let ultimo = '';
 renderer.setAnimationLoop((t) => {
   relogio.update(t); const dt = Math.min(0.1, relogio.getDelta());
+  animarPortas(dt);
   if (modo === 'andar') { mover(dt); camera.rotation.set(pitch, yaw, 0); } else orbita.update();
   const k = comodoEm(camera.position.x, camera.position.z);
   const txt = modo === 'maquete' ? 'Maquete' : k ? `${NOMES[k]} · ${fmt(geo.comodos[k][2] - geo.comodos[k][0])} × ${fmt(geo.comodos[k][3] - geo.comodos[k][1])} m` : '—';
@@ -303,7 +379,7 @@ renderer.setAnimationLoop((t) => {
 });
 // depuração / testes automatizados
 window.__app = {
-  camera, irPara, alternarModo, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

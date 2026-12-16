@@ -1,5 +1,5 @@
 {
- "versao": "v9",
+ "versao": "v10",
  "unidades": "metros",
  "eixos": "x = leste, y = sul (planta); z = altura",
  "pe_direito": 2.6,
@@ -546,7 +546,28 @@
    2.85,
    0.0
   ],
-  "altura": 1.0
+  "altura": 1.0,
+  "cobogo": {
+   "x0": 1.59,
+   "x1": 2.85,
+   "z0": 0.22,
+   "z1": 0.745,
+   "passo": 0.105,
+   "furo": 0.065,
+   "colunas": 12,
+   "linhas": 5
+  },
+  "peitoril": {
+   "z0": 0.96,
+   "z1": 1.0,
+   "beiral_dentro": 0.02,
+   "beiral_fora": 0.03
+  },
+  "tela": {
+   "z0": 1.0,
+   "z1": 2.35,
+   "malha": 0.05
+  }
  },
  "portas": [
   {
@@ -559,7 +580,8 @@
    "ang_fechada": 0,
    "ang_aberta": 270,
    "altura": 2.06,
-   "material": "PD1"
+   "material": "PD1",
+   "folhas": 1
   },
   {
    "nome": "porta_cozinha",
@@ -571,7 +593,8 @@
    "ang_fechada": 90,
    "ang_aberta": 0,
    "altura": 2.06,
-   "material": "PD2"
+   "material": "PD2",
+   "folhas": 1
   },
   {
    "nome": "porta_banheiro",
@@ -583,7 +606,8 @@
    "ang_fechada": 180,
    "ang_aberta": 270,
    "altura": 2.06,
-   "material": "PD2"
+   "material": "PD2",
+   "folhas": 1
   },
   {
    "nome": "porta_varanda_esq",
@@ -595,7 +619,8 @@
    "ang_fechada": 0,
    "ang_aberta": 270,
    "altura": 2.06,
-   "material": "PD3"
+   "material": "PD3",
+   "folhas": 2
   },
   {
    "nome": "porta_varanda_dir",
@@ -607,7 +632,8 @@
    "ang_fechada": 180,
    "ang_aberta": 270,
    "altura": 2.06,
-   "material": "PD3"
+   "material": "PD3",
+   "folhas": 1
   }
  ],
  "moveis": [
