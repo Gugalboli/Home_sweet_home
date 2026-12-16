@@ -41,6 +41,9 @@ e abra <http://localhost:8000>.
 
 Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `PE_DIREITO` no fim do `gerar_planta.py`. Os móveis estão em `gerar_modelo_3d.py`.
 
+## Objetos do Gustavo (biblioteca)
+A cama, a mesa com o computador, a cadeira, os quadros, os remos e as placas ficam em `modelo3d/objetos/`. São gerados por `scripts/gerar_objetos.py`, um `.glb` por item, e ainda não entram no apartamento. Ver `docs/objetos.md`.
+
 ## Luz
 - **Luz calculada (bake):** o `gerar_modelo_3d.py` subdivide as malhas (arestas de até 0,12 m) e usa o Cycles para calcular a luz que chega a cada vértice, já com os rebatimentos. São dois cálculos:
   - **dia:** só o céu, entrando pela varanda, pelo cobogó e pelas janelas;

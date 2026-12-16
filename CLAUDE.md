@@ -8,8 +8,8 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 
 ## Como publicar (fluxo de deploy)
 1. Trabalhe numa branch `claude/...`, regenere os arquivos e teste localmente: `python -m http.server -d site` e Playwright, ou `npx wrangler dev`. Não pode haver 404 nem erro no console.
-2. Abra um PR para a `main`. O Gustavo faz o merge.
-3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub.
+2. Abra um PR para a `main` e **faça você mesmo o merge** (autorização do Gustavo em 16/12/2026, para tudo: ele não revisa os PRs). Use a API: `gh api -X PUT repos/Gugalboli/home_sweet_home/pulls/<n>/merge -f merge_method=merge`. Só faça o merge depois de testar (passo 1) e avise o Gustavo do que foi ao ar.
+3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub. Se algo quebrar no ar, reverta com um novo PR.
    - **Conferir e destravar pela API:** o ambiente da sessão tem um token da API do Cloudflare, que o proxy injeta em `api.cloudflare.com` (nunca peça a chave no chat nem a grave no repositório). Depois de um merge, confira os builds em `GET /accounts/{conta}/builds/workers/{tag do script}/builds`. Se o aviso do GitHub se perdeu e não houver build para o commit (aconteceu no merge do PR 2), dispare um com `POST /accounts/{conta}/builds/triggers/{uuid do gatilho}/builds` e o corpo `{"branch":"main"}`. Depois confira o site no ar (o `versao` de `modelo/planta_geometria.json`). A conta vem de `GET /accounts`, a tag de `GET /accounts/{conta}/workers/services/home-sweet-home` e o gatilho de `GET .../builds/workers/{tag}/triggers`.
 4. Depois que um PR é mergeado, recomece a branch a partir da `main` atualizada.
 
@@ -42,6 +42,8 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/historico.md` | Log de versões da planta |
 | `scripts/` | Gerador da planta, gerador do modelo 3D (Blender), texturas procedurais, vista da varanda (`paisagem.py`) e requirements |
 | `modelo3d/` | `apartamento.blend` (editável) e `apartamento.glb`, gerados; não edite à mão |
+| `modelo3d/objetos/` | Biblioteca dos objetos do Gustavo (cama, mesa, cadeira, quadros, remos, placas): um `.glb` por item, `objetos.blend` e previews. Gerada por `scripts/gerar_objetos.py`; ainda não posicionada no apartamento. Ver `docs/objetos.md` |
+| `referencias/objetos/` | Fotos dos objetos do Gustavo |
 | `site/` | Site estático (three.js), sem build, para andar pelo apartamento. Publicado pelo Cloudflare Workers (`wrangler.jsonc` → `assets.directory: ./site`) a cada push na `main` |
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
