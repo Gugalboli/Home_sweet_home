@@ -11,7 +11,8 @@ import * as THREE from 'three';
 import { ITEM_REDE, configurarRedes, criarRede, montarPainelRede, superficieNaTela } from './rede.js';
 import { criarFisica } from './fisica.js';
 
-const CHAVE = 'hsh.arranjo.v2', CHAVE_V1 = 'hsh.arranjo.v1', API = 'api/arranjo', RAD = Math.PI / 180;
+const CHAVE = 'hsh.arranjo.v2', CHAVE_V1 = 'hsh.arranjo.v1', API = 'api/arranjo', API_V = 'api/versoes', RAD = Math.PI / 180;
+const VERSAO_URL = new URLSearchParams(location.search).get('v');  // ?v=<id>: abre uma versão compartilhada (congelada)
 const $ = (id) => document.getElementById(id);
 const fmt = (v, n = 2) => v.toFixed(n).replace('.', ',');
 const FRENTE = (g) => {  // para onde a frente aponta, em palavras
@@ -81,11 +82,13 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados), ...(luz ? { luzes: luz.arranjoExtra() } : {}) });
   // ---- salvamento contínuo: navegador na hora; nuvem 0,8 s depois da última mudança (e ao fechar a página)
   let nuvem = null;  // null = ainda não sei; true = a nuvem responde; false = sem nuvem (offline ou servidor local)
-  let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;  // semApi: servidor sem /api (ex.: python -m http.server)
-  const local = (sinc) => { try { localStorage.setItem(CHAVE, JSON.stringify({ arranjo: arranjo(), atualizado: new Date().toISOString(), sincronizado: sinc })); } catch { /* modo anônimo */ } };
+  let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;
+  let versao = null;  // versão compartilhada aberta pelo link: nada do que se muda nela é salvo  // semApi: servidor sem /api (ex.: python -m http.server)
+  const local = (sinc) => { if (versao) return; try { localStorage.setItem(CHAVE, JSON.stringify({ arranjo: arranjo(), atualizado: new Date().toISOString(), sincronizado: sinc })); } catch { /* modo anônimo */ } };
   const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   function status(txt, cls = '') { const el = $('obj-nuvem'); el.textContent = txt; el.className = `obj-nuvem ${cls}`; }
   function salvar() {
+    if (versao) { status(`Versão compartilhada: o que você mudar aqui não é salvo nem altera a decoração principal.`, 'pendente'); return; }
     local(false); pendente = true;
     status('Salvando…', 'pendente');
     if (semApi) { status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro'); return; }
@@ -315,6 +318,46 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     try { await aplicar(JSON.parse(await f.text())); aviso(`Arranjo "${f.name}" carregado.`); } catch { aviso('Arquivo inválido.'); }
     e.target.value = '';
   };
+  // ---- compartilhar versão: congela o arranjo atual num link próprio (?v=<id>), que não muda depois
+  const linkDe = (id) => `${location.origin}${location.pathname}?v=${id}`;
+  const quando = (iso) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  async function copiar(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch { const i = $('obj-link'); i.select(); try { return document.execCommand('copy'); } catch { return false; } }
+  }
+  $('obj-compartilhar').onclick = async () => {
+    const b = $('obj-compartilhar'); b.disabled = true;
+    try {
+      const r = await fetch(API_V, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: $('obj-versao-nome').value, arranjo: arranjo() }) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const { id } = await r.json(), link = linkDe(id);
+      $('obj-link').value = link; $('obj-link-caixa').classList.remove('oculto'); $('obj-versao-nome').value = '';
+      aviso((await copiar(link)) ? 'Link copiado! É só colar na conversa.' : 'Link criado. Copie o endereço abaixo.');
+      listarVersoes();
+    } catch { aviso('Não deu para criar o link (sem conexão com a nuvem?).'); }
+    b.disabled = false;
+  };
+  $('obj-copiar').onclick = async () => aviso((await copiar($('obj-link').value)) ? 'Link copiado!' : 'Selecione o endereço e copie.');
+  if (navigator.share) $('obj-enviar').classList.remove('oculto');
+  $('obj-enviar').onclick = () => navigator.share({ title: 'Home Sweet Home', text: 'Olha a decoração do apartamento:', url: $('obj-link').value }).catch(() => {});
+  async function listarVersoes() {
+    const ul = $('obj-versoes');
+    try {
+      const vs = await fetch(API_V, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : []));
+      ul.innerHTML = '';
+      $('obj-versoes-caixa').classList.toggle('oculto', !vs.length);
+      for (const v of vs.slice(0, 15)) {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.href = linkDe(v.id); a.textContent = v.nome || `Versão ${v.id}`; a.target = '_blank'; a.rel = 'noopener';
+        li.append(a, ` · ${quando(v.criada)} · ${v.objetos} obj.`); ul.appendChild(li);
+      }
+    } catch { /* sem nuvem */ }
+  }
+  $('obj-usar-versao').onclick = async () => {
+    if (!versao) return;
+    const v = versao; versao = null;
+    salvar(); history.replaceState(null, '', location.pathname); $('faixa-versao').classList.add('oculto'); $('obj-versao-acoes').classList.add('oculto');
+    aviso(`"${v.nome || `Versão ${v.id}`}" agora é a decoração principal (a anterior fica no histórico).`);
+  };
   $('obj-padrao').onclick = async () => { await aplicar(await arranjoPadrao()); aviso('Voltou ao arranjo do projeto.'); };
   $('obj-fechar').onclick = () => alternarPainel(false);
   let tAviso;
@@ -392,6 +435,24 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
 
   // ------------------------------------------------------------ início: o que estava salvo no navegador, senão o arranjo do projeto
   // a nuvem é a fonte principal; o navegador guarda o que ainda não chegou lá (ex.: mudança feita sem internet)
+  if (VERSAO_URL) {  // link de versão compartilhada: mostra exatamente aquela decoração, sem salvar nada
+    try {
+      const r = await fetch(`${API_V}/${encodeURIComponent(VERSAO_URL)}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const v = await r.json();
+      versao = v; nuvem = true;
+      await aplicar(v.arranjo, { guardar: false });
+      const nome = v.nome ? `“${v.nome}”` : `versão ${v.id}`;
+      $('faixa-versao-txt').textContent = `Você está vendo a ${nome}, de ${quando(v.criada)}. Pode andar e mexer à vontade: nada é salvo.`;
+      $('faixa-versao').classList.remove('oculto'); $('obj-versao-acoes').classList.remove('oculto');
+      status(`Versão compartilhada: o que você mudar aqui não é salvo nem altera a decoração principal.`, 'pendente');
+      listarVersoes();
+      return api();
+    } catch {
+      versao = null; history.replaceState(null, '', location.pathname);
+      aviso('Esse link de versão não existe mais. Abrindo a decoração principal.');
+    }
+  }
   let loc = null;
   try {
     loc = JSON.parse(localStorage.getItem(CHAVE));
@@ -417,5 +478,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   if (semApi) status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro');
   else if (nuvem === false) tRetentar = setTimeout(() => { pendente = pendente || !!localNaoEnviado; enviar(); }, 15000);
-  return { colocados, fisica: fis, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
+  listarVersoes();
+  return api();
+  function api() { return { colocados, fisica: fis, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; }, get versao() { return versao; } }; }
 }
