@@ -8,8 +8,8 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 
 ## Como publicar (fluxo de deploy)
 1. Trabalhe numa branch `claude/...`, regenere os arquivos e teste localmente: `python -m http.server -d site` e Playwright, ou `npx wrangler dev`. Não pode haver 404 nem erro no console.
-2. Abra um PR para a `main`. O Gustavo faz o merge.
-3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub: se der erro, o Gustavo cola o log do painel.
+2. Abra um PR para a `main` e **faça você mesmo o merge** (autorização do Gustavo em 16/12/2026, para tudo: ele não revisa os PRs). Use a API: `gh api -X PUT repos/Gugalboli/home_sweet_home/pulls/<n>/merge -f merge_method=merge`. Só faça o merge depois de testar (passo 1) e avise o Gustavo do que foi ao ar.
+3. O merge na `main` publica sozinho, com o deploy command `npx wrangler deploy` e sem etapa de build. O Cloudflare **não** reporta status no GitHub: se der erro, o Gustavo cola o log do painel. Se algo quebrar no ar, reverta com um novo PR.
 4. Depois que um PR é mergeado, recomece a branch a partir da `main` atualizada.
 
 ## Como trabalhar aqui
