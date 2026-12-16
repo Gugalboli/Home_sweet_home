@@ -8,6 +8,7 @@
 // rotacao (graus): 0 = frente do objeto virada para o sul (entrada); 90 = leste; 180 = norte (varanda); -90 = oeste.
 // escala: [largura, altura, profundidade], 1 = tamanho do catálogo.
 import * as THREE from 'three';
+import { criarFisica } from './fisica.js';
 
 const CHAVE = 'hsh.arranjo.v2', CHAVE_V1 = 'hsh.arranjo.v1', API = 'api/arranjo', RAD = Math.PI / 180;
 const $ = (id) => document.getElementById(id);
@@ -36,6 +37,8 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const colocados = [];  // { uid, id, obj (Object3D), malhas[] }
   let sel = null, seq = 0;
   const caixa = new THREE.Box3Helper(new THREE.Box3(), 0xe67e22); caixa.visible = false; scene.add(caixa);
+  // física: colisão, ímã nas paredes e entre objetos, cotas (site/fisica.js)
+  const fis = criarFisica({ scene, camera, geo, colisores, porId, colocados, caixa });
 
   // ------------------------------------------------------------ colocar / tirar
   async function adicionar(id, d = {}) {
@@ -149,6 +152,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   async function colocarNovo(id) {
     const c = await adicionar(id, posicaoNova(porId[id]));
+    fis.soltarNovo(c);
     selecionar(c); salvar(); listar(); return c;
   }
   function listar() {
@@ -200,6 +204,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     if (!sel || !(pct > 0)) return;
     pct = Math.max(10, Math.min(300, pct));
     sel.obj.scale.multiplyScalar(pct / 100 / sel.obj.scale.x);
+    fis.acomodar(sel, 'tamanho');
     atualizar(); salvar();
   }
   const pctAtual = () => (sel ? sel.obj.scale.x * 100 : 100);
@@ -213,6 +218,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     const o = sel.obj;
     if (k === 'x') o.position.x = v; else if (k === 'y') o.position.z = v; else if (k === 'altura') o.position.y = v;
     else if (k === 'rotacao') o.rotation.y = v * RAD;
+    fis.acomodar(sel, k);
     atualizar(); salvar();
   }
   function mudarDim(k, v) {
@@ -220,12 +226,13 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     const it = porId[sel.id], i = DIMS.find((d) => d[0] === k)[1], s = sel.obj.scale.toArray();
     const novo = Math.max(0.05, Math.min(5, v / it[k]));
     if ($('obj-proporcao').checked) { const f = novo / s[i]; sel.obj.scale.multiplyScalar(f); } else { s[i] = novo; sel.obj.scale.fromArray(s); }
+    fis.acomodar(sel, 'tamanho');
     atualizar(); salvar();
   }
   function atualizar() {  // painel e caixa de seleção refletem o objeto selecionado
     ed.classList.toggle('oculto', !sel);
     caixa.visible = !!sel && !painel.classList.contains('oculto');
-    if (!sel) return;
+    if (!sel) { fis.mostrar(null, false); return; }
     const d = paraDados(sel), it = porId[sel.id];
     $('obj-nome').textContent = it.nome;
     for (const [k] of CAMPOS) {
@@ -240,6 +247,8 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     $('obj-escala').textContent = prop ? `Original: ${Math.round(it.largura * 100)} × ${Math.round(it.altura * 100)} × ${Math.round(it.profundidade * 100)} cm (L × A × P)`
       : `Fora da proporção original (${d.escala.map((v) => Math.round(v * 100)).join(' / ')}%)`;
     caixa.box.setFromObject(sel.obj);
+    const pen = fis.mostrar(sel, caixa.visible);
+    $('obj-fisica-txt').textContent = !fis.ativa ? '' : pen > 0.01 ? `Está ${Math.round(pen * 100)} cm dentro de algo (caixa vermelha). Arraste ou use Encostar.` : '';
   }
   function selecionar(c) {
     sel = c; atualizar();
@@ -247,7 +256,18 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   $('obj-girar-esq').onclick = () => sel && definir('rotacao', paraDados(sel).rotacao + 90);
   $('obj-girar-dir').onclick = () => sel && definir('rotacao', paraDados(sel).rotacao - 90);
-  $('obj-encostar').onclick = () => { if (sel) { if (!encostar(sel)) aviso('Nenhuma parede atrás do objeto (até 3 m).'); atualizar(); salvar(); } };
+  const encostarLado = (lado) => {
+    if (!sel) return;
+    const ok = fis.ativa ? fis.encostar(sel, lado) : (lado === 'tras' && encostar(sel));
+    if (!ok) aviso(fis.ativa ? 'Nada para encostar nessa direção (até 3,5 m), ou o objeto está preso dentro de algo.' : 'Nenhuma parede atrás do objeto (até 3 m).');
+    atualizar(); salvar();
+  };
+  $('obj-encostar').onclick = () => encostarLado('tras');
+  $('obj-encostar-esq').onclick = () => encostarLado('esq');
+  $('obj-encostar-dir').onclick = () => encostarLado('dir');
+  $('obj-fisica').checked = fis.ativa;
+  $('obj-fisica').onchange = (e) => { fis.ativa = e.target.checked; atualizar(); };
+  $('obj-ajeitar').onclick = () => { const n = fis.ajeitarTodos(); aviso(n ? `${n} objeto(s) ajeitado(s).` : 'Tudo já estava no lugar.'); if (n) salvar(); atualizar(); };
   $('obj-original').onclick = () => { if (sel) { sel.obj.scale.set(1, 1, 1); atualizar(); salvar(); } };
   $('obj-duplicar').onclick = async () => {
     if (!sel) return; const d = paraDados(sel); d.x += 0.3; d.y += 0.3;
@@ -290,6 +310,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     e.preventDefault(); e.stopPropagation();  // não gira a câmera nem mexe em porta
     selecionar(o.userData.colocado);
     arraste = { id: e.pointerId, plano: new THREE.Plane(new THREE.Vector3(0, 1, 0), -h.point.y), desl: o.position.clone().sub(h.point), moveu: false };
+    arraste.f = fis.inicio(o.userData.colocado, h, arraste.plano);
   }, true);
   addEventListener('touchstart', (e) => { if (arraste) e.stopPropagation(); }, true);
   addEventListener('touchmove', (e) => { if (arraste) e.stopPropagation(); }, true);
@@ -297,6 +318,8 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     if (!arraste || e.pointerId !== arraste.id || !sel) return;
     e.stopPropagation();
     ray.setFromCamera(ndc(e), camera);
+    // com a física: desliza nas paredes, não atravessa nada e encosta sozinho (Alt solta); quadros andam pela parede
+    if (fis.ativa) { if (fis.arrastar(sel, ray, arraste.f, e.altKey)) { arraste.moveu = true; atualizar(); } return; }
     const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(arraste.plano, p)) return;
     const lim = (v, a, b) => Math.max(a, Math.min(b, v));  // não deixa o objeto sair do apartamento
     sel.obj.position.x = lim(p.x + arraste.desl.x, ex0, ex1); sel.obj.position.z = lim(p.z + arraste.desl.z, ey0, ey1); arraste.moveu = true; atualizar();
@@ -312,6 +335,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     if (painel.classList.contains('oculto') || !sel) return;
     if (e.code === 'Delete' || e.code === 'Backspace') remover(sel);
     if (e.code === 'KeyR') definir('rotacao', paraDados(sel).rotacao + (e.shiftKey ? -90 : 90));
+    if (e.code === 'KeyG') encostarLado('tras');
     if (e.code === 'Equal' || e.code === 'NumpadAdd') escalarPara(Math.round(pctAtual()) + 5);
     if (e.code === 'Minus' || e.code === 'NumpadSubtract') escalarPara(Math.round(pctAtual()) - 5);
   });
@@ -350,5 +374,5 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   }
   if (semApi) status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro');
   else if (nuvem === false) tRetentar = setTimeout(() => { pendente = pendente || !!localNaoEnviado; enviar(); }, 15000);
-  return { colocados, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
+  return { colocados, fisica: fis, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
 }
