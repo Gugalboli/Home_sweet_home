@@ -1,0 +1,145 @@
+{
+  "convencao": "(Blender, Z para cima; no glTF/three.js: x = x, y = altura, z = -Y do Blender):\n  - Objetos de PAREDE: origem no centro da face de trás (y = 0, encostada na parede); a frente olha para -Y.\n  - Objetos de PISO: origem no piso (z = 0), centrada em X; a face que vai na parede fica em y = 0 e o\n    objeto cresce para -Y. A cadeira (solta no ambiente) tem a origem no centro da base, com a frente para -Y.",
+  "itens": [
+    {
+      "id": "quadros_gravuras",
+      "nome": "Quadros com gravuras coloridas (par)",
+      "tipo": "parede",
+      "arquivo": "quadros_gravuras.glb",
+      "miniatura": "quadros_gravuras.webp",
+      "largura": 0.5,
+      "profundidade": 0.028,
+      "altura": 1.46,
+      "bbox_min": [
+        -0.25,
+        -0.028,
+        -0.73
+      ],
+      "bbox_max": [
+        0.25,
+        0.0,
+        0.73
+      ]
+    },
+    {
+      "id": "remos",
+      "nome": "Remos verde e azul (par)",
+      "tipo": "parede",
+      "arquivo": "remos.glb",
+      "miniatura": "remos.webp",
+      "largura": 1.2,
+      "profundidade": 0.028,
+      "altura": 0.381,
+      "bbox_min": [
+        -0.6,
+        -0.028,
+        -0.191
+      ],
+      "bbox_max": [
+        0.6,
+        0.0,
+        0.19
+      ]
+    },
+    {
+      "id": "quadros_pb",
+      "nome": "Quadros preto e branco (par)",
+      "tipo": "parede",
+      "arquivo": "quadros_pb.glb",
+      "miniatura": "quadros_pb.webp",
+      "largura": 1.02,
+      "profundidade": 0.022,
+      "altura": 0.4,
+      "bbox_min": [
+        -0.51,
+        -0.022,
+        -0.2
+      ],
+      "bbox_max": [
+        0.51,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "id": "mesa_computador",
+      "nome": "Mesa, gaveteiro, PC, monitores e PS5",
+      "tipo": "piso",
+      "arquivo": "mesa_computador.glb",
+      "miniatura": "mesa_computador.webp",
+      "largura": 1.6,
+      "profundidade": 0.623,
+      "altura": 1.24,
+      "bbox_min": [
+        -0.8,
+        -0.623,
+        0.0
+      ],
+      "bbox_max": [
+        0.8,
+        0.0,
+        1.24
+      ]
+    },
+    {
+      "id": "cadeira_escritorio",
+      "nome": "Cadeira de escritório",
+      "tipo": "piso_solto",
+      "arquivo": "cadeira_escritorio.glb",
+      "miniatura": "cadeira_escritorio.webp",
+      "largura": 0.641,
+      "profundidade": 0.658,
+      "altura": 1.155,
+      "bbox_min": [
+        -0.32,
+        -0.28,
+        0.0
+      ],
+      "bbox_max": [
+        0.32,
+        0.378,
+        1.155
+      ]
+    },
+    {
+      "id": "cama_casal",
+      "nome": "Cama de casal",
+      "tipo": "piso",
+      "arquivo": "cama_casal.glb",
+      "miniatura": "cama_casal.webp",
+      "largura": 1.5,
+      "profundidade": 1.93,
+      "altura": 0.807,
+      "bbox_min": [
+        -0.75,
+        -1.93,
+        0.0
+      ],
+      "bbox_max": [
+        0.75,
+        0.0,
+        0.807
+      ]
+    },
+    {
+      "id": "placas_samba",
+      "nome": "Placas de samba (par)",
+      "tipo": "parede",
+      "arquivo": "placas_samba.glb",
+      "miniatura": "placas_samba.webp",
+      "largura": 0.3,
+      "profundidade": 0.004,
+      "altura": 0.585,
+      "bbox_min": [
+        -0.15,
+        -0.004,
+        -0.293
+      ],
+      "bbox_max": [
+        0.15,
+        0.0,
+        0.293
+      ]
+    }
+  ]
+}

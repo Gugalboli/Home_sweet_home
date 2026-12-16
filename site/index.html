@@ -27,6 +27,7 @@
   <button id="bt-luz" title="Dia ou noite (L)">Noite</button>
   <button id="bt-portas" title="Abrir ou fechar todas as portas (P)">Portas</button>
   <button id="bt-planta" title="Ver a planta baixa atual (B)">Planta</button>
+  <button id="bt-objetos" title="Colocar e mexer nos objetos (O)">Objetos</button>
   <button id="bt-ajuda" title="Ajuda (H)">?</button>
 </div>
 
@@ -39,14 +40,46 @@
 
 <canvas id="mapa" width="150" height="500" title="Clique para ir até o ponto"></canvas>
 
+<aside id="painel-objetos" class="oculto" aria-label="Objetos">
+  <div class="obj-topo"><h2>Objetos</h2><button id="obj-fechar" title="Fechar (O)">×</button></div>
+  <p class="dica">Toque num item para colocá-lo na casa (andando, ele vai para a parede para onde você está olhando). Com este menu aberto, clique num objeto na cena para selecioná-lo e arraste para movê-lo.</p>
+  <div id="obj-catalogo"></div>
+  <h3>Na casa</h3>
+  <div id="obj-colocados"></div>
+  <div id="obj-editor" class="oculto">
+    <h3 id="obj-nome"></h3>
+    <div id="obj-campos"></div>
+    <div class="obj-linha"><span id="obj-frente"></span></div>
+    <div class="obj-botoes">
+      <button id="obj-girar-esq" title="Girar 90° (R)">⟲ 90°</button><button id="obj-girar-dir" title="Girar −90° (Shift+R)">⟳ 90°</button>
+      <button id="obj-encostar" title="Encosta a parte de trás na parede mais próxima atrás do objeto">Encostar na parede</button>
+    </div>
+    <h4>Tamanho</h4>
+    <div id="obj-dims"></div>
+    <label class="obj-check"><input type="checkbox" id="obj-proporcao" checked> Manter proporção</label>
+    <div class="obj-linha"><span id="obj-escala"></span> <button id="obj-original">Tamanho original</button></div>
+    <div class="obj-botoes">
+      <button id="obj-duplicar">Duplicar</button><button id="obj-remover" class="perigo" title="Tirar da casa (Delete)">Remover</button>
+    </div>
+  </div>
+  <h3>Arranjo</h3>
+  <p class="dica">Fica salvo neste navegador. Baixe o arquivo para guardar ou mandar para o projeto.</p>
+  <div class="obj-botoes">
+    <button id="obj-baixar">Baixar (JSON)</button><button id="obj-abrir">Abrir arquivo</button><button id="obj-padrao">Arranjo do projeto</button>
+  </div>
+  <input type="file" id="obj-arquivo" accept=".json,application/json" hidden>
+  <div id="obj-aviso" class="oculto"></div>
+</aside>
+
 <div id="ajuda" class="oculto">
   <h2>Como andar</h2>
   <p><b>Computador:</b> clique na cena e arraste para olhar (ou clique em <i>Imersivo</i> para travar o mouse). <kbd>W A S D</kbd> ou setas para andar, <kbd>Shift</kbd> para correr.</p>
   <p><b>Portas:</b> clique (ou toque) numa porta para abrir ou fechar; <kbd>E</kbd> mexe na porta do centro da tela e <kbd>P</kbd> abre ou fecha todas. A porta da varanda tem 2 folhas dobráveis à esquerda e 1 à direita.</p>
   <p><b>Celular:</b> arraste no lado esquerdo da tela para andar e no lado direito para olhar.</p>
   <p><b>Planta:</b> o botão <i>Planta</i> (ou <kbd>B</kbd>) mostra a planta baixa atual e a folha de acabamentos, com um ponto laranja onde você está. Roda do mouse ou pinça para aproximar, arraste para mover.</p>
+  <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos e as placas. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90° e <kbd>Delete</kbd> remove.</p>
   <p><b>Luz:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
-  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>B</kbd> planta baixa · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
+  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
   <p class="nota">Modelo gerado a partir da planta (v10). Medidas com confiança baixa: pé-direito (2,60), banheiro, varanda e alturas de janelas. Ver <code>docs/</code> no repositório.</p>
   <button id="bt-imersivo">Imersivo (travar mouse)</button> <button id="bt-fechar">Fechar</button>
 </div>

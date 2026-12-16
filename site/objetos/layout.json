@@ -1,0 +1,5 @@
+{
+  "versao": 1,
+  "descricao": "Arranjo dos objetos do projeto (menu Objetos do site). x = leste, y = sul, altura; metros e graus. Vazio por enquanto: a distribuição pela casa ainda vai ser decidida.",
+  "objetos": []
+}

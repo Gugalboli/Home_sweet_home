@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { iniciarObjetos } from './objetos.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -88,7 +89,8 @@ function luzAssada(m, g) {
   };
 }
 const raiz = (o, pref) => { for (let p = o; p; p = p.parent) if (pref.some((s) => p.name.startsWith(s))) return true; return false; };
-const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`modelo/apartamento.glb?v=${geo.versao}`, (e) => {
+const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const gltf = await carregador.loadAsync(`modelo/apartamento.glb?v=${geo.versao}`, (e) => {
   if (e.total) $('progresso').style.width = `${(100 * e.loaded) / e.total}%`;
 });
 scene.add(gltf.scene);
@@ -316,9 +318,10 @@ for (const b of document.querySelectorAll('[data-estacao]')) {
     document.querySelectorAll('[data-estacao]').forEach((x) => x.classList.toggle('ativo', x === b));
   };
 }
-$('bt-ajuda').onclick = () => $('ajuda').classList.toggle('oculto');
+$('bt-ajuda').onclick = () => { $('ajuda').classList.toggle('oculto'); $('painel-objetos').classList.add('oculto'); $('bt-objetos').classList.remove('ativo'); };
 $('bt-fechar').onclick = () => $('ajuda').classList.add('oculto');
 addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, textarea, select')) return;  // digitar num campo não anda nem troca de cômodo
   teclas.add(e.code);
   if (e.code === 'KeyM') alternarModo();
   if (e.code === 'KeyT') mostrarTeto(!tetoVisivel);
@@ -377,9 +380,15 @@ renderer.setAnimationLoop((t) => {
   desenharMapa();
   renderer.render(scene, camera);
 });
+// objetos do Gustavo: menu para colocar, mover, girar e mudar o tamanho (site/objetos.js)
+let objetos = null;
+try {
+  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo });
+} catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
+
 // depuração / testes automatizados
 window.__app = {
-  camera, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

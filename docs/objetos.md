@@ -45,5 +45,8 @@ Nenhum objeto foi medido com trena. As medidas vêm de tamanhos-padrão e das pr
 ## Não modelado
 Itens pequenos que aparecem nas fotos: ventilador de mesa, chaleira, planta, livros e criado-mudo. A cama fica sem o criado-mudo, porque ele não estava na lista.
 
+## No site
+O menu **Objetos** do site já permite colocar, mover, girar e redimensionar estes itens (ver `docs/modelo_3d.md`). Depois de mudar um objeto aqui, rode `python scripts/publicar_objetos.py`.
+
 ## Próximo passo
 Para usar um item no apartamento, importe o `.glb` (ou anexe a coleção do `objetos.blend`) no `gerar_modelo_3d.py`, na posição escolhida, e regenere o 3D.
