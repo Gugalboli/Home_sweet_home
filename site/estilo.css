@@ -173,3 +173,15 @@ kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; paddin
 .rede-info .ok { color: #2f7d4a; }
 .rede-info .alerta { color: #b03a2e; }
 #rede-escolher.ativo { background: #e67e22; color: #fff; border-color: #e67e22; }
+
+/* compartilhar versão (menu Objetos) */
+.obj-compart { display: flex; gap: 4px; margin: 4px 0; }
+.obj-compart input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 5px 7px; border: 1px solid #ccd3da; border-radius: 6px; }
+#obj-link { background: #f4f6f8; color: #1d2733; }
+#obj-versoes { margin: 0; padding-left: 16px; font-size: 12px; color: #5b6672; line-height: 1.6; }
+#obj-versoes a { color: #3b6ea5; }
+#painel-objetos h4 { margin-top: 10px; }
+.botao-link { font-size: 13px; padding: 5px 9px; border: 1px solid #d5dbe1; border-radius: 8px; color: #1d2733; text-decoration: none; background: #fff; }
+#faixa-versao { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4; max-width: min(560px, 60vw); background: #e67e22; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+#faixa-versao a { color: #fff; font-weight: 600; }
+@media (max-width: 640px) { #faixa-versao { top: auto; bottom: 100px; max-width: 92vw; } }
