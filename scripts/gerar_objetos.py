@@ -529,6 +529,37 @@ def placas(r):
         caixa(f"Placa_{i}", -L / 2, L / 2, -0.004, 0.0, -A / 2, A / 2, M(f"Placa_{i}", "#16171B", 0.5, tex=tex), p,
               bev=0.0008, seg=1, uvf=uv_frente(-L / 2, L / 2, -A / 2, A / 2))
 
+# ================================================================ 8. mesa preta (tampo preto, pés de madeira em L)
+def mesa_preta(r):
+    """Fotos 09 e 10. Tampo preto acetinado; cada pé é uma cantoneira de madeira (duas réguas em L) que sobe até o
+    tampo; nas laterais, uma travessa de madeira emoldura o tampo. Frente e fundo do tampo ficam pretos."""
+    L, P, A = 1.10, 0.70, 0.75   # largura, profundidade, altura
+    t, a, h = 0.02, 0.045, 0.06  # espessura das réguas, largura de cada aba do pé, altura do tampo/travessa
+    preto = M("MesaPreta_tampo", "#0D0E10", 0.38)
+    preto.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.3  # brilho acetinado, sem espelhar a parede
+    madeira = M("MesaPreta_madeira", "#6A3F22", 0.5,
+                tex=tex_madeira("mesa_preta_madeira.jpg", "#734326", "#4A2810", veio=0.9, seed=21, tam=1024))
+    x, s = L / 2, 0.6
+    vert = lambda co, n: (co.z / s, (co.x + co.y) / s)   # veio ao longo do pé
+    long = lambda co, n: (co.y / s, (co.x + co.z) / s)   # veio ao longo da travessa
+    z0 = A - h
+    # tampo: miolo entre as travessas + faixas da frente e do fundo entre as abas dos pés
+    caixa("MesaPreta_tampo", -x + t, x - t, -P + t, -t, z0, A, preto, r, bev=0.002)
+    caixa("MesaPreta_faixa_frente", -x + a, x - a, -P, -P + t, z0, A, preto, r, bev=0.002)
+    caixa("MesaPreta_faixa_fundo", -x + a, x - a, -t, 0.0, z0, A, preto, r, bev=0.002)
+    for lado, sx in (("e", -1), ("d", 1)):
+        xe, xi = sx * x, sx * (x - t)
+        caixa(f"MesaPreta_travessa_{lado}", min(xe, xi), max(xe, xi), -P + a, -a, z0, A, madeira, r, bev=0.002, uvf=long)
+        xa = sx * (x - a)
+        for pos, y_ext, sy in (("frente", -P, 1), ("fundo", 0.0, -1)):
+            # aba de frente (ou de fundo): largura a em x, sobe até o tampo
+            caixa(f"MesaPreta_pe_{lado}_{pos}_a", min(xe, xa), max(xe, xa), min(y_ext, y_ext + sy * t), max(y_ext, y_ext + sy * t),
+                  0.0, A, madeira, r, bev=0.002, uvf=vert)
+            # aba lateral: completa o L e também sobe até o tampo, encontrando a travessa
+            y1, y2 = y_ext + sy * t, y_ext + sy * a
+            caixa(f"MesaPreta_pe_{lado}_{pos}_b", min(xe, xi), max(xe, xi), min(y1, y2), max(y1, y2),
+                  0.0, A, madeira, r, bev=0.002, uvf=vert)
+
 # ================================================================ montar
 item("quadros_gravuras", "Quadros com gravuras coloridas (par)", "parede", quadros_gravuras)
 item("remos", "Remos verde e azul (par)", "parede", remos)
@@ -537,6 +568,7 @@ item("mesa_computador", "Mesa, gaveteiro, PC, monitores e PS5", "piso", mesa)
 item("cadeira_escritorio", "Cadeira de escritório", "piso_solto", cadeira)
 item("cama_casal", "Cama de casal", "piso", cama)
 item("placas_samba", "Placas de samba (par)", "parede", placas)
+item("mesa_preta", "Mesa preta com pés de madeira", "piso", mesa_preta)
 # objetos genéricos, sem foto: eletrodomésticos, plantas, luminárias e quadros (scripts/objetos_genericos.py)
 sys.path.insert(0, AQUI)
 import objetos_genericos
