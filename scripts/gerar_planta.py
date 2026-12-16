@@ -573,6 +573,20 @@ try:
         cairosvg.svg2png(url=os.path.join(OUT_DIR, nome + ".svg"), write_to=os.path.join(OUT_DIR, nome + ".png"), scale=1.5)
 except ImportError:
     print("cairosvg não instalado: PNG não gerado")
+
+# ---------- cópia para o site (botão "Planta") ----------
+# O site mostra a planta vigente: copia as duas folhas SVG para site/planta/ e grava a escala,
+# para o site marcar "você está aqui" (px = origem + metros × escala).
+import re, shutil
+_m = re.search(r"· (v\d+) \((\d\d/\d\d/\d{4})\)</text>", "\n".join(out))  # versão e data do subtítulo da planta
+VERSAO_PLANTA, DATA_PLANTA = _m.groups() if _m else ("?", "?")
+SITE_PLANTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "planta")
+os.makedirs(SITE_PLANTA, exist_ok=True)
+for nome in ("planta_apartamento", "planta_acabamentos"):
+    shutil.copy(os.path.join(OUT_DIR, nome + ".svg"), os.path.join(SITE_PLANTA, nome + ".svg"))
+json.dump({"versao": VERSAO_PLANTA, "data": DATA_PLANTA, "escala_px_por_m": S, "origem_px": [OX, OY],
+           "folhas": {"planta_apartamento": "Planta baixa", "planta_acabamentos": "Acabamentos"}},
+          open(os.path.join(SITE_PLANTA, "planta_info.json"), "w"), ensure_ascii=False, indent=2)
 # ======================================================================
 # GEOMETRIA 3D (v8): exporta planta_geometria.json para scripts/gerar_modelo_3d.py (Blender).
 # Alturas em metros a partir do piso. Medidas: portas 2,06 (alta). Demais alturas são estimativas (baixa).

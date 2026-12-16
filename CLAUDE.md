@@ -20,7 +20,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
   `pip install -r scripts/requirements.txt && python scripts/gerar_planta.py`
   Depois **regenere o 3D** (Blender como módulo, Python 3.13):
   `pip install -r scripts/requirements-3d.txt && python scripts/gerar_modelo_3d.py`. Isso atualiza `modelo3d/` e `site/modelo/`. A compressão meshopt usa `npx @gltf-transform/cli` (requer Node.js).
-  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender).
+  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender), e copia as duas folhas SVG para `site/planta/` (botão *Planta* do site).
 - Antes de sobrescrever `blueprints/atual/`, copie a versão anterior para `blueprints/historico/vN_AAAA-MM-DD/` e registre a mudança em `docs/historico.md`.
 - Depois de gerar, **abra o PNG e confira** se há rótulos sobrepostos.
 - Não invente medida. Toda medida nova entra em `docs/medidas.md` com a **fonte** e a **confiança** (alta / média / baixa).

@@ -26,6 +26,7 @@
   <button id="bt-teto" title="Mostrar ou esconder o teto (T)">Esconder teto</button>
   <button id="bt-luz" title="Dia ou noite (L)">Noite</button>
   <button id="bt-portas" title="Abrir ou fechar todas as portas (P)">Portas</button>
+  <button id="bt-planta" title="Ver a planta baixa atual (B)">Planta</button>
   <button id="bt-ajuda" title="Ajuda (H)">?</button>
 </div>
 
@@ -43,13 +44,26 @@
   <p><b>Computador:</b> clique na cena e arraste para olhar (ou clique em <i>Imersivo</i> para travar o mouse). <kbd>W A S D</kbd> ou setas para andar, <kbd>Shift</kbd> para correr.</p>
   <p><b>Portas:</b> clique (ou toque) numa porta para abrir ou fechar; <kbd>E</kbd> mexe na porta do centro da tela e <kbd>P</kbd> abre ou fecha todas. A porta da varanda tem 2 folhas dobráveis à esquerda e 1 à direita.</p>
   <p><b>Celular:</b> arraste no lado esquerdo da tela para andar e no lado direito para olhar.</p>
+  <p><b>Planta:</b> o botão <i>Planta</i> (ou <kbd>B</kbd>) mostra a planta baixa atual e a folha de acabamentos, com um ponto laranja onde você está. Roda do mouse ou pinça para aproximar, arraste para mover.</p>
   <p><b>Luz:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
-  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
+  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>B</kbd> planta baixa · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
   <p class="nota">Modelo gerado a partir da planta (v10). Medidas com confiança baixa: pé-direito (2,60), banheiro, varanda e alturas de janelas. Ver <code>docs/</code> no repositório.</p>
   <button id="bt-imersivo">Imersivo (travar mouse)</button> <button id="bt-fechar">Fechar</button>
 </div>
 
+<div id="planta" class="oculto" role="dialog" aria-label="Planta baixa">
+  <div class="barra-planta">
+    <strong>Planta</strong> <span id="planta-versao"></span>
+    <span class="abas"><button data-folha="planta_apartamento">Planta baixa</button><button data-folha="planta_acabamentos">Acabamentos</button></span>
+    <span class="zoom"><button id="planta-menos" title="Afastar (−)">−</button><button id="planta-ajustar" title="Caber na tela">Ajustar</button><button id="planta-mais" title="Aproximar (+)">+</button></span>
+    <a id="planta-svg" target="_blank" rel="noopener" title="Abrir a planta (SVG) numa nova aba">Abrir SVG</a>
+    <button id="planta-fechar" title="Fechar (Esc)">✕</button>
+  </div>
+  <div id="planta-vista"><div id="planta-folha"></div></div>
+</div>
+
 <div id="joystick" class="oculto"><div id="manete"></div></div>
 <script type="module" src="app.js"></script>
+<script type="module" src="planta.js"></script>
 </body>
 </html>
