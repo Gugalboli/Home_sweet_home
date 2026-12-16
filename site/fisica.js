@@ -138,7 +138,9 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
     return c._fis;
   }
   const tipoDe = (c) => porId[c.id]?.tipo ?? 'piso';
-  const solidos = () => colocados.filter((o) => !o.rede);  // a rede (rede.js) tem física própria, de pano: fica fora da colisão
+  // a rede (rede.js) tem física própria, de pano, e o tapete fica no chão, por baixo dos móveis: os dois ficam fora da colisão
+  const tapete = (c) => !!porId[c.id]?.tapete;
+  const solidos = () => colocados.filter((o) => !o.rede && !tapete(o));
   function apoiavel(c) {
     const it = porId[c.id]; if (!it) return false;
     if (it.apoiavel !== undefined) return !!it.apoiavel;
@@ -150,6 +152,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
   // ---------------------------------------------------------------- colisão
   function obstaculos(c, ignorar) {  // [{caixas, uniao}] de tudo que pode bater em c
     const out = [{ caixas: fixos, uniao: null }];
+    if (tapete(c)) return out;  // o tapete só bate nas paredes e nos móveis fixos
     for (const o of solidos()) if (o !== c && !ignorar?.includes(o)) out.push(mundo(o));
     return out;
   }

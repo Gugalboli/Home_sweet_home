@@ -28,6 +28,8 @@
   <button id="bt-portas" title="Abrir ou fechar todas as portas (P)">Portas</button>
   <button id="bt-planta" title="Ver a planta baixa atual (B)">Planta</button>
   <button id="bt-objetos" title="Colocar e mexer nos objetos (O)">Objetos</button>
+  <label id="disposicao" title="Trocar entre a sua disposição e as propostas de design"><span>Disposição</span><select id="sel-disposicao" aria-label="Disposição dos móveis"><option value="">Minha disposição</option></select></label>
+  <button id="bt-design" title="Propostas de design de interiores: ideia, técnicas, luz e lista de compras">Design</button>
   <button id="bt-ajuda" title="Ajuda (H)">?</button>
 </div>
 
@@ -132,6 +134,11 @@
   <div id="obj-aviso" class="oculto"></div>
 </aside>
 
+<aside id="painel-design" class="oculto" aria-label="Design de interiores">
+  <div class="obj-topo"><h2>Design de interiores</h2><button id="design-fechar" title="Fechar">×</button></div>
+  <div id="design-corpo"></div>
+</aside>
+
 <div id="faixa-versao" class="oculto"><span id="faixa-versao-txt"></span> <a href="./">Ver a decoração principal</a></div>
 
 <div id="ajuda" class="oculto">
@@ -141,6 +148,7 @@
   <p><b>Celular:</b> arraste no lado esquerdo da tela para andar e no lado direito para olhar.</p>
   <p><b>Planta:</b> o botão <i>Planta</i> (ou <kbd>B</kbd>) mostra a planta baixa atual e a folha de acabamentos, com um ponto laranja onde você está. Roda do mouse ou pinça para aproximar, arraste para mover.</p>
   <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos, as placas e a rede. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90°, <kbd>+</kbd> e <kbd>−</kbd> (ou Shift + rodinha) mudam o tamanho e <kbd>Delete</kbd> remove. Os objetos não atravessam paredes nem móveis e encostam sozinhos (<kbd>Alt</kbd> solta; <kbd>G</kbd> encosta atrás); as linhas azuis mostram as distâncias livres. Tudo é salvo sozinho, na nuvem. Em <i>Compartilhar versão</i>, o botão <i>Criar link</i> congela a decoração atual num link próprio para mandar a alguém.</p>
+  <p><b>Disposição e Design:</b> o menu <i>Disposição</i> troca entre a <i>Minha disposição</i> (a sua, do menu Objetos) e as propostas de design de interiores. O botão <i>Design</i> explica a proposta: ideia, técnicas, luz, paleta e o que comprar. Mexer numa proposta não muda a sua; para ficar com ela, use <i>Usar como a minha disposição</i>.</p>
   <p><b>Rede:</b> a rede se acomoda sozinha (física) entre dois ganchos. Com ela selecionada, use <i>Escolher os 2 pontos</i> e clique na parede, num pilar ou no teto, ou arraste as bolinhas laranja. Dá para mudar a altura dos ganchos, as cordas, o tecido e a cor, ver o fundo com alguém deitado e balançar.</p>
   <p><b>Iluminação:</b> o botão <i>Luz</i> (ou <kbd>I</kbd>) abre o painel: dia ou noite, liga/desliga e ajusta cada lâmpada (lúmens, dimmer, cor em kelvin), adiciona spots, plafons, pendentes, arandelas, abajures e luminárias de chão, mede a luz em lux no centro da tela e mostra o mapa de lux em cores.</p>
   <p><b>Sol:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>

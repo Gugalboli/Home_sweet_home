@@ -48,6 +48,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
 | `worker/index.js` | Worker que responde em `/api/arranjo`: salva na nuvem (Durable Object) o arranjo do menu Objetos. O resto do site são os arquivos de `site/` |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
+| `docs/design_interiores.md` | Propostas de design (menu *Disposição* e botão *Design* do site): `scripts/gerar_propostas.py` → `site/propostas/propostas.json` |
 
 ## Resumo do estado atual (v11, 15/12/2026; site publicado)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada ("norte" da planta, com árvores; na real ela aponta para ~125°, leste-sudeste) para a entrada ("sul"):

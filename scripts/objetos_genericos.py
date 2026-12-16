@@ -810,8 +810,162 @@ def trio_galeria(r):
         p = raiz(f"trio_{i}", r); p.location.x = (i - 1) * 0.38
         moldura(f"Trio{i}", p, 0.30, 0.40, 0.012, 0.02, mat_moldura("carvalho" if i != 1 else "preta"), tex_arte(arq, fn(), 0.10), f"Arte_trio_{i}")
 
+# ================================================================ móveis e têxteis das propostas de design (16/12/2026)
+# Linha "quente e baixa": madeira clara (freijó) e escura (nogueira), linho cru, palhinha, juta. Medidas de modelos
+# comuns no mercado brasileiro (confiança baixa; servem para planejar). Ver docs/design_interiores.md.
+def mat_freijo(): return M("Madeira_freijo", "#B58A5E", 0.55, tex=tex_madeira("madeira_freijo.jpg", "#BF9467", "#7E5634", seed=61))
+def mat_nogueira(): return M("Madeira_nogueira_movel", "#6E4529", 0.5, tex=tex_madeira("madeira_nogueira_movel.jpg", "#74492B", "#3E2312", seed=62))
+def mat_linho(nome="Linho_cru", cor="#D8CDBB"): return M(nome, cor, 0.95, tex=tex_tecido(f"{nome.lower()}.jpg", cor))
+
+def pe_palito(nome, pai, x, y, z1, r0=0.017, r1=0.011, mat=None, inclina=(0.0, 0.0)):
+    """Pé cônico de madeira, do piso (z = 0) até z1, levemente aberto para fora."""
+    topo = Vector((x, y, z1)); base = Vector((x + inclina[0], y + inclina[1], 0.0))
+    d = topo - base
+    cil(nome, tuple((topo + base) / 2), r1, d.length, mat or mat_nogueira(), pai, eixo=tuple(d), r2=r0, seg=16)
+
+def sofa(r):
+    """Sofá de 2 lugares em linho cru, base de madeira com pés palito: 1,50 × 0,82 × 0,78 m (assento a 0,43)."""
+    L, P = 1.50, 0.82; x = L / 2
+    linho, madeira = mat_linho(), mat_nogueira()
+    caixa("Sofa_base", -x + 0.03, x - 0.03, -P + 0.04, -0.03, 0.13, 0.20, madeira, r, bev=0.01)
+    for sx in (-1, 1):
+        for y in (-0.10, -P + 0.12): pe_palito(f"Sofa_pe_{sx}_{y:.2f}", r, sx * (x - 0.10), y, 0.13, inclina=(sx * 0.02, 0))
+        caixa(f"Sofa_braco_{sx}", sx * x - (0.15 if sx > 0 else 0), sx * x + (0 if sx > 0 else 0.15), -P, 0.0, 0.20, 0.62, linho, r, bev=0.05, seg=5)
+    caixa("Sofa_encosto_base", -x + 0.14, x - 0.14, -0.20, 0.0, 0.20, 0.70, linho, r, bev=0.04, seg=4)
+    for i, cx in enumerate((-0.30, 0.30)):
+        caixa(f"Sofa_assento_{i}", cx - 0.30, cx + 0.30, -P + 0.02, -0.18, 0.20, 0.43, linho, r, bev=0.06, seg=6)
+        a = raiz(f"Sofa_almofada_raiz_{i}", r); a.location = (cx, -0.24, 0.44); a.rotation_euler = (math.radians(-12), 0, 0)
+        caixa(f"Sofa_almofada_{i}", -0.30, 0.30, -0.08, 0.08, 0.0, 0.36, linho, a, bev=0.07, seg=6)
+    t = raiz("Sofa_manta_raiz", r); t.location = (0.55, -0.45, 0.43); t.rotation_euler = (0, math.radians(8), 0)
+    caixa("Sofa_almofada_terracota", -0.20, 0.0, -0.10, 0.08, 0.0, 0.36, M("Linho_terracota", "#A9573A", 0.95), t, bev=0.07, seg=6)
+
+def mesa_lateral(r):
+    """Mesa lateral redonda de madeira, Ø 0,40 × 0,52 m, três pés palito."""
+    cil("Lateral_tampo", (0, 0, 0.505), 0.20, 0.03, mat_nogueira(), r, bev=0.006, seg=48)
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        pe_palito(f"Lateral_pe_{k}", r, 0.12 * math.cos(a), 0.12 * math.sin(a), 0.49, r0=0.012, r1=0.016, inclina=(0.05 * math.cos(a), 0.05 * math.sin(a)))
+
+def mesa_jantar(r):
+    """Mesa de jantar redonda de freijó, Ø 0,75 × 0,75 m, pé central (2 lugares, até 3)."""
+    fr = mat_freijo()
+    cil("Jantar_tampo", (0, 0, 0.735), 0.375, 0.03, fr, r, bev=0.006, seg=64)
+    solido("Jantar_pe", [(0.24, 0.0), (0.24, 0.02), (0.06, 0.05), (0.045, 0.40), (0.07, 0.70), (0.15, 0.72), (0.001, 0.72)], fr, r, seg=48, fechar_base=True)
+
+def cadeira_madeira(r):
+    """Cadeira de madeira com assento de palhinha: 0,45 × 0,50 × 0,80 m (assento a 0,45). Frente para −Y."""
+    fr, palha = mat_freijo(), M("Palhinha", "#D9BF8C", 0.8, tex=tex_trama("palhinha.jpg", "#E2C99A", "#9C7A48", fios=40))
+    for sx in (-1, 1):
+        pe_palito(f"Cad_pe_frente_{sx}", r, sx * 0.19, -0.21, 0.44, r0=0.013, r1=0.016, inclina=(sx * 0.015, -0.02))
+        tubo(f"Cad_pe_tras_{sx}", [(sx * 0.19, 0.22, 0.0), (sx * 0.19, 0.20, 0.44), (sx * 0.19, 0.24, 0.80)], 0.015, fr, r)
+    caixa("Cad_quadro", -0.21, 0.21, -0.23, 0.21, 0.40, 0.44, fr, r, bev=0.006)
+    caixa("Cad_assento", -0.195, 0.195, -0.215, 0.195, 0.44, 0.455, palha, r, bev=0.003)
+    a = raiz("Cad_encosto_raiz", r); a.location = (0, 0.235, 0.70); a.rotation_euler = (math.radians(-8), 0, 0)
+    caixa("Cad_encosto", -0.20, 0.20, -0.012, 0.012, -0.06, 0.06, fr, a, bev=0.008)
+
+def criado_mudo(r):
+    """Criado-mudo de nogueira com gaveta e nicho, pés palito: 0,45 × 0,35 × 0,50 m."""
+    nog, fr = mat_nogueira(), mat_freijo()
+    caixa("Criado_corpo", -0.225, 0.225, -0.35, 0.0, 0.18, 0.50, nog, r, bev=0.008)
+    caixa("Criado_nicho", -0.20, 0.20, -0.36, -0.03, 0.20, 0.33, M("Nicho_escuro", "#2E1E13", 0.8), r)
+    caixa("Criado_gaveta", -0.205, 0.205, -0.36, -0.34, 0.35, 0.48, fr, r, bev=0.004)
+    cil("Criado_puxador", (0, -0.365, 0.415), 0.012, 0.02, M("Latao", "#B8955A", 0.3, 1.0), r, eixo=(0, 1, 0))
+    for sx in (-1, 1):
+        for y in (-0.05, -0.30): pe_palito(f"Criado_pe_{sx}_{y}", r, sx * 0.19, y, 0.18, r0=0.011, r1=0.014, inclina=(sx * 0.015, 0))
+
+@com_luzes
+def cabeceira_ripada(r):
+    """Painel ripado de freijó para a cabeceira, 1,80 × 1,10 m, com fita de LED escondida no topo (luz para a parede).
+    Tipo parede: a origem fica no centro da face de trás."""
+    fr = mat_freijo()
+    L, A = 1.80, 1.10; x, z = L / 2, A / 2
+    caixa("Cabeceira_fundo", -x, x, -0.018, 0.0, -z, z, mat_nogueira(), r)
+    n = 30; passo = L / n
+    for i in range(n):
+        x0 = -x + i * passo + 0.006
+        caixa(f"Cabeceira_ripa_{i:02d}", x0, x0 + passo - 0.012, -0.045, -0.018, -z, z - 0.04, fr, r, bev=0.002)
+    caixa("Cabeceira_topo", -x, x, -0.07, 0.0, z - 0.04, z, fr, r, bev=0.003)
+    caixa("Emissor_fita_led", -x + 0.03, x - 0.03, -0.06, -0.05, z - 0.046, z - 0.040, emissor("fita_led", "#FFD9A8"), r)
+    for k, sx in enumerate((-0.55, 0.0, 0.55)):
+        luz(r, (sx, -0.12, z + 0.02), "spot", (0, 0.2, 1), lumens=220, kelvin=2400, angulo=120, penumbra=0.9, sombra=k == 1)
+
+def guarda_roupa(r):
+    """Guarda-roupa de 2 portas de correr: freijó com faixa de palhinha, 1,50 × 0,58 × 2,20 m."""
+    fr, palha = mat_freijo(), M("Palhinha", "#D9BF8C", 0.8, tex=tex_trama("palhinha.jpg", "#E2C99A", "#9C7A48", fios=40))
+    L, P, H = 1.50, 0.58, 2.20; x = L / 2
+    caixa("Guarda_corpo", -x, x, -P + 0.06, 0.0, 0.06, H, M("Guarda_corpo", "#E9E3D8", 0.6), r, bev=0.006)
+    caixa("Guarda_rodape", -x + 0.02, x - 0.02, -P + 0.08, -0.02, 0.0, 0.06, mat_nogueira(), r)
+    for i, (x0, x1, y0) in enumerate(((-x + 0.005, 0.02, -P + 0.03), (-0.02, x - 0.005, -P))):
+        caixa(f"Guarda_porta_{i}", x0, x1, y0, y0 + 0.028, 0.07, H - 0.01, fr, r, bev=0.004)
+        caixa(f"Guarda_palha_{i}", x0 + 0.06, x1 - 0.06, y0 - 0.002, y0 + 0.01, 1.05, 1.95, palha, r)
+        xc = x1 - 0.05 if i == 0 else x0 + 0.05
+        caixa(f"Guarda_puxador_{i}", xc - 0.012, xc + 0.012, y0 - 0.006, y0, 0.85, 1.25, M("Nicho_escuro", "#2E1E13", 0.8), r)
+
+def tapete(L, C, cor, escuro, arq, fios, borda=None):
+    def fn(r):
+        """Tapete (0,012 m de altura); origem no centro, no piso."""
+        m = M(f"Tapete_{arq}", cor, 0.98, tex=tex_trama(f"{arq}.jpg", cor, escuro, fios=fios))
+        caixa("Tapete", -L / 2, L / 2, -C / 2, C / 2, 0.0, 0.012, m, r, bev=0.004, uvf=uv_caixa(0.5))
+        if borda:
+            mb = M(f"Tapete_borda_{arq}", borda, 0.98)
+            for s in (-1, 1):
+                caixa(f"Tapete_borda_{s}", -L / 2 + 0.06, L / 2 - 0.06, s * (C / 2 - 0.09) - 0.02, s * (C / 2 - 0.09) + 0.02, 0.0, 0.0125, mb, r)
+    fn.__doc__ = f"Tapete {L:.2f} × {C:.2f} m"
+    return fn
+
+def estante_parede(r):
+    """Prateleiras de parede em freijó (3 níveis, 1,00 × 0,24 m) com livros, vasinhos e um porta-retrato. Origem no centro de trás."""
+    fr = mat_freijo(); rng = np.random.default_rng(71)
+    cores = ["#8C3B2A", "#2F4A3A", "#D8CBB3", "#1F2A3A", "#B9893E", "#5B5149", "#EDE6D8", "#7A6A4F"]
+    for k, z in enumerate((-0.40, 0.0, 0.40)):
+        caixa(f"Prateleira_{k}", -0.50, 0.50, -0.24, 0.0, z - 0.0125, z + 0.0125, fr, r, bev=0.003)
+        caixa(f"Prateleira_suporte_{k}", -0.38, -0.35, -0.20, 0.0, z - 0.06, z - 0.0125, M("Metal_preto", "#1A1A1A", 0.35, 0.8), r)
+        caixa(f"Prateleira_suporte_b{k}", 0.35, 0.38, -0.20, 0.0, z - 0.06, z - 0.0125, M("Metal_preto", "#1A1A1A", 0.35, 0.8), r)
+        x = -0.46 if k != 1 else 0.05
+        for j in range(int(rng.integers(6, 11))):
+            e = rng.uniform(0.022, 0.045); h = rng.uniform(0.18, 0.27); d = rng.uniform(0.14, 0.19)
+            caixa(f"Livro_{k}_{j}", x, x + e, -d - 0.02, -0.02, z + 0.0125, z + 0.0125 + h, M(f"Livro_{cores[(j + 3 * k) % len(cores)]}", cores[(j + 3 * k) % len(cores)], 0.85), r, bev=0.002)
+            x += e + 0.003
+            if x > (-0.05 if k != 1 else 0.45): break
+        if k != 1:
+            solido(f"Vasinho_{k}", [(0.045, z + 0.0125), (0.055, z + 0.04), (0.06, z + 0.13), (0.03, z + 0.16), (0.02, z + 0.19)], M("Ceramica_areia", "#CBB79A", 0.5), r, centro=(0.25, -0.12, 0), seg=32, fechar_base=True)
+    caixa("Porta_retrato", -0.42, -0.26, -0.10, -0.08, 0.0125, 0.21, M("Moldura_preta", "#1C1C1C", 0.4), r)
+
+def cortina_linho(r):
+    """Cortina de linho (onda), 1,60 × 2,50 m, num trilho de teto; origem no centro de trás (a 1,30 m do piso)."""
+    L, A = 1.60, 2.50; z0, z1 = -A / 2, A / 2
+    a = Acc(); nx, nz = 96, 8
+    for i in range(nx + 1):
+        for j in range(nz + 1):
+            u, v = i / nx, j / nz
+            x = -L / 2 + L * u; y = -0.08 - 0.035 * (1 + math.sin(2 * math.pi * u * 14)) ; z = z0 + 0.03 + (A - 0.06) * v
+            a.v.append((x, y, z))
+    for i in range(nx):
+        for j in range(nz):
+            k = lambda ii, jj: ii * (nz + 1) + jj
+            a.face([k(i, j), k(i + 1, j), k(i + 1, j + 1), k(i, j + 1)], [(i / nx * 6, j / nz * 9), ((i + 1) / nx * 6, j / nz * 9), ((i + 1) / nx * 6, (j + 1) / nz * 9), (i / nx * 6, (j + 1) / nz * 9)])
+    criar("Cupula_cortina", a, mat2("Cortina_linho", "#EEE6D6", 0.95, tex=tex_tecido("cortina_linho.jpg", "#EEE6D6")), r)
+    caixa("Cortina_trilho", -L / 2 - 0.05, L / 2 + 0.05, -0.13, -0.03, z1 - 0.01, z1 + 0.02, M("Trilho_branco", "#EDEDEB", 0.4), r)
+
+def zamioculca(r):
+    """Zamioculca (aguenta pouca luz) em vaso de cerâmica escura: ~0,75 m."""
+    rng = np.random.default_rng(81)
+    topo = vaso(r, "Zamio", 0.12, 0.14, 0.26, M("Ceramica_grafite", "#3A3733", 0.45))
+    folhas, caules = Acc(), Acc()
+    for k in range(11):
+        yaw = k * 2.4 + rng.uniform(-0.2, 0.2); inc = rng.uniform(0.05, 0.45); comp = rng.uniform(0.35, 0.50)
+        dirv = Vector((math.cos(yaw) * math.sin(inc), math.sin(yaw) * math.sin(inc), math.cos(inc)))
+        base = Vector((0, 0, topo)); fim = base + dirv * comp
+        caule(caules, [tuple(base), tuple(base + dirv * comp * 0.5), tuple(fim)], 0.008, seg=6)
+        for j in range(7):
+            t = 0.25 + 0.75 * j / 6; p = base + dirv * comp * t
+            for s in (-1, 1):
+                folha(folhas, p, yaw + s * 1.25, math.radians(25 + 35 * t), 0.075, 0.025, P_LIRA, curva=0.1, dobra=0.1, n=6)
+    criar("Zamio_folhas", folhas, mat2("Folha_zamio", "#1F4A26", 0.25, tex=tex_folha("folha_zamio.jpg", "#24502A", "#3D6B3A", nervuras=4)), r)
+    criar("Zamio_caules", caules, M("Caule_zamio", "#3E5A2C", 0.5), r)
+
 # ================================================================ lista
-EL, PL, LU, QD = "eletrodomestico", "planta", "luminaria", "quadro"
+EL, PL, LU, QD, MV, TX = "eletrodomestico", "planta", "luminaria", "quadro", "movel", "textil"
 ITENS_GENERICOS = [
     ("geladeira", "Geladeira duplex inox", "piso", geladeira, dict(categoria=EL)),
     ("geladeira_pequena", "Geladeira pequena retrô", "piso", geladeira_pequena, dict(categoria=EL)),
@@ -846,4 +1000,17 @@ ITENS_GENERICOS = [
     ("quadro_xadrez", "Quadro xadrez ondulado (40 × 50)", "parede", quadro_fn("arte_xadrez.jpg", arte_xadrez, 0.40, 0.50, "branca", barra=0.015), dict(categoria=QD)),
     ("quadro_abstrato_grande", "Tela abstrata neutra (120 × 80)", "parede", tela_abstrata, dict(categoria=QD)),
     ("quadro_trio_galeria", "Trio de quadros pequenos (galeria)", "parede", trio_galeria, dict(categoria=QD)),
+    ("sofa_linho", "Sofá 2 lugares de linho (1,50 m)", "piso", sofa, dict(categoria=MV)),
+    ("mesa_lateral", "Mesa lateral redonda (Ø 40)", "piso_solto", mesa_lateral, dict(categoria=MV, apoiavel=False)),
+    ("mesa_jantar_redonda", "Mesa de jantar redonda (Ø 75)", "piso_solto", mesa_jantar, dict(categoria=MV, apoiavel=False)),
+    ("cadeira_madeira", "Cadeira de madeira e palhinha", "piso_solto", cadeira_madeira, dict(categoria=MV, apoiavel=False)),
+    ("criado_mudo", "Criado-mudo de nogueira", "piso", criado_mudo, dict(categoria=MV, apoiavel=False)),
+    ("guarda_roupa", "Guarda-roupa 2 portas de correr (1,50 m)", "piso", guarda_roupa, dict(categoria=MV)),
+    ("cabeceira_ripada", "Cabeceira ripada com LED (1,80 m)", "parede", cabeceira_ripada, dict(categoria=LU)),
+    ("estante_parede", "Prateleiras de parede com livros", "parede", estante_parede, dict(categoria=MV)),
+    ("tapete_sala", "Tapete de juta (1,40 × 2,00)", "piso_solto", tapete(1.40, 2.00, "#CDB48C", "#8E7550", "tapete_juta", 70), dict(categoria=TX, tapete=True, apoiavel=False)),
+    ("tapete_quarto", "Tapete de lã cru (1,60 × 2,30)", "piso_solto", tapete(1.60, 2.30, "#E6DDCC", "#C4B59C", "tapete_la", 110, borda="#8C6E4E"), dict(categoria=TX, tapete=True, apoiavel=False)),
+    ("cortina_linho", "Cortina de linho (1,60 × 2,50)", "parede", cortina_linho, dict(categoria=TX)),
+    ("planta_zamioculca", "Zamioculca (pouca luz)", "piso_solto", zamioculca, dict(categoria=PL)),
 ]
+

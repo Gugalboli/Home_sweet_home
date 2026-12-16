@@ -1063,6 +1063,322 @@
       ],
       "kb": 694,
       "categoria": "quadro"
+    },
+    {
+      "id": "sofa_linho",
+      "nome": "Sofá 2 lugares de linho (1,50 m)",
+      "tipo": "piso",
+      "arquivo": "sofa_linho.glb",
+      "largura_x": 1.5,
+      "profundidade_y": 0.82,
+      "altura_z": 0.816,
+      "bbox_min": [
+        -0.75,
+        -0.82,
+        -0.002
+      ],
+      "bbox_max": [
+        0.75,
+        0.0,
+        0.814
+      ],
+      "kb": 238,
+      "categoria": "movel"
+    },
+    {
+      "id": "mesa_lateral",
+      "nome": "Mesa lateral redonda (Ø 40)",
+      "tipo": "piso_solto",
+      "arquivo": "mesa_lateral.glb",
+      "largura_x": 0.4,
+      "profundidade_y": 0.4,
+      "altura_z": 0.522,
+      "bbox_min": [
+        -0.2,
+        -0.2,
+        -0.002
+      ],
+      "bbox_max": [
+        0.2,
+        0.2,
+        0.52
+      ],
+      "kb": 122,
+      "categoria": "movel",
+      "apoiavel": false
+    },
+    {
+      "id": "mesa_jantar_redonda",
+      "nome": "Mesa de jantar redonda (Ø 75)",
+      "tipo": "piso_solto",
+      "arquivo": "mesa_jantar_redonda.glb",
+      "largura_x": 0.75,
+      "profundidade_y": 0.75,
+      "altura_z": 0.75,
+      "bbox_min": [
+        -0.375,
+        -0.375,
+        0.0
+      ],
+      "bbox_max": [
+        0.375,
+        0.375,
+        0.75
+      ],
+      "kb": 190,
+      "categoria": "movel",
+      "apoiavel": false
+    },
+    {
+      "id": "cadeira_madeira",
+      "nome": "Cadeira de madeira e palhinha",
+      "tipo": "piso_solto",
+      "arquivo": "cadeira_madeira.glb",
+      "largura_x": 0.442,
+      "profundidade_y": 0.501,
+      "altura_z": 0.803,
+      "bbox_min": [
+        -0.221,
+        -0.246,
+        -0.001
+      ],
+      "bbox_max": [
+        0.221,
+        0.255,
+        0.802
+      ],
+      "kb": 397,
+      "categoria": "movel",
+      "apoiavel": false
+    },
+    {
+      "id": "criado_mudo",
+      "nome": "Criado-mudo de nogueira",
+      "tipo": "piso",
+      "arquivo": "criado_mudo.glb",
+      "largura_x": 0.45,
+      "profundidade_y": 0.375,
+      "altura_z": 0.501,
+      "bbox_min": [
+        -0.225,
+        -0.375,
+        -0.001
+      ],
+      "bbox_max": [
+        0.225,
+        0.0,
+        0.5
+      ],
+      "kb": 272,
+      "categoria": "movel",
+      "apoiavel": false
+    },
+    {
+      "id": "guarda_roupa",
+      "nome": "Guarda-roupa 2 portas de correr (1,50 m)",
+      "tipo": "piso",
+      "arquivo": "guarda_roupa.glb",
+      "largura_x": 1.5,
+      "profundidade_y": 0.586,
+      "altura_z": 2.2,
+      "bbox_min": [
+        -0.75,
+        -0.586,
+        0.0
+      ],
+      "bbox_max": [
+        0.75,
+        0.0,
+        2.2
+      ],
+      "kb": 356,
+      "categoria": "movel"
+    },
+    {
+      "id": "cabeceira_ripada",
+      "nome": "Cabeceira ripada com LED (1,80 m)",
+      "tipo": "parede",
+      "arquivo": "cabeceira_ripada.glb",
+      "largura_x": 1.8,
+      "profundidade_y": 0.07,
+      "altura_z": 1.1,
+      "bbox_min": [
+        -0.9,
+        -0.07,
+        -0.55
+      ],
+      "bbox_max": [
+        0.9,
+        0.0,
+        0.55
+      ],
+      "kb": 448,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "spot",
+          "pos": [
+            -0.55,
+            0.57,
+            0.12
+          ],
+          "lumens": 220,
+          "kelvin": 2400,
+          "sombra": false,
+          "dir": [
+            0,
+            1,
+            -0.2
+          ],
+          "angulo": 120,
+          "penumbra": 0.9
+        },
+        {
+          "tipo": "spot",
+          "pos": [
+            0.0,
+            0.57,
+            0.12
+          ],
+          "lumens": 220,
+          "kelvin": 2400,
+          "sombra": true,
+          "dir": [
+            0,
+            1,
+            -0.2
+          ],
+          "angulo": 120,
+          "penumbra": 0.9
+        },
+        {
+          "tipo": "spot",
+          "pos": [
+            0.55,
+            0.57,
+            0.12
+          ],
+          "lumens": 220,
+          "kelvin": 2400,
+          "sombra": false,
+          "dir": [
+            0,
+            1,
+            -0.2
+          ],
+          "angulo": 120,
+          "penumbra": 0.9
+        }
+      ]
+    },
+    {
+      "id": "estante_parede",
+      "nome": "Prateleiras de parede com livros",
+      "tipo": "parede",
+      "arquivo": "estante_parede.glb",
+      "largura_x": 1.0,
+      "profundidade_y": 0.24,
+      "altura_z": 1.129,
+      "bbox_min": [
+        -0.5,
+        -0.24,
+        -0.46
+      ],
+      "bbox_max": [
+        0.5,
+        0.0,
+        0.669
+      ],
+      "kb": 356,
+      "categoria": "movel"
+    },
+    {
+      "id": "tapete_sala",
+      "nome": "Tapete de juta (1,40 × 2,00)",
+      "tipo": "piso_solto",
+      "arquivo": "tapete_sala.glb",
+      "largura_x": 1.4,
+      "profundidade_y": 2.0,
+      "altura_z": 0.012,
+      "bbox_min": [
+        -0.7,
+        -1.0,
+        0.0
+      ],
+      "bbox_max": [
+        0.7,
+        1.0,
+        0.012
+      ],
+      "kb": 101,
+      "categoria": "textil",
+      "tapete": true,
+      "apoiavel": false
+    },
+    {
+      "id": "tapete_quarto",
+      "nome": "Tapete de lã cru (1,60 × 2,30)",
+      "tipo": "piso_solto",
+      "arquivo": "tapete_quarto.glb",
+      "largura_x": 1.6,
+      "profundidade_y": 2.3,
+      "altura_z": 0.013,
+      "bbox_min": [
+        -0.8,
+        -1.15,
+        0.0
+      ],
+      "bbox_max": [
+        0.8,
+        1.15,
+        0.013
+      ],
+      "kb": 95,
+      "categoria": "textil",
+      "tapete": true,
+      "apoiavel": false
+    },
+    {
+      "id": "cortina_linho",
+      "nome": "Cortina de linho (1,60 × 2,50)",
+      "tipo": "parede",
+      "arquivo": "cortina_linho.glb",
+      "largura_x": 1.7,
+      "profundidade_y": 0.12,
+      "altura_z": 2.49,
+      "bbox_min": [
+        -0.85,
+        -0.15,
+        -1.22
+      ],
+      "bbox_max": [
+        0.85,
+        -0.03,
+        1.27
+      ],
+      "kb": 53,
+      "categoria": "textil"
+    },
+    {
+      "id": "planta_zamioculca",
+      "nome": "Zamioculca (pouca luz)",
+      "tipo": "piso_solto",
+      "arquivo": "planta_zamioculca.glb",
+      "largura_x": 0.375,
+      "profundidade_y": 0.298,
+      "altura_z": 0.778,
+      "bbox_min": [
+        -0.203,
+        -0.14,
+        0.0
+      ],
+      "bbox_max": [
+        0.172,
+        0.158,
+        0.778
+      ],
+      "kb": 174,
+      "categoria": "planta"
     }
   ]
 }
