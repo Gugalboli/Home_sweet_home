@@ -9,7 +9,7 @@ Saída: modelo3d/objetos/
   objetos.json             medidas e origem de cada item
 
 Uso:    pip install -r scripts/requirements-3d.txt && python scripts/gerar_objetos.py
-        SEM_RENDER=1 pula os previews (mais rápido).
+        SEM_RENDER=1 pula os previews (mais rápido); PREVIEWS=id1,id2 renderiza só os previews desses itens.
 
 Convenção (Blender, Z para cima; no glTF/three.js: x = x, y = altura, z = -Y do Blender):
   - Objetos de PAREDE: origem no centro da face de trás (y = 0, encostada na parede); a frente olha para -Y.
@@ -17,7 +17,7 @@ Convenção (Blender, Z para cima; no glTF/three.js: x = x, y = altura, z = -Y d
     objeto cresce para -Y. A cadeira (solta no ambiente) tem a origem no centro da base, com a frente para -Y.
 Os objetos NÃO entram no apartamento: isso é feito depois, no gerar_modelo_3d.py.
 """
-import json, math, os
+import json, math, os, sys
 
 import bpy
 import bmesh
@@ -34,6 +34,7 @@ PREV = os.path.join(SAI, "previews")
 for d in (SAI, TEXD, PREV): os.makedirs(d, exist_ok=True)
 FONTE = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 SEM_RENDER = os.environ.get("SEM_RENDER") == "1"
+SO_PREVIEWS = set(filter(None, os.environ.get("PREVIEWS", "").split(",")))  # PREVIEWS=id1,id2 renderiza só esses
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 cena = bpy.context.scene
@@ -278,12 +279,14 @@ def raiz(nome, pai=None):
     return e
 
 ITENS = []
-def item(id_, nome, tipo, fn):
+def item(id_, nome, tipo, fn, **extra):
+    """extra: categoria, apoiavel, luz (ver objetos_genericos.py). `fn` pode devolver mais campos (ex.: luz)."""
     global COL
     COL = bpy.data.collections.new(id_); cena.collection.children.link(COL)
     r = raiz(id_)
-    fn(r)
-    ITENS.append(dict(id=id_, nome=nome, tipo=tipo, raiz=r, col=COL))
+    extra = {"categoria": "gustavo", **extra}
+    extra.update(fn(r) or {})
+    ITENS.append(dict(id=id_, nome=nome, tipo=tipo, raiz=r, col=COL, extra=extra))
 
 # ================================================================ 1. quadros com gravuras coloridas (par, um sobre o outro)
 def moldura(prefixo, pai, L, A, barra, prof, mat_mold, tex, mat_nome):
@@ -534,6 +537,10 @@ item("mesa_computador", "Mesa, gaveteiro, PC, monitores e PS5", "piso", mesa)
 item("cadeira_escritorio", "Cadeira de escritório", "piso_solto", cadeira)
 item("cama_casal", "Cama de casal", "piso", cama)
 item("placas_samba", "Placas de samba (par)", "parede", placas)
+# objetos genéricos, sem foto: eletrodomésticos, plantas, luminárias e quadros (scripts/objetos_genericos.py)
+sys.path.insert(0, AQUI)
+import objetos_genericos
+objetos_genericos.montar(globals())
 bpy.context.view_layer.update()
 
 def bbox(it):
@@ -559,7 +566,7 @@ for it in ITENS:
     meta.append(dict(id=it["id"], nome=it["nome"], tipo=it["tipo"], arquivo=f"{it['id']}.glb",
                      largura_x=round(dim.x, 3), profundidade_y=round(dim.y, 3), altura_z=round(dim.z, 3),
                      bbox_min=[round(v, 3) for v in lo], bbox_max=[round(v, 3) for v in hi],
-                     kb=round(os.path.getsize(arq) / 1e3)))
+                     kb=round(os.path.getsize(arq) / 1e3), **it["extra"]))
     print(f"{it['id']:20s} {dim.x:.2f} × {dim.y:.2f} × {dim.z:.2f} m  {meta[-1]['kb']} KB")
 json.dump(dict(convencao=__doc__.split("Convenção")[1].split("Os objetos")[0].strip(), itens=meta),
           open(os.path.join(SAI, "objetos.json"), "w"), ensure_ascii=False, indent=2)
@@ -585,9 +592,11 @@ if not SEM_RENDER:
     cena.render.film_transparent = False
     cena.view_settings.view_transform = "AgX"; cena.view_settings.look = "AgX - Medium High Contrast"; cena.view_settings.exposure = -0.3
     for it in ITENS:
+        if SO_PREVIEWS and it["id"] not in SO_PREVIEWS: continue
         for o in ITENS: o["col"].hide_render = o is not it
         rz = it["raiz"]; parede_item = it["tipo"] == "parede"
         if parede_item: rz.location.z = 1.5
+        if it["tipo"] == "teto": rz.location.z = 2.6
         bpy.context.view_layer.update()
         lo, hi = bbox(it); c = (lo + hi) / 2; R = (hi - lo).length / 2
         parede.location.y = max(0.0, hi.y) + 0.001
@@ -608,11 +617,12 @@ if not SEM_RENDER:
         if o in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[o])
     # catálogo
     fn = ImageFont.truetype(FONTE, 30)
-    cat = Image.new("RGB", (4 * 600, 2 * 660), "white"); d = ImageDraw.Draw(cat)
+    COLS = 6
+    cat = Image.new("RGB", (COLS * 600, -(-len(ITENS) // COLS) * 660), "white"); d = ImageDraw.Draw(cat)
     for i, it in enumerate(ITENS):
         im = Image.open(os.path.join(PREV, f"{it['id']}.png")).convert("RGB").resize((600, 600), Image.LANCZOS)
-        x, y = (i % 4) * 600, (i // 4) * 660
-        cat.paste(im, (x, y)); d.text((x + 300, y + 630), f"{i + 1}. {it['nome']}", font=fn, fill=(40, 40, 40), anchor="mm")
+        x, y = (i % COLS) * 600, (i // COLS) * 660
+        cat.paste(im, (x, y)); d.text((x + 300, y + 630), f"{i + 1}. {it['nome']}"[:42], font=fn, fill=(40, 40, 40), anchor="mm")
     cat.save(os.path.join(PREV, "catalogo.png"))
 
 # ---------------------------------------------------------------- .blend com os itens lado a lado

@@ -42,7 +42,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/historico.md` | Log de versões da planta |
 | `scripts/` | Gerador da planta, gerador do modelo 3D (Blender), texturas procedurais, vista da varanda (`paisagem.py`) e requirements |
 | `modelo3d/` | `apartamento.blend` (editável) e `apartamento.glb`, gerados; não edite à mão |
-| `modelo3d/objetos/` | Biblioteca dos objetos do Gustavo (cama, mesa, cadeira, quadros, remos, placas): um `.glb` por item, `objetos.blend` e previews. Gerada por `scripts/gerar_objetos.py`; levada ao site por `scripts/publicar_objetos.py` (menu Objetos, arranjo em `site/objetos/layout.json`). Ver `docs/objetos.md` |
+| `modelo3d/objetos/` | Biblioteca de objetos: os do Gustavo (cama, mesa, cadeira, quadros, remos, placas) e genéricos sem foto (eletrodomésticos, plantas, luminárias, quadros; `scripts/objetos_genericos.py`): um `.glb` por item, `objetos.blend` e previews. Gerada por `scripts/gerar_objetos.py`; levada ao site por `scripts/publicar_objetos.py` (menu Objetos, arranjo em `site/objetos/layout.json`). Ver `docs/objetos.md` |
 | `referencias/objetos/` | Fotos dos objetos do Gustavo |
 | `site/` | Site estático (three.js), sem build, para andar pelo apartamento. Publicado pelo Cloudflare Workers (`wrangler.jsonc` → `assets.directory: ./site`) a cada push na `main` |
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |

@@ -19,7 +19,8 @@
         0.0,
         0.73
       ],
-      "kb": 436
+      "kb": 436,
+      "categoria": "gustavo"
     },
     {
       "id": "remos",
@@ -39,7 +40,8 @@
         0.0,
         0.19
       ],
-      "kb": 779
+      "kb": 779,
+      "categoria": "gustavo"
     },
     {
       "id": "quadros_pb",
@@ -59,7 +61,8 @@
         0.0,
         0.2
       ],
-      "kb": 345
+      "kb": 345,
+      "categoria": "gustavo"
     },
     {
       "id": "mesa_computador",
@@ -79,7 +82,8 @@
         0.0,
         1.24
       ],
-      "kb": 872
+      "kb": 872,
+      "categoria": "gustavo"
     },
     {
       "id": "cadeira_escritorio",
@@ -99,7 +103,8 @@
         0.378,
         1.155
       ],
-      "kb": 724
+      "kb": 724,
+      "categoria": "gustavo"
     },
     {
       "id": "cama_casal",
@@ -119,7 +124,8 @@
         0.0,
         0.807
       ],
-      "kb": 120
+      "kb": 120,
+      "categoria": "gustavo"
     },
     {
       "id": "placas_samba",
@@ -139,7 +145,924 @@
         0.0,
         0.293
       ],
-      "kb": 176
+      "kb": 176,
+      "categoria": "gustavo"
+    },
+    {
+      "id": "geladeira",
+      "nome": "Geladeira duplex inox",
+      "tipo": "piso",
+      "arquivo": "geladeira.glb",
+      "largura_x": 0.7,
+      "profundidade_y": 0.76,
+      "altura_z": 1.86,
+      "bbox_min": [
+        -0.35,
+        -0.76,
+        0.0
+      ],
+      "bbox_max": [
+        0.35,
+        0.0,
+        1.86
+      ],
+      "kb": 113,
+      "categoria": "eletrodomestico"
+    },
+    {
+      "id": "geladeira_pequena",
+      "nome": "Geladeira pequena retrô",
+      "tipo": "piso",
+      "arquivo": "geladeira_pequena.glb",
+      "largura_x": 0.55,
+      "profundidade_y": 0.68,
+      "altura_z": 1.5,
+      "bbox_min": [
+        -0.275,
+        -0.68,
+        0.0
+      ],
+      "bbox_max": [
+        0.275,
+        0.0,
+        1.5
+      ],
+      "kb": 99,
+      "categoria": "eletrodomestico"
+    },
+    {
+      "id": "frigobar",
+      "nome": "Frigobar",
+      "tipo": "piso",
+      "arquivo": "frigobar.glb",
+      "largura_x": 0.48,
+      "profundidade_y": 0.54,
+      "altura_z": 0.85,
+      "bbox_min": [
+        -0.24,
+        -0.54,
+        0.0
+      ],
+      "bbox_max": [
+        0.24,
+        0.0,
+        0.85
+      ],
+      "kb": 44,
+      "categoria": "eletrodomestico"
+    },
+    {
+      "id": "micro_ondas",
+      "nome": "Micro-ondas",
+      "tipo": "piso",
+      "arquivo": "micro_ondas.glb",
+      "largura_x": 0.46,
+      "profundidade_y": 0.385,
+      "altura_z": 0.27,
+      "bbox_min": [
+        -0.23,
+        -0.385,
+        0.0
+      ],
+      "bbox_max": [
+        0.23,
+        0.0,
+        0.27
+      ],
+      "kb": 187,
+      "categoria": "eletrodomestico",
+      "apoiavel": true
+    },
+    {
+      "id": "planta_costela_adao",
+      "nome": "Costela-de-adão (cesto de palha)",
+      "tipo": "piso_solto",
+      "arquivo": "planta_costela_adao.glb",
+      "largura_x": 0.976,
+      "profundidade_y": 0.966,
+      "altura_z": 0.892,
+      "bbox_min": [
+        -0.447,
+        -0.478,
+        0.0
+      ],
+      "bbox_max": [
+        0.529,
+        0.489,
+        0.892
+      ],
+      "kb": 204,
+      "categoria": "planta"
+    },
+    {
+      "id": "planta_figueira_lira",
+      "nome": "Figueira-lira (1,6 m)",
+      "tipo": "piso_solto",
+      "arquivo": "planta_figueira_lira.glb",
+      "largura_x": 0.62,
+      "profundidade_y": 0.606,
+      "altura_z": 1.514,
+      "bbox_min": [
+        -0.32,
+        -0.282,
+        0.0
+      ],
+      "bbox_max": [
+        0.3,
+        0.325,
+        1.514
+      ],
+      "kb": 74,
+      "categoria": "planta"
+    },
+    {
+      "id": "planta_espada",
+      "nome": "Espada-de-são-jorge",
+      "tipo": "piso_solto",
+      "arquivo": "planta_espada.glb",
+      "largura_x": 0.358,
+      "profundidade_y": 0.417,
+      "altura_z": 0.881,
+      "bbox_min": [
+        -0.157,
+        -0.198,
+        0.0
+      ],
+      "bbox_max": [
+        0.201,
+        0.219,
+        0.881
+      ],
+      "kb": 64,
+      "categoria": "planta"
+    },
+    {
+      "id": "planta_pilea",
+      "nome": "Pilea em vasinho (mesa)",
+      "tipo": "piso_solto",
+      "arquivo": "planta_pilea.glb",
+      "largura_x": 0.199,
+      "profundidade_y": 0.203,
+      "altura_z": 0.248,
+      "bbox_min": [
+        -0.092,
+        -0.105,
+        0.0
+      ],
+      "bbox_max": [
+        0.107,
+        0.098,
+        0.248
+      ],
+      "kb": 62,
+      "categoria": "planta",
+      "apoiavel": true
+    },
+    {
+      "id": "planta_jiboia_parede",
+      "nome": "Jiboia em vaso de parede",
+      "tipo": "parede",
+      "arquivo": "planta_jiboia_parede.glb",
+      "largura_x": 0.428,
+      "profundidade_y": 0.248,
+      "altura_z": 0.879,
+      "bbox_min": [
+        -0.22,
+        -0.238,
+        -0.77
+      ],
+      "bbox_max": [
+        0.208,
+        0.01,
+        0.109
+      ],
+      "kb": 171,
+      "categoria": "planta"
+    },
+    {
+      "id": "planta_samambaia_parede",
+      "nome": "Samambaia em suporte de parede",
+      "tipo": "parede",
+      "arquivo": "planta_samambaia_parede.glb",
+      "largura_x": 0.949,
+      "profundidade_y": 0.647,
+      "altura_z": 0.512,
+      "bbox_min": [
+        -0.384,
+        -0.647,
+        -0.407
+      ],
+      "bbox_max": [
+        0.565,
+        0.0,
+        0.105
+      ],
+      "kb": 316,
+      "categoria": "planta"
+    },
+    {
+      "id": "planta_macrame",
+      "nome": "Jiboia no macramê (teto)",
+      "tipo": "teto",
+      "arquivo": "planta_macrame.glb",
+      "largura_x": 0.3,
+      "profundidade_y": 0.291,
+      "altura_z": 1.141,
+      "bbox_min": [
+        -0.11,
+        -0.181,
+        -1.141
+      ],
+      "bbox_max": [
+        0.19,
+        0.11,
+        0.0
+      ],
+      "kb": 295,
+      "categoria": "planta"
+    },
+    {
+      "id": "luminaria_arco",
+      "nome": "Luminária de chão em arco",
+      "tipo": "piso_solto",
+      "arquivo": "luminaria_arco.glb",
+      "largura_x": 0.36,
+      "profundidade_y": 1.83,
+      "altura_z": 1.993,
+      "bbox_min": [
+        -0.18,
+        -1.68,
+        0.0
+      ],
+      "bbox_max": [
+        0.18,
+        0.15,
+        1.993
+      ],
+      "kb": 104,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "spot",
+          "pos": [
+            0.0,
+            1.64,
+            1.5
+          ],
+          "lumens": 806,
+          "kelvin": 2700,
+          "sombra": true,
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "angulo": 90,
+          "penumbra": 0.6
+        }
+      ]
+    },
+    {
+      "id": "luminaria_tripe",
+      "nome": "Luminária de chão tripé",
+      "tipo": "piso_solto",
+      "arquivo": "luminaria_tripe.glb",
+      "largura_x": 0.545,
+      "profundidade_y": 0.543,
+      "altura_z": 1.553,
+      "bbox_min": [
+        -0.273,
+        -0.23,
+        -0.003
+      ],
+      "bbox_max": [
+        0.273,
+        0.313,
+        1.55
+      ],
+      "kb": 195,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            1.3,
+            0
+          ],
+          "lumens": 806,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "luminaria_coluna_papel",
+      "nome": "Luminária de chão de papel",
+      "tipo": "piso_solto",
+      "arquivo": "luminaria_coluna_papel.glb",
+      "largura_x": 0.26,
+      "profundidade_y": 0.26,
+      "altura_z": 1.251,
+      "bbox_min": [
+        -0.13,
+        -0.13,
+        -0.001
+      ],
+      "bbox_max": [
+        0.13,
+        0.13,
+        1.25
+      ],
+      "kb": 192,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            0.45,
+            0
+          ],
+          "lumens": 400,
+          "kelvin": 2700,
+          "sombra": true
+        },
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            0.85,
+            0
+          ],
+          "lumens": 400,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "luminaria_cogumelo",
+      "nome": "Luminária de mesa cogumelo",
+      "tipo": "piso_solto",
+      "arquivo": "luminaria_cogumelo.glb",
+      "largura_x": 0.34,
+      "profundidade_y": 0.34,
+      "altura_z": 0.32,
+      "bbox_min": [
+        -0.17,
+        -0.17,
+        0.0
+      ],
+      "bbox_max": [
+        0.17,
+        0.17,
+        0.32
+      ],
+      "kb": 44,
+      "categoria": "luminaria",
+      "apoiavel": true,
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            0.25,
+            0
+          ],
+          "lumens": 450,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "luminaria_globo_mesa",
+      "nome": "Abajur de globo (mesa)",
+      "tipo": "piso_solto",
+      "arquivo": "luminaria_globo_mesa.glb",
+      "largura_x": 0.24,
+      "profundidade_y": 0.24,
+      "altura_z": 0.49,
+      "bbox_min": [
+        -0.12,
+        -0.12,
+        0.0
+      ],
+      "bbox_max": [
+        0.12,
+        0.12,
+        0.49
+      ],
+      "kb": 61,
+      "categoria": "luminaria",
+      "apoiavel": true,
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            0.37,
+            0
+          ],
+          "lumens": 450,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "luminaria_articulada",
+      "nome": "Luminária articulada (mesa)",
+      "tipo": "piso_solto",
+      "arquivo": "luminaria_articulada.glb",
+      "largura_x": 0.16,
+      "profundidade_y": 0.561,
+      "altura_z": 0.423,
+      "bbox_min": [
+        -0.08,
+        -0.481,
+        0.0
+      ],
+      "bbox_max": [
+        0.08,
+        0.08,
+        0.423
+      ],
+      "kb": 93,
+      "categoria": "luminaria",
+      "apoiavel": true,
+      "luz": [
+        {
+          "tipo": "spot",
+          "pos": [
+            0.0,
+            0.264,
+            0.403
+          ],
+          "lumens": 450,
+          "kelvin": 3000,
+          "sombra": true,
+          "dir": [
+            0.0,
+            -0.944,
+            0.33
+          ],
+          "angulo": 70,
+          "penumbra": 0.4
+        }
+      ]
+    },
+    {
+      "id": "pendente_palha",
+      "nome": "Pendente de palha (teto)",
+      "tipo": "teto",
+      "arquivo": "pendente_palha.glb",
+      "largura_x": 0.5,
+      "profundidade_y": 0.5,
+      "altura_z": 0.98,
+      "bbox_min": [
+        -0.25,
+        -0.25,
+        -0.98
+      ],
+      "bbox_max": [
+        0.25,
+        0.25,
+        0.0
+      ],
+      "kb": 130,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            -0.9,
+            0
+          ],
+          "lumens": 806,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "pendente_globo",
+      "nome": "Pendente globo de vidro (teto)",
+      "tipo": "teto",
+      "arquivo": "pendente_globo.glb",
+      "largura_x": 0.3,
+      "profundidade_y": 0.3,
+      "altura_z": 1.15,
+      "bbox_min": [
+        -0.15,
+        -0.15,
+        -1.15
+      ],
+      "bbox_max": [
+        0.15,
+        0.15,
+        0.0
+      ],
+      "kb": 62,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            -1.0,
+            0
+          ],
+          "lumens": 806,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "plafon",
+      "nome": "Plafon de LED (teto)",
+      "tipo": "teto",
+      "arquivo": "plafon.glb",
+      "largura_x": 0.4,
+      "profundidade_y": 0.4,
+      "altura_z": 0.075,
+      "bbox_min": [
+        -0.2,
+        -0.2,
+        -0.075
+      ],
+      "bbox_max": [
+        0.2,
+        0.2,
+        0.0
+      ],
+      "kb": 23,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "spot",
+          "pos": [
+            0,
+            -0.095,
+            0
+          ],
+          "lumens": 1600,
+          "kelvin": 4000,
+          "sombra": true,
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "angulo": 150,
+          "penumbra": 1.0
+        }
+      ]
+    },
+    {
+      "id": "trilho_spots",
+      "nome": "Trilho com 3 spots (teto)",
+      "tipo": "teto",
+      "arquivo": "trilho_spots.glb",
+      "largura_x": 1.0,
+      "profundidade_y": 0.103,
+      "altura_z": 0.2,
+      "bbox_min": [
+        -0.5,
+        -0.072,
+        -0.2
+      ],
+      "bbox_max": [
+        0.5,
+        0.031,
+        0.0
+      ],
+      "kb": 60,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "spot",
+          "pos": [
+            -0.35,
+            -0.204,
+            0.051
+          ],
+          "lumens": 400,
+          "kelvin": 3000,
+          "sombra": true,
+          "dir": [
+            0.0,
+            -0.906,
+            0.423
+          ],
+          "angulo": 36,
+          "penumbra": 0.35
+        },
+        {
+          "tipo": "spot",
+          "pos": [
+            0.0,
+            -0.208,
+            0.041
+          ],
+          "lumens": 400,
+          "kelvin": 3000,
+          "sombra": true,
+          "dir": [
+            0.0,
+            -0.94,
+            0.342
+          ],
+          "angulo": 36,
+          "penumbra": 0.35
+        },
+        {
+          "tipo": "spot",
+          "pos": [
+            0.35,
+            -0.204,
+            0.051
+          ],
+          "lumens": 400,
+          "kelvin": 3000,
+          "sombra": true,
+          "dir": [
+            0.0,
+            -0.906,
+            0.423
+          ],
+          "angulo": 36,
+          "penumbra": 0.35
+        }
+      ]
+    },
+    {
+      "id": "arandela",
+      "nome": "Arandela de parede",
+      "tipo": "parede",
+      "arquivo": "arandela.glb",
+      "largura_x": 0.15,
+      "profundidade_y": 0.245,
+      "altura_z": 0.3,
+      "bbox_min": [
+        -0.075,
+        -0.245,
+        -0.055
+      ],
+      "bbox_max": [
+        0.075,
+        0.0,
+        0.245
+      ],
+      "kb": 83,
+      "categoria": "luminaria",
+      "luz": [
+        {
+          "tipo": "ponto",
+          "pos": [
+            0,
+            0.17,
+            0.17
+          ],
+          "lumens": 450,
+          "kelvin": 2700,
+          "sombra": true
+        }
+      ]
+    },
+    {
+      "id": "quadro_arcos",
+      "nome": "Quadro arcos boho (50 × 70)",
+      "tipo": "parede",
+      "arquivo": "quadro_arcos.glb",
+      "largura_x": 0.5,
+      "profundidade_y": 0.025,
+      "altura_z": 0.7,
+      "bbox_min": [
+        -0.25,
+        -0.025,
+        -0.35
+      ],
+      "bbox_max": [
+        0.25,
+        0.0,
+        0.35
+      ],
+      "kb": 510,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_sol",
+      "nome": "Quadro sol e mar (50 × 70)",
+      "tipo": "parede",
+      "arquivo": "quadro_sol.glb",
+      "largura_x": 0.5,
+      "profundidade_y": 0.025,
+      "altura_z": 0.7,
+      "bbox_min": [
+        -0.25,
+        -0.025,
+        -0.35
+      ],
+      "bbox_max": [
+        0.25,
+        0.0,
+        0.35
+      ],
+      "kb": 427,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_linha",
+      "nome": "Quadro linha contínua (40 × 50)",
+      "tipo": "parede",
+      "arquivo": "quadro_linha.glb",
+      "largura_x": 0.4,
+      "profundidade_y": 0.025,
+      "altura_z": 0.5,
+      "bbox_min": [
+        -0.2,
+        -0.025,
+        -0.25
+      ],
+      "bbox_max": [
+        0.2,
+        0.0,
+        0.25
+      ],
+      "kb": 361,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_recortes",
+      "nome": "Quadro recortes orgânicos (50 × 70)",
+      "tipo": "parede",
+      "arquivo": "quadro_recortes.glb",
+      "largura_x": 0.5,
+      "profundidade_y": 0.025,
+      "altura_z": 0.7,
+      "bbox_min": [
+        -0.25,
+        -0.025,
+        -0.35
+      ],
+      "bbox_max": [
+        0.25,
+        0.0,
+        0.35
+      ],
+      "kb": 387,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_botanico",
+      "nome": "Quadro botânico (30 × 40)",
+      "tipo": "parede",
+      "arquivo": "quadro_botanico.glb",
+      "largura_x": 0.3,
+      "profundidade_y": 0.025,
+      "altura_z": 0.4,
+      "bbox_min": [
+        -0.15,
+        -0.025,
+        -0.2
+      ],
+      "bbox_max": [
+        0.15,
+        0.0,
+        0.2
+      ],
+      "kb": 485,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_montanhas",
+      "nome": "Quadro montanhas (70 × 50)",
+      "tipo": "parede",
+      "arquivo": "quadro_montanhas.glb",
+      "largura_x": 0.7,
+      "profundidade_y": 0.025,
+      "altura_z": 0.5,
+      "bbox_min": [
+        -0.35,
+        -0.025,
+        -0.25
+      ],
+      "bbox_max": [
+        0.35,
+        0.0,
+        0.25
+      ],
+      "kb": 450,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_bauhaus",
+      "nome": "Quadro Bauhaus (50 × 70)",
+      "tipo": "parede",
+      "arquivo": "quadro_bauhaus.glb",
+      "largura_x": 0.5,
+      "profundidade_y": 0.025,
+      "altura_z": 0.7,
+      "bbox_min": [
+        -0.25,
+        -0.025,
+        -0.35
+      ],
+      "bbox_max": [
+        0.25,
+        0.0,
+        0.35
+      ],
+      "kb": 397,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_jardim_botanico",
+      "nome": "Pôster Jardim Botânico (50 × 70)",
+      "tipo": "parede",
+      "arquivo": "quadro_jardim_botanico.glb",
+      "largura_x": 0.5,
+      "profundidade_y": 0.025,
+      "altura_z": 0.7,
+      "bbox_min": [
+        -0.25,
+        -0.025,
+        -0.35
+      ],
+      "bbox_max": [
+        0.25,
+        0.0,
+        0.35
+      ],
+      "kb": 542,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_xadrez",
+      "nome": "Quadro xadrez ondulado (40 × 50)",
+      "tipo": "parede",
+      "arquivo": "quadro_xadrez.glb",
+      "largura_x": 0.4,
+      "profundidade_y": 0.025,
+      "altura_z": 0.5,
+      "bbox_min": [
+        -0.2,
+        -0.025,
+        -0.25
+      ],
+      "bbox_max": [
+        0.2,
+        0.0,
+        0.25
+      ],
+      "kb": 368,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_abstrato_grande",
+      "nome": "Tela abstrata neutra (120 × 80)",
+      "tipo": "parede",
+      "arquivo": "quadro_abstrato_grande.glb",
+      "largura_x": 1.2,
+      "profundidade_y": 0.035,
+      "altura_z": 0.8,
+      "bbox_min": [
+        -0.6,
+        -0.035,
+        -0.4
+      ],
+      "bbox_max": [
+        0.6,
+        0.0,
+        0.4
+      ],
+      "kb": 433,
+      "categoria": "quadro"
+    },
+    {
+      "id": "quadro_trio_galeria",
+      "nome": "Trio de quadros pequenos (galeria)",
+      "tipo": "parede",
+      "arquivo": "quadro_trio_galeria.glb",
+      "largura_x": 1.06,
+      "profundidade_y": 0.02,
+      "altura_z": 0.4,
+      "bbox_min": [
+        -0.53,
+        -0.02,
+        -0.2
+      ],
+      "bbox_max": [
+        0.53,
+        0.0,
+        0.2
+      ],
+      "kb": 694,
+      "categoria": "quadro"
     }
   ]
 }

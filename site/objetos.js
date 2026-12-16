@@ -46,7 +46,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     obj.rotation.y = (d.rotacao ?? 0) * RAD;
     obj.scale.fromArray(d.escala ?? [1, 1, 1]);
     grupo.add(obj); colocados.push(c);
-    if (item.tipo !== 'parede') colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
+    if (item.tipo !== 'parede' && item.tipo !== 'teto') colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
     return c;
   }
   function remover(c) {
@@ -107,14 +107,15 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const ray = new THREE.Raycaster();
   function posicaoNova(item) {
     const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-    const alt = item.tipo === 'parede' ? 1.5 : 0;
+    // parede: 1,5 m; teto: pendurado no teto (a origem é o ponto de fixação); apoiável (micro-ondas, abajur): na altura de uma bancada
+    const alt = item.tipo === 'parede' ? 1.5 : item.tipo === 'teto' ? 2.6 : item.apoiavel ? 0.9 : 0;
     if (getModo() !== 'andar') return { x: orbita.target.x, y: orbita.target.z, altura: alt, rotacao: 0 };
     ray.set(new THREE.Vector3(camera.position.x, 1.0, camera.position.z), fwd); ray.far = 5;
     const h = ray.intersectObjects(colisores.filter((m) => !m.userData.objeto), false).find((x) => x.face);
     const virarPara = (v) => Math.atan2(v.x, v.z) / RAD;
-    if (item.tipo === 'piso_solto' || !h) {
+    if (item.tipo === 'piso_solto' || item.tipo === 'teto' || !h) {
       const d = h ? Math.max(0.6, Math.min(1.3, h.distance - 0.5)) : 1.3;
-      return { x: camera.position.x + fwd.x * d, y: camera.position.z + fwd.z * d, altura: 0, rotacao: virarPara(fwd.clone().negate()) };
+      return { x: camera.position.x + fwd.x * d, y: camera.position.z + fwd.z * d, altura: item.tipo === 'parede' ? 0 : alt, rotacao: virarPara(fwd.clone().negate()) };
     }
     const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); n.y = 0; n.normalize();
     return { x: h.point.x, y: h.point.z, altura: alt, rotacao: virarPara(n) };
@@ -134,6 +135,18 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   // ------------------------------------------------------------ painel
   const painel = $('painel-objetos'), lista = $('obj-colocados'), ed = $('obj-editor');
   const cat = $('obj-catalogo');
+  // catálogo agrupado por categoria (campo "categoria" do catalogo.json); só "Do Gustavo" começa aberto
+  const CATEGORIAS = { gustavo: 'Do Gustavo', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros' };
+  const grades = {};
+  const grade = (k) => {
+    if (!grades[k]) {
+      const det = document.createElement('details'); det.className = 'obj-grupo'; det.open = k === 'gustavo';
+      const n = catalogo.itens.filter((i) => (i.categoria ?? 'gustavo') === k).length;
+      det.innerHTML = `<summary>${CATEGORIAS[k] ?? k} <small>(${n})</small></summary><div class="obj-grade"></div>`;
+      cat.appendChild(det); grades[k] = det.lastElementChild;
+    }
+    return grades[k];
+  };
   for (const it of catalogo.itens) {
     const b = document.createElement('button'); b.className = 'obj-cat'; b.title = `Adicionar: ${it.nome} (${fmt(it.largura)} × ${fmt(it.profundidade)} × ${fmt(it.altura)} m)`;
     b.innerHTML = `${it.miniatura ? `<img src="objetos/${it.miniatura}" alt="">` : ''}<span>${it.nome.replace(/ \(par\)$/, '')}</span>`;
@@ -142,7 +155,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
       const c = await adicionar(it.id, posicaoNova(it));
       b.disabled = false; selecionar(c); salvar(); listar();
     };
-    cat.appendChild(b);
+    grade(it.categoria ?? 'gustavo').appendChild(b);
   }
   function listar() {
     lista.innerHTML = '';
