@@ -105,6 +105,7 @@ const patchAssada = (sh) => patch(sh, true), patchComum = (sh) => patch(sh, fals
 /** Prepara um material da cena para a luz rebatida e o mapa de lux. assada = usa a luz do céu calculada no Blender. */
 export function prepararMaterial(m, assada = false) {
   if (!m || m.userData.hsw || !(m.isMeshStandardMaterial)) return;
+  if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return;  // já tem shader próprio: não mexo
   m.userData.hsw = true;
   m.onBeforeCompile = assada ? patchAssada : patchComum;
   m.customProgramCacheKey = () => (assada ? 'hsw-assada' : 'hsw');

@@ -138,6 +138,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
     return c._fis;
   }
   const tipoDe = (c) => porId[c.id]?.tipo ?? 'piso';
+  const solidos = () => colocados.filter((o) => !o.rede);  // a rede (rede.js) tem física própria, de pano: fica fora da colisão
   function apoiavel(c) {
     const it = porId[c.id]; if (!it) return false;
     if (it.apoiavel !== undefined) return !!it.apoiavel;
@@ -149,7 +150,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
   // ---------------------------------------------------------------- colisão
   function obstaculos(c, ignorar) {  // [{caixas, uniao}] de tudo que pode bater em c
     const out = [{ caixas: fixos, uniao: null }];
-    for (const o of colocados) if (o !== c && !ignorar?.includes(o)) out.push(mundo(o));
+    for (const o of solidos()) if (o !== c && !ignorar?.includes(o)) out.push(mundo(o));
     return out;
   }
   function piorChoque(c, ignorar) {  // o choque mais fundo de c com qualquer coisa (ou null)
@@ -285,7 +286,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
       if ((eixo === 'x' && tx) || (eixo === 'z' && tz)) continue;
       const k0 = `${eixo}0`, k1 = `${eixo}1`, kc = `c${eixo}`;
       let melhor = null;
-      for (const ob of colocados) {
+      for (const ob of solidos()) {
         if (ob === c || ignorar?.includes(ob) || tipoDe(ob) === 'parede') continue;
         const u = mundo(ob).uniao;
         for (const [mk, ok] of [[k0, k0], [k1, k1], [k0, k1], [k1, k0], [kc, kc]]) {
@@ -317,7 +318,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
     let dy = null, yGuia = null;
     const prop = (d, y) => { if (Math.abs(d) < IMA_ALTURA && (dy === null || Math.abs(d) < Math.abs(dy))) { dy = d; yGuia = y; } };
     prop(CENTRO_QUADRO - o.position.y, CENTRO_QUADRO);
-    const vizinhos = colocados.filter((ob) => ob !== c && tipoDe(ob) === 'parede' && Math.abs(Math.cos(ob.obj.rotation.y - th) - 1) < 1e-3 && Math.abs(nor(ob.obj.position) - nor(o.position)) < 0.06);
+    const vizinhos = solidos().filter((ob) => ob !== c && tipoDe(ob) === 'parede' && Math.abs(Math.cos(ob.obj.rotation.y - th) - 1) < 1e-3 && Math.abs(nor(ob.obj.position) - nor(o.position)) < 0.06);
     for (const ob of vizinhos) {
       const u = mundo(ob).uniao;
       prop(ob.obj.position.y - o.position.y, ob.obj.position.y); prop(u.y1 - eu.y1, u.y1); prop(u.y0 - eu.y0, u.y0);
@@ -332,7 +333,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
     }
     // ao longo da parede: centro sobre um móvel na frente (cama, mesa) ou alinhado com um quadro vizinho
     let dt = null, alvo = null;
-    for (const ob of colocados) {
+    for (const ob of solidos()) {
       if (ob === c || (tipoDe(ob) === 'parede' && !vizinhos.includes(ob))) continue;
       const u = mundo(ob).uniao, centro = tan({ x: u.cx, z: u.cz }), dist = nor({ x: u.cx, z: u.cz }) - nor(o.position);
       if (tipoDe(ob) !== 'parede' && (dist < -0.05 || dist > 1.5 || u.y1 > eu.y0 + 0.05)) continue;
@@ -356,7 +357,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
   function passageiros(c) {
     if (tipoDe(c) === 'parede') return [];
     const eu = mundo(c);
-    return colocados.filter((o) => {
+    return solidos().filter((o) => {
       if (o === c || tipoDe(o) === 'parede' || tipoDe(o) === 'teto') return false;
       const u = mundo(o).uniao;
       if (u.y0 < 0.03) return false;
@@ -394,7 +395,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
   // superfície horizontal sob o cursor (piso, bancada, tampo de mesa, prateleira)
   function superficieSob(raio, c, ignorar) {
     const alvos = superficies.slice();
-    for (const o of colocados) if (o !== c && !ignorar.includes(o) && tipoDe(o) !== 'parede') alvos.push(...o.malhas);
+    for (const o of solidos()) if (o !== c && !ignorar.includes(o) && tipoDe(o) !== 'parede') alvos.push(...o.malhas);
     for (const h of raio.intersectObjects(alvos, false)) {
       if (!h.face) continue;
       const nn = h.face.normal.clone().transformDirection(h.object.matrixWorld);
@@ -491,7 +492,7 @@ export function criarFisica({ scene, camera, geo, colisores, porId, colocados, c
   // tira da parede e de dentro dos outros todos os objetos (e põe os de teto no teto)
   function ajeitarTodos() {
     let n = 0;
-    for (const c of colocados) {
+    for (const c of solidos()) {
       const p = c.obj.position.clone();
       if (tipoDe(c) === 'teto') c.obj.position.y = alturaTeto(c);
       if (tipoDe(c) === 'parede') resolver(c, [], { x: Math.sin(c.obj.rotation.y), z: Math.cos(c.obj.rotation.y) }); else resolver(c, passageiros(c));
