@@ -44,6 +44,17 @@ Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `P
 ## Objetos do Gustavo (biblioteca)
 A cama, a mesa com o computador, a cadeira, os quadros, os remos e as placas ficam em `modelo3d/objetos/`. São gerados por `scripts/gerar_objetos.py`, um `.glb` por item, e ainda não entram no apartamento. Ver `docs/objetos.md`.
 
+### Menu "Objetos" no site
+`python scripts/publicar_objetos.py` copia a biblioteca para `site/objetos/` (malhas com meshopt, miniaturas WebP e `catalogo.json`). Rode de novo sempre que o `gerar_objetos.py` mudar um item.
+
+No site, o botão **Objetos** (atalho `O`) abre o menu (`site/objetos.js`):
+- escolher um item coloca-o na casa: andando, ele vai para a parede para onde você olha (de costas para ela); na maquete, para o centro da vista;
+- para o item selecionado: posição leste (x), posição sul (y), altura do chão e rotação (com a direção da frente em palavras), girar 90°, **encostar na parede**, tamanho (largura, altura e profundidade, com ou sem proporção), duplicar e remover;
+- com o menu aberto, clicar num objeto na cena seleciona e arrastar move (no plano horizontal);
+- móveis de piso bloqueiam a passagem ao andar; objetos de parede, não.
+
+O arranjo fica salvo no navegador (`localStorage`) e pode ser baixado ou aberto em JSON. O arranjo **oficial do projeto** fica em `site/objetos/layout.json` (vazio por enquanto) e é carregado na primeira visita ou pelo botão *Arranjo do projeto*. Formato: `{"versao": 1, "objetos": [{"id", "x", "y", "altura", "rotacao", "escala": [largura, altura, profundidade]}]}`, com `x` = leste, `y` = sul (coordenadas da planta, em metros) e `rotacao` em graus (0 = frente para a entrada/sul, 90 = leste, 180 = varanda, −90 = oeste).
+
 ## Luz
 - **Luz calculada (bake):** o `gerar_modelo_3d.py` subdivide as malhas (arestas de até 0,12 m) e usa o Cycles para calcular a luz que chega a cada vértice, já com os rebatimentos. São dois cálculos:
   - **dia:** só o céu, entrando pela varanda, pelo cobogó e pelas janelas;
