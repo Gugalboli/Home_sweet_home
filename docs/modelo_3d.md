@@ -53,7 +53,14 @@ No site, o botão **Objetos** (atalho `O`) abre o menu (`site/objetos.js`):
 - com o menu aberto, clicar num objeto na cena seleciona e arrastar move (no plano horizontal);
 - móveis de piso bloqueiam a passagem ao andar; objetos de parede, não.
 
-O arranjo fica salvo no navegador (`localStorage`) e pode ser baixado ou aberto em JSON. O arranjo **oficial do projeto** fica em `site/objetos/layout.json` (vazio por enquanto) e é carregado na primeira visita ou pelo botão *Arranjo do projeto*. Formato: `{"versao": 1, "objetos": [{"id", "x", "y", "altura", "rotacao", "escala": [largura, altura, profundidade]}]}`, com `x` = leste, `y` = sul (coordenadas da planta, em metros) e `rotacao` em graus (0 = frente para a entrada/sul, 90 = leste, 180 = varanda, −90 = oeste).
+**Salvamento contínuo na nuvem:** cada mudança é enviada sozinha (0,8 s depois da última, e também ao fechar a página) para `/api/arranjo`. Quem responde é o `worker/index.js`, que guarda o arranjo num Durable Object do Cloudflare (com SQLite; declarado no `wrangler.jsonc`, não precisa criar nada no painel). Vale para qualquer aparelho e não some ao limpar o navegador. O navegador também guarda uma cópia (`localStorage`): sem internet, a mudança fica nele e sobe sozinha quando a conexão volta. O menu mostra o estado ("✓ Salvo na nuvem às …").
+- Histórico: o worker guarda uma cópia do arranjo anterior a cada 10 minutos de mudanças (até 60), em `GET /api/arranjo/historico` e `GET /api/arranjo/historico/<n>`. Para voltar a uma delas, baixe a cópia e abra no menu (*Abrir arquivo*), usando o campo `arranjo`.
+- O site é público: qualquer pessoa com o link pode mexer no arranjo. O histórico serve para desfazer.
+- Para testar localmente com a nuvem, use `npx wrangler dev` (o `python -m http.server` não tem a API; o menu avisa e salva só no navegador).
+
+O arranjo também pode ser baixado ou aberto em JSON. O arranjo **oficial do projeto** fica em `site/objetos/layout.json` (vazio por enquanto); é usado quando a nuvem ainda está vazia e pelo botão *Arranjo do projeto*.
+
+**Tamanho:** régua em % do original com botões − e + (segure para repetir), cada medida em cm com − e + de 1 cm, opção *Manter proporção*, teclas `+`/`−` (5%) e Shift + rodinha do mouse sobre a cena (2%). Formato: `{"versao": 1, "objetos": [{"id", "x", "y", "altura", "rotacao", "escala": [largura, altura, profundidade]}]}`, com `x` = leste, `y` = sul (coordenadas da planta, em metros) e `rotacao` em graus (0 = frente para a entrada/sul, 90 = leste, 180 = varanda, −90 = oeste).
 
 ## Luz
 - **Luz calculada (bake):** o `gerar_modelo_3d.py` subdivide as malhas (arestas de até 0,12 m) e usa o Cycles para calcular a luz que chega a cada vértice, já com os rebatimentos. São dois cálculos:

@@ -1,13 +1,15 @@
 // Menu "Objetos": coloca no apartamento os objetos do Gustavo (site/objetos/, vindos de scripts/publicar_objetos.py)
 // e deixa mudar posição, rotação e tamanho de cada um. O arranjo fica salvo no navegador (localStorage) e pode
-// ser baixado em JSON. O arranjo "oficial" do projeto fica em site/objetos/layout.json (carregado na 1ª visita).
+// ser baixado em JSON. Cada mudança é salva sozinha na nuvem (/api/arranjo, worker/index.js), e também no navegador
+// (localStorage) para não perder nada sem internet. O arranjo "oficial" do projeto fica em site/objetos/layout.json
+// (usado quando a nuvem ainda está vazia).
 //
 // Coordenadas do arranjo (as mesmas da planta): x = leste, y = sul (z do three.js), altura = y do three.js, em metros.
 // rotacao (graus): 0 = frente do objeto virada para o sul (entrada); 90 = leste; 180 = norte (varanda); -90 = oeste.
 // escala: [largura, altura, profundidade], 1 = tamanho do catálogo.
 import * as THREE from 'three';
 
-const CHAVE = 'hsh.arranjo.v1', RAD = Math.PI / 180;
+const CHAVE = 'hsh.arranjo.v2', CHAVE_V1 = 'hsh.arranjo.v1', API = 'api/arranjo', RAD = Math.PI / 180;
 const $ = (id) => document.getElementById(id);
 const fmt = (v, n = 2) => v.toFixed(n).replace('.', ',');
 const FRENTE = (g) => {  // para onde a frente aponta, em palavras
@@ -58,12 +60,43 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     rotacao: Math.round(((c.obj.rotation.y / RAD) % 360 + 540) % 360 - 180), escala: c.obj.scale.toArray().map((v) => +v.toFixed(3)),
   });
   const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados) });
-  function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(arranjo())); } catch { /* modo anônimo */ } }
-  async function aplicar(a) {
+  // ---- salvamento contínuo: navegador na hora; nuvem 0,8 s depois da última mudança (e ao fechar a página)
+  let nuvem = null;  // null = ainda não sei; true = a nuvem responde; false = sem nuvem (offline ou servidor local)
+  let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;  // semApi: servidor sem /api (ex.: python -m http.server)
+  const local = (sinc) => { try { localStorage.setItem(CHAVE, JSON.stringify({ arranjo: arranjo(), atualizado: new Date().toISOString(), sincronizado: sinc })); } catch { /* modo anônimo */ } };
+  const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  function status(txt, cls = '') { const el = $('obj-nuvem'); el.textContent = txt; el.className = `obj-nuvem ${cls}`; }
+  function salvar() {
+    local(false); pendente = true;
+    status('Salvando…', 'pendente');
+    if (semApi) { status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro'); return; }
+    clearTimeout(tSalvar); tSalvar = setTimeout(enviar, 800);
+  }
+  async function enviar(manterViva = false) {
+    clearTimeout(tSalvar); clearTimeout(tRetentar);
+    if (!pendente || (enviando && !manterViva)) return;
+    enviando = true; pendente = false;
+    try {
+      const r = await fetch(API, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(arranjo()), keepalive: manterViva });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const { atualizado } = await r.json();
+      if (!pendente) local(true);
+      nuvem = true; status(`✓ Salvo na nuvem às ${hora(atualizado)}`);
+    } catch {
+      pendente = true; nuvem = false;
+      status('Sem conexão com a nuvem: salvo só neste aparelho. Tento de novo sozinho.', 'erro');
+      tRetentar = setTimeout(enviar, 15000);
+    } finally { enviando = false; if (pendente && nuvem) enviar(); }
+  }
+  const aoSair = () => { if (pendente) enviar(true); };
+  addEventListener('pagehide', aoSair);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') aoSair(); });
+  async function aplicar(a, { guardar = true } = {}) {
     [...colocados].forEach((c) => { grupo.remove(c.obj); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
     colocados.length = 0; selecionar(null);
-    for (const d of a?.objetos ?? []) await adicionar(d.id, d);
-    salvar(); listar();
+    for (const d of a?.objetos ?? []) if (porId[d.id]) await adicionar(d.id, d);
+    if (guardar) salvar();
+    listar();
   }
   async function arranjoPadrao() {
     try { return await fetch('objetos/layout.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)); } catch { return null; }
@@ -135,13 +168,39 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     r.oninput = () => mudar(r.value); n.onchange = () => mudar(n.value);
     $('obj-campos').appendChild(l);
   }
+  // tamanho: % do original (régua e botões) e cada medida em cm, com − e + (segure para repetir)
   const DIMS = [['largura', 0], ['altura', 1], ['profundidade', 2]];
+  function repetir(b, fn) {  // clique = 1 passo; segurar = vários
+    let t1, t2;
+    const parar = () => { clearTimeout(t1); clearInterval(t2); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); document.activeElement?.blur?.(); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 70); }, 380); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, parar));
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+  }
   for (const [k] of DIMS) {
-    const l = document.createElement('label'); l.className = 'obj-dim';
-    l.innerHTML = `<span>${k[0].toUpperCase() + k.slice(1)}</span><input type="number" min="0.02" max="5" step="0.01"><small>m</small>`;
-    ent[`d_${k}`] = l.querySelector('input'); ent[`d_${k}`].onchange = (e) => mudarDim(k, Number(e.target.value));
+    const l = document.createElement('div'); l.className = 'obj-dim';
+    l.innerHTML = `<span>${k[0].toUpperCase() + k.slice(1)}</span><button class="obj-mais" title="−1 cm">−</button><input type="number" min="1" max="500" step="1" aria-label="${k} em cm"><button class="obj-mais" title="+1 cm">+</button><small>cm</small>`;
+    const [menos, mais] = l.querySelectorAll('button'), n = l.querySelector('input');
+    ent[`d_${k}`] = n;
+    n.oninput = () => { const v = Number(n.value); if (v >= 1) mudarDim(k, v / 100); };
+    n.onchange = () => atualizar();
+    const passo = (d) => () => sel && mudarDim(k, Math.max(0.01, medida(k) + d / 100));
+    repetir(menos, passo(-1)); repetir(mais, passo(1));
     $('obj-dims').appendChild(l);
   }
+  const medida = (k) => porId[sel.id][k] * sel.obj.scale.getComponent(DIMS.find((d) => d[0] === k)[1]);
+  function escalarPara(pct) {  // pct do original, mantendo as proporções atuais entre as medidas
+    if (!sel || !(pct > 0)) return;
+    pct = Math.max(10, Math.min(300, pct));
+    sel.obj.scale.multiplyScalar(pct / 100 / sel.obj.scale.x);
+    atualizar(); salvar();
+  }
+  const pctAtual = () => (sel ? sel.obj.scale.x * 100 : 100);
+  $('obj-pct').oninput = (e) => escalarPara(Number(e.target.value));
+  $('obj-pct-n').oninput = (e) => { const v = Number(e.target.value); if (v >= 10) escalarPara(v); };
+  $('obj-pct-n').onchange = () => atualizar();
+  repetir($('obj-menor'), () => escalarPara(Math.round(pctAtual()) - 5));
+  repetir($('obj-maior'), () => escalarPara(Math.round(pctAtual()) + 5));
   function definir(k, v) {
     if (!sel || !Number.isFinite(v)) return;
     const o = sel.obj;
@@ -152,7 +211,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   function mudarDim(k, v) {
     if (!sel || !(v > 0)) return;
     const it = porId[sel.id], i = DIMS.find((d) => d[0] === k)[1], s = sel.obj.scale.toArray();
-    const novo = v / it[k];
+    const novo = Math.max(0.05, Math.min(5, v / it[k]));
     if ($('obj-proporcao').checked) { const f = novo / s[i]; sel.obj.scale.multiplyScalar(f); } else { s[i] = novo; sel.obj.scale.fromArray(s); }
     atualizar(); salvar();
   }
@@ -167,9 +226,12 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
       r.value = v; if (document.activeElement !== n) n.value = k === 'rotacao' ? v : v.toFixed(2);
     }
     $('obj-frente').textContent = `Frente virada para: ${FRENTE(d.rotacao)}`;
-    DIMS.forEach(([k, i]) => { if (document.activeElement !== ent[`d_${k}`]) ent[`d_${k}`].value = (it[k] * d.escala[i]).toFixed(2); });
-    const pct = d.escala.every((v) => Math.abs(v - d.escala[0]) < 1e-3) ? `${Math.round(d.escala[0] * 100)}%` : 'fora de proporção';
-    $('obj-escala').textContent = `Tamanho: ${pct} do original`;
+    DIMS.forEach(([k, i]) => { if (document.activeElement !== ent[`d_${k}`]) ent[`d_${k}`].value = Math.round(it[k] * d.escala[i] * 100); });
+    const pct = Math.round(d.escala[0] * 100);
+    $('obj-pct').value = pct; if (document.activeElement !== $('obj-pct-n')) $('obj-pct-n').value = pct;
+    const prop = d.escala.every((v) => Math.abs(v - d.escala[0]) < 1e-3);
+    $('obj-escala').textContent = prop ? `Original: ${Math.round(it.largura * 100)} × ${Math.round(it.altura * 100)} × ${Math.round(it.profundidade * 100)} cm (L × A × P)`
+      : `Fora da proporção original (${d.escala.map((v) => Math.round(v * 100)).join(' / ')}%)`;
     caixa.box.setFromObject(sel.obj);
   }
   function selecionar(c) {
@@ -243,11 +305,43 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     if (painel.classList.contains('oculto') || !sel) return;
     if (e.code === 'Delete' || e.code === 'Backspace') remover(sel);
     if (e.code === 'KeyR') definir('rotacao', paraDados(sel).rotacao + (e.shiftKey ? -90 : 90));
+    if (e.code === 'Equal' || e.code === 'NumpadAdd') escalarPara(Math.round(pctAtual()) + 5);
+    if (e.code === 'Minus' || e.code === 'NumpadSubtract') escalarPara(Math.round(pctAtual()) - 5);
   });
+  // Shift + rodinha do mouse sobre a cena: muda o tamanho do objeto selecionado (2% por passo)
+  canvas.addEventListener('wheel', (e) => {
+    if (!e.shiftKey || !sel || painel.classList.contains('oculto')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const d = (e.deltaY || e.deltaX) > 0 ? -2 : 2;
+    escalarPara(Math.round(pctAtual()) + d);
+  }, { passive: false, capture: true });
 
   // ------------------------------------------------------------ início: o que estava salvo no navegador, senão o arranjo do projeto
-  let inicial = null;
-  try { inicial = JSON.parse(localStorage.getItem(CHAVE)); } catch { /* ignora */ }
-  await aplicar(inicial ?? await arranjoPadrao());
-  return { colocados, adicionar, remover, selecionar, aplicar, arranjo, alternarPainel, get selecionado() { return sel; } };
+  // a nuvem é a fonte principal; o navegador guarda o que ainda não chegou lá (ex.: mudança feita sem internet)
+  let loc = null;
+  try {
+    loc = JSON.parse(localStorage.getItem(CHAVE));
+    const v1 = !loc && JSON.parse(localStorage.getItem(CHAVE_V1));  // versão anterior do site: só no navegador
+    if (v1) loc = { arranjo: v1, atualizado: null, sincronizado: false };
+  } catch { /* ignora */ }
+  let remoto = null;
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (r.ok && (r.headers.get('content-type') || '').includes('json')) { remoto = await r.json(); nuvem = true; } else { nuvem = false; semApi = r.status === 404 || r.ok; }
+  } catch { nuvem = false; }
+  const localNaoEnviado = loc && !loc.sincronizado && loc.arranjo?.objetos;
+  const localMaisNovo = localNaoEnviado && (!remoto?.atualizado || !loc.atualizado || loc.atualizado > remoto.atualizado);
+  if (nuvem && remoto?.arranjo && !localMaisNovo) {
+    await aplicar(remoto.arranjo, { guardar: false }); local(true);
+    status(`✓ Salvo na nuvem (última mudança: ${new Date(remoto.atualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })})`);
+  } else if (localNaoEnviado) {
+    await aplicar(loc.arranjo, { guardar: false });
+    pendente = true; if (nuvem) enviar(); else if (!semApi) status('Sem conexão com a nuvem: salvo só neste aparelho.', 'erro');
+  } else {
+    await aplicar(loc?.arranjo ?? await arranjoPadrao(), { guardar: false });
+    status(nuvem ? '✓ Nuvem pronta: as mudanças serão salvas sozinhas.' : 'Sem conexão com a nuvem: salvo só neste aparelho.', nuvem ? '' : 'erro');
+  }
+  if (semApi) status('Este servidor não tem a nuvem: salvo só neste navegador.', 'erro');
+  else if (nuvem === false) tRetentar = setTimeout(() => { pendente = pendente || !!localNaoEnviado; enviar(); }, 15000);
+  return { colocados, adicionar, remover, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; } };
 }
