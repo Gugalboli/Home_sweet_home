@@ -76,5 +76,4 @@ Proporções tiradas das fotos, com a largura da varanda (1,55) e a altura da mu
 | Mureta | 1,00 de altura, peitoril de 4 cm com beiral de 2 cm para dentro | Fotos da varanda | Média |
 | Painel de cobogó | 1,26 × 0,53, de 0,22 a 0,75 do piso, encostado na parede leste (0,29 livre à oeste) | Fotos da varanda | Média |
 | Furos do cobogó | 12 colunas × 5 linhas (3 blocos de 5 × 5, o 3º cortado), furo ~6,5 cm, passo ~10,5 cm | Fotos da varanda | Média |
-| Tela de proteção | do peitoril (1,00) até a viga (2,35), malha ~5 cm | Fotos da varanda | Média |
 | Folhas da porta | vidro de 0,93 a 1,93; veneziana de 0,09 a 0,86; travessa no meio | Foto da porta (15/12) | Média |

@@ -41,7 +41,6 @@ EXTRA = {
     "CORRP":  dict(hex="#C9C2B4", rugosidade=0.7),             # piso do corredor
     "VIDRO":  dict(hex="#DCEBF2", rugosidade=0.05, alpha=0.18),
     "VIDRO_FOSCO": dict(hex="#F1F4F3", rugosidade=0.45, alpha=0.82),  # folha direita da varanda (vidro jateado)
-    "REDE":   dict(hex="#F2F2EE", rugosidade=0.8),                  # tela de proteção (alpha da textura)
     "FAC":    dict(hex="#E2D7AE", rugosidade=0.9),                  # fachada creme (batente externo da varanda; foto 15/12)
     "CROMO":  dict(hex="#D0D2D4", rugosidade=0.2, metal=1.0),
     "ESCURO": dict(hex="#1C1C1C", rugosidade=0.9),
@@ -79,8 +78,6 @@ def material(cod):
         img = bpy.data.images.load(TEX[cod]); img.pack()
         tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img
         nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
-        if cod == "REDE":  # fios da tela: alpha da textura (glTF alphaMode BLEND)
-            nt.links.new(tn.outputs["Alpha"], bsdf.inputs["Alpha"]); m.surface_render_method = "BLENDED"
     if "alpha" in d:
         bsdf.inputs["Alpha"].default_value = d["alpha"]; m.surface_render_method = "BLENDED"
     if "emissao" in d:
@@ -254,7 +251,7 @@ for k, j in enumerate(G["janelas"] + [dict(nome="furo_ac", box=G["furo_ac"]["box
             painel(f"Parede_caixilho_{j['nome']}_m", p0, p1, 0.04, zm - 0.015, zm + 0.015, "JN1", cP)
 
 # mureta da varanda (fotos de 15/12): alvenaria branca, painel de cobogó 12 × 5 encostado na parede leste,
-# peitoril com beiral, rodapé e tela de proteção até a viga
+# peitoril com beiral e rodapé. A tela de proteção das fotos fica fora do modelo (pedido do Gustavo, v11)
 pp = G["parapeito"]; x0, y0, x1, y1 = pp["box"]; cb = pp["cobogo"]; pe = pp["peitoril"]
 mu = Malha(); REC = 0.01  # o painel fica 1 cm recuado da face da mureta
 mu.caixa_planta(x0, y0, x1, y1, 0, cb["z0"], "CB1")
@@ -280,16 +277,13 @@ for r in range(cb["linhas"]):
                   (xa, Yi, hz0 + 0.004), (xb, Yi, hz0 + 0.004), (xb, Yo, hz0 + 0.03), (xa, Yo, hz0 + 0.03)], "CB1")
 mu.caixa_planta(x0, y1, x1, y1 + 0.012, 0, 0.07, "RD")  # rodapé da mureta
 mu.objeto("Parapeito_mureta", cP)
-tl = pp["tela"]; tm = Malha(); yt = -(y0 + 0.01)
-tm.v = [(x0, yt, tl["z0"]), (x1, yt, tl["z0"]), (x1, yt, tl["z1"]), (x0, yt, tl["z1"])]
-tm.f = [(0, 1, 2, 3)]; tm.m = ["REDE"]; tm.r = [False]
-tm.objeto("Tela_protecao", cP)
+
 
 # ---------------------------------------------------------------- pisos, soleiras, teto, rodapés
 cF = colecao("Pisos")
 for k, (x0, y0, x1, y1) in G["comodos"].items():
     caixa(f"Piso_{k}", x0, y0, x1, y1, -0.02, 0, PISO[k]["material"], cF, rot=PISO[k]["direcao_reguas"] == "LO", so_topo=True)
-SOLEIRA = {"porta_entrada": "PV2", "porta_cozinha": "PV2", "vao_hall_sala": "PV2", "vao_sala_quarto": "PV2",
+SOLEIRA = {"porta_entrada": "PV1", "porta_cozinha": "PV1", "vao_hall_sala": "PV1", "vao_sala_quarto": "PV1",
            "porta_banheiro": "CR1", "porta_varanda": "PV1"}
 for nome, mat_ in SOLEIRA.items():
     for k, g in enumerate(regiao_no_muro(G["aberturas"][nome]["box"])):
@@ -533,7 +527,7 @@ import numpy as np
 BAKE_PASSO = float(os.environ.get("BAKE_PASSO", "0.12"))      # tamanho máx. de aresta (m) = resolução da luz
 BAKE_AMOSTRAS = int(os.environ.get("BAKE_AMOSTRAS", "256"))
 BAKE_SUAVIZAR = int(os.environ.get("BAKE_SUAVIZAR", "6"))     # passadas de média com os vizinhos (tira o ruído)
-SEM_BAKE = ("Fundo", "Vidro", "Tela", "Box_vidro", "Teto_plafon", "Teto_ventilador_luz", "Movel_tomada")
+SEM_BAKE = ("Fundo", "Vidro", "Box_vidro", "Teto_plafon", "Teto_ventilador_luz", "Movel_tomada")
 
 def subdividir(ob, L):
     bm = bmesh.new(); bm.from_mesh(ob.data)

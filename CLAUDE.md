@@ -20,7 +20,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
   `pip install -r scripts/requirements.txt && python scripts/gerar_planta.py`
   Depois **regenere o 3D** (Blender como módulo, Python 3.13):
   `pip install -r scripts/requirements-3d.txt && python scripts/gerar_modelo_3d.py`. Isso atualiza `modelo3d/` e `site/modelo/`. A compressão meshopt usa `npx @gltf-transform/cli` (requer Node.js).
-  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender).
+  O script gera `blueprints/atual/planta_apartamento.{svg,png,dxf}`, a folha `planta_acabamentos.{svg,png}` e `planta_materiais.json` (materiais e cores para o Blender), e copia as duas folhas SVG para `site/planta/` (botão *Planta* do site).
 - Antes de sobrescrever `blueprints/atual/`, copie a versão anterior para `blueprints/historico/vN_AAAA-MM-DD/` e registre a mudança em `docs/historico.md`.
 - Depois de gerar, **abra o PNG e confira** se há rótulos sobrepostos.
 - Não invente medida. Toda medida nova entra em `docs/medidas.md` com a **fonte** e a **confiança** (alta / média / baixa).
@@ -48,7 +48,7 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `wrangler.jsonc` | Config do deploy. **Não mude `"name": "home-sweet-home"`** |
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 
-## Resumo do estado atual (v10, 15/12/2026; site publicado)
+## Resumo do estado atual (v11, 15/12/2026; site publicado)
 Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada ("norte" da planta, com árvores; na real ela aponta para ~125°, leste-sudeste) para a entrada ("sul"):
 
 1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
@@ -57,9 +57,9 @@ Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. 
 4. **Sala**, 2,85 × 2,90
 5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira) + **vão técnico do prédio** (~0,35, na ponta leste)
 
-Acabamentos: piso vinílico amadeirado greige no quarto e na varanda; mais escuro (marrom-taupe) na sala, no hall e na cozinha (na cozinha, réguas L-O); cerâmica branca no banheiro. Paredes brancas, com azulejo branco no banheiro e na cozinha (nas paredes norte e sul; a da janela é pintada). Ver `docs/acabamentos.md`.
+Acabamentos: piso vinílico amadeirado greige (PV1) em todo o apartamento, menos o banheiro (na cozinha, réguas L-O); cerâmica branca no banheiro. Paredes brancas, com azulejo branco no banheiro e na cozinha (nas paredes norte e sul; a da janela é pintada). Ver `docs/acabamentos.md`.
 
-Varanda (v10): porta de 3 folhas (2 dobráveis à esquerda + 1 à direita), mureta com painel de cobogó 12 × 5, tela de proteção e vista com árvores pintadas (`scripts/paisagem.py`). No site, as portas abrem e fecham. A varanda aponta para ~125° (`FACHADA_AZ`; o endereço não entra no repositório). Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz calculada no Blender (cerca de 2,5 min para gerar) e sol em tempo real no site. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
+Varanda (v10): porta de 3 folhas (2 dobráveis à esquerda + 1 à direita), mureta com painel de cobogó 12 × 5 (sem a tela de proteção, a pedido) e vista com árvores pintadas (`scripts/paisagem.py`). No site, as portas abrem e fecham. A varanda aponta para ~125° (`FACHADA_AZ`; o endereço não entra no repositório). Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz calculada no Blender (cerca de 2,5 min para gerar) e sol em tempo real no site. Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
 
 ## Convenções
 - Medidas **internas**, em **metros**, com vírgula decimal nos textos.

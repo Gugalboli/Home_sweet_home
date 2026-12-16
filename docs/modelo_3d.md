@@ -35,7 +35,7 @@ e abra <http://localhost:8000>.
   - estante embutida do quarto, prateleiras da sala;
   - na cozinha: bancada de granito com pé, cuba inox, armário aéreo e prateleirinha;
   - no banheiro: box de vidro, pia de mármore e vaso;
-  - na varanda: aquecedor com duto, mureta com painel de cobogó (furos em geometria real, base inclinada), peitoril, rodapé e tela de proteção (textura com transparência);
+  - na varanda: aquecedor com duto, mureta com painel de cobogó (furos em geometria real, base inclinada), peitoril e rodapé (a tela de proteção fica de fora, pedido do Gustavo);
   - tomadas, plafons e ventilador de teto.
 - **Entorno simples:** corredor do prédio (paredes amarelas), vão técnico com a condensadora e a **vista da varanda**: 3 planos de árvores pintadas por `scripts/paisagem.py` (6, 16 e 32 m da fachada; flamboyant, araucária, árvore de flor amarela, mata e prédios), desenhados no site sem luz da cena, mais um céu em degradê.
 
@@ -72,6 +72,7 @@ O arranjo fica salvo no navegador (`localStorage`) e pode ser baixado ou aberto 
   - colisão com paredes, móveis e portas.
 - **Maquete:** vista orbital sem teto (`M`).
 - **Portas:** clique ou toque numa porta para abrir ou fechar; `E` mexe na porta do centro da tela; `P` ou o botão *Portas* abre ou fecha todas. A luz calculada é a das portas abertas.
+- **Planta:** o botão *Planta* (ou `B`) abre a planta baixa vigente e a folha de acabamentos, com zoom (roda/pinça), arrasto e um ponto laranja com o cone do olhar onde você está. As folhas ficam em `site/planta/`, copiadas por `gerar_planta.py` a cada execução junto com `planta_info.json` (versão, escala e origem em px); o código está em `site/planta.js`.
 - **Ferramentas:** sol por hora e estação, teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
 - O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 
