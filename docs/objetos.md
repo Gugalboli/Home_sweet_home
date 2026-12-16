@@ -42,6 +42,22 @@ Nenhum objeto foi medido com trena. As medidas vêm de tamanhos-padrão e das pr
 | 6 | Cama (`cama_casal`) | Casal-padrão de 1,38 × 1,88 m. Box até 0,30 e colchão até 0,55. O edredom branco tem listras finas cinza (período de 8,5 cm) e cai pelas laterais. Tem 3 travesseiros brancos e um rolo cinza. Sem cabeceira. | Medida-padrão de casal; fotos 06 e 07 | média (tipo); baixa (medidas) |
 | 7 | Placas de samba (`placas_samba`) | Cada uma com 0,30 × 0,225 m e 4 mm de espessura, pretas, com moldura e texto creme. Ficam uma sobre a outra, com 13,5 cm entre elas. Textos: "SAMBA TAMBÉM É REZA" e "VIVE MELHOR QUEM SAMBA". | Proporção 1,32 na foto 05; o tamanho é estimado | baixa (tamanho); alta (desenho) |
 
+## Objetos genéricos (sem foto de referência)
+Pedido do Gustavo em 16/12/2026: itens para planejar a casa que ele **ainda não tem**. Ficam em `scripts/objetos_genericos.py` (chamado pelo `gerar_objetos.py`) e aparecem no menu Objetos agrupados por categoria (campo `categoria` do catálogo). As medidas são de modelos comuns no mercado; nenhuma é medida real (confiança **baixa**, servem para planejar).
+
+| Categoria | Itens (`id`) | Medidas adotadas |
+|---|---|---|
+| Eletrodomésticos | `geladeira` (duplex inox), `geladeira_pequena` (retrô, 1 porta), `frigobar`, `micro_ondas` (20 L) | 0,70 × 0,72 × 1,86; 0,55 × 0,65 × 1,50; 0,48 × 0,52 × 0,85; 0,46 × 0,36 × 0,27 m |
+| Plantas | `planta_costela_adao`, `planta_figueira_lira`, `planta_espada`, `planta_pilea` (mesa), `planta_jiboia_parede`, `planta_samambaia_parede`, `planta_macrame` (teto) | alturas de ~0,25 a 1,5 m |
+| Luminárias | chão: `luminaria_arco`, `luminaria_tripe`, `luminaria_coluna_papel`; mesa: `luminaria_cogumelo`, `luminaria_globo_mesa`, `luminaria_articulada`; teto: `pendente_palha`, `pendente_globo`, `plafon`, `trilho_spots`; parede: `arandela` | ver o script |
+| Quadros | `quadro_arcos`, `quadro_sol`, `quadro_linha`, `quadro_recortes`, `quadro_botanico`, `quadro_montanhas`, `quadro_bauhaus`, `quadro_jardim_botanico`, `quadro_xadrez`, `quadro_abstrato_grande` (tela 1,20 × 0,80), `quadro_trio_galeria` | tamanhos-padrão de pôster (30 × 40, 40 × 50, 50 × 70, 70 × 50) |
+
+**Artes dos quadros:** todas originais, desenhadas pelo próprio script (Pillow/numpy), inspiradas nos estilos de parede "aesthetic" que mais aparecem no Pinterest: arcos boho em terracota, sol de meio de século, linha contínua com manchas orgânicas, recortes orgânicos, botânico, montanhas em camadas, Bauhaus, xadrez ondulado em tons pastel, tela abstrata neutra e um trio pequeno para galeria. O pôster do Jardim Botânico (aleias de palmeiras-imperiais) é uma homenagem ao bairro. Nenhuma imagem foi copiada.
+
+**Tipos e origem:** além de `parede`, `piso` e `piso_solto`, há o tipo **`teto`** (pendentes, plafon, trilho, macramê): a origem é o ponto de fixação no teto e o objeto cresce para baixo. `apoiavel: true` marca o que pode ficar em cima de mesa ou bancada (micro-ondas, luminárias de mesa, pilea); o site coloca esses itens a 0,90 m do chão.
+
+**Luminárias prontas para a luz** (contrato com o site, `site/luzes.js`): cada luminária tem no catálogo a lista `luz` com `tipo` (`ponto` ou `spot`), `pos` (sistema do glTF do objeto, y = altura), `dir`, `lumens`, `kelvin`, `angulo`, `penumbra` e `sombra`. Os materiais que brilham começam com `Emissor` e as cúpulas que deixam a luz passar (tecido, vidro, palha) são malhas com nome começando por `Cupula`. Um nó vazio `Luz_<id>_<n>` marca cada ponto de luz no `.glb`.
+
 ## Rede de dormir
 A rede não vem do Blender: é feita e simulada no site (`site/rede.js`), com física própria entre dois ganchos que o Gustavo escolhe. Ver `docs/modelo_3d.md`.
 
