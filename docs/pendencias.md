@@ -16,6 +16,7 @@
 - [ ] Alturas do modelo 3D sem medição: topo dos vãos (2,10–2,20), bandeiras (até 2,45), janelas altas, aéreo da cozinha (1,60–2,40) e estante (até 2,45).
 - [ ] Tamanho real das réguas do piso e dos azulejos, e cores sob luz neutra (hoje vêm de fotos com HDR).
 - [ ] Se a torneira da varanda é ponto de máquina de lavar e se há tomada ali.
+- [ ] **Medir os objetos do Gustavo** com trena: quadros (os dois pares), remos, placas, mesa e gaveteiro, monitores, cama e altura do box. Confirmar também como a ponta esquerda da mesa se apoia. Hoje as medidas são estimadas (ver `docs/objetos.md`).
 
 ## Melhorias do modelo 3D (a priorizar com o Gustavo)
 1. ~~**Realismo de luz**~~: feito na v9. Ainda dá para melhorar: reflexos de piso e espelho, luz de fim de tarde mais quente, sombras da noite nos móveis.
@@ -29,4 +30,6 @@
 - [x] Site 3D publicado no Cloudflare (15/12/2026).
 - [ ] Validar a planta (v8) e o site com o Gustavo e com a namorada, que também esteve na visita.
 - [ ] Melhorias do modelo 3D (lista acima).
+- [x] Biblioteca 3D dos objetos do Gustavo (`modelo3d/objetos/`, 15/12/2026).
+- [ ] Posicionar os objetos da biblioteca no apartamento (`gerar_modelo_3d.py`).
 - [ ] Planejar o layout de mobília (cama, sofá, mesa, geladeira, máquina de lavar) no site.
