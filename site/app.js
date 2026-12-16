@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { iniciarObjetos } from './objetos.js';
+import { iniciarDesign } from './design.js';
 import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
@@ -390,10 +391,13 @@ try {
   objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes });
   luzes.conectar(objetos);
 } catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
+// menu Disposição e painel Design: propostas de design de interiores (site/design.js)
+let design = null;
+try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo }); } catch (e) { console.warn('Propostas de design indisponíveis:', e); $('disposicao').classList.add('oculto'); $('bt-design').classList.add('oculto'); }
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, luzes, renderer, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, renderer, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

@@ -63,7 +63,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     obj.rotation.y = (d.rotacao ?? 0) * RAD;
     obj.scale.fromArray(d.escala ?? [1, 1, 1]);
     grupo.add(obj); colocados.push(c);
-    if (item.tipo !== 'parede' && item.tipo !== 'teto') colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
+    if (item.tipo !== 'parede' && item.tipo !== 'teto' && !item.tapete) colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
     luz?.aoAdicionar(c, item, d.luz);
     return c;
   }
@@ -84,10 +84,13 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   let nuvem = null;  // null = ainda não sei; true = a nuvem responde; false = sem nuvem (offline ou servidor local)
   let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;
   let versao = null;  // versão compartilhada aberta pelo link: nada do que se muda nela é salvo  // semApi: servidor sem /api (ex.: python -m http.server)
-  const local = (sinc) => { if (versao) return; try { localStorage.setItem(CHAVE, JSON.stringify({ arranjo: arranjo(), atualizado: new Date().toISOString(), sincronizado: sinc })); } catch { /* modo anônimo */ } };
+  // proposta de design aberta no menu Disposição (site/design.js): mexer nela não salva nada na nuvem
+  let proposta = null, minha = null;
+  const local = (sinc) => { if (versao || proposta) return; try { localStorage.setItem(CHAVE, JSON.stringify({ arranjo: arranjo(), atualizado: new Date().toISOString(), sincronizado: sinc })); } catch { /* modo anônimo */ } };
   const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   function status(txt, cls = '') { const el = $('obj-nuvem'); el.textContent = txt; el.className = `obj-nuvem ${cls}`; }
   function salvar() {
+    if (proposta) { status(`Proposta “${proposta.nome}”: o que você mudar aqui fica só nesta tela, sem mexer na sua disposição.`, 'pendente'); return; }
     if (versao) { status(`Versão compartilhada: o que você mudar aqui não é salvo nem altera a decoração principal.`, 'pendente'); return; }
     local(false); pendente = true;
     status('Salvando…', 'pendente');
@@ -116,6 +119,8 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   async function aplicar(a, { guardar = true } = {}) {
     [...colocados].forEach((c) => { c.rede?.destruir(); grupo.remove(c.obj); luz?.aoRemover(c); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
     colocados.length = 0; selecionar(null);
+    // baixa todos os modelos de uma vez (em paralelo) antes de montar a cena
+    await Promise.all([...new Set((a?.objetos ?? []).map((d) => d.id))].filter((id) => porId[id] && porId[id].tipo !== 'rede').map((id) => carregar(id).catch(() => null)));
     for (const d of a?.objetos ?? []) if (porId[d.id]) await adicionar(d.id, d);
     luz?.aplicarExtra(a?.luzes);
     if (guardar) salvar();
@@ -160,7 +165,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const painelRede = montarPainelRede($('obj-editor-rede'), { salvar: () => salvar(), aviso: (t) => aviso(t) });
   const cat = $('obj-catalogo');
   // catálogo agrupado por categoria (campo "categoria" do catalogo.json); só "Do Gustavo" começa aberto
-  const CATEGORIAS = { gustavo: 'Do Gustavo', rede: 'Rede de dormir', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros' };
+  const CATEGORIAS = { gustavo: 'Do Gustavo', rede: 'Rede de dormir', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros', movel: 'Móveis', textil: 'Tapetes e cortinas' };
   const catDe = (i) => i.categoria ?? (i.tipo === 'rede' ? 'rede' : i.luz || i.id.startsWith('luz_') ? 'luminaria' : 'gustavo');
   const grades = {};
   const grade = (k) => {
@@ -480,5 +485,30 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   else if (nuvem === false) tRetentar = setTimeout(() => { pendente = pendente || !!localNaoEnviado; enviar(); }, 15000);
   listarVersoes();
   return api();
-  function api() { return { colocados, fisica: fis, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; }, get versao() { return versao; } }; }
+  // menu Disposição: troca entre a disposição do Gustavo (a salva na nuvem) e as propostas de design.
+  // p = { id, nome, arranjo } ou null para voltar à sua. As mudanças feitas numa proposta ficam guardadas nela
+  // (p.editado) enquanto a página estiver aberta, para dar para ir e voltar comparando.
+  async function mostrarDisposicao(p) {
+    if (p === proposta) return;
+    if (proposta) proposta.editado = arranjo();
+    else { if (pendente) await enviar(); minha = arranjo(); }
+    proposta = p ?? null;
+    await aplicar(p ? (p.editado ?? p.arranjo) : minha, { guardar: false });
+    if (p) salvar();
+    else status(versao ? 'Versão compartilhada: o que você mudar aqui não é salvo nem altera a decoração principal.' : nuvem ? '✓ Sua disposição (salva na nuvem).' : 'Sua disposição.', versao ? 'pendente' : '');
+  }
+  // a proposta aberta vira a disposição do Gustavo; a anterior fica guardada como versão (link) para voltar quando quiser
+  async function adotarProposta() {
+    if (!proposta) return null;
+    let link = null;
+    try {
+      const r = await fetch(API_V, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: `Minha disposição antes de “${proposta.nome}”`, arranjo: minha }) });
+      if (r.ok) { link = linkDe((await r.json()).id); listarVersoes(); }
+    } catch { /* sem nuvem: segue, o navegador e o histórico da nuvem ainda guardam */ }
+    proposta.editado = null; proposta = null; minha = null;
+    if (versao) { versao = null; history.replaceState(null, '', location.pathname); $('faixa-versao').classList.add('oculto'); $('obj-versao-acoes').classList.add('oculto'); }
+    salvar();
+    return { link };
+  }
+  function api() { return { mostrarDisposicao, adotarProposta, get proposta() { return proposta; }, colocados, fisica: fis, adicionar, remover, salvar, colocarNovo, catalogo: porId, selecionar, aplicar, arranjo, alternarPainel, escalarPara, enviar, get selecionado() { return sel; }, get pendente() { return pendente; }, get versao() { return versao; } }; }
 }

@@ -53,6 +53,12 @@ Pedido do Gustavo em 16/12/2026: itens para planejar a casa que ele **ainda não
 | Luminárias | chão: `luminaria_arco`, `luminaria_tripe`, `luminaria_coluna_papel`; mesa: `luminaria_cogumelo`, `luminaria_globo_mesa`, `luminaria_articulada`; teto: `pendente_palha`, `pendente_globo`, `plafon`, `trilho_spots`; parede: `arandela` | ver o script |
 | Quadros | `quadro_arcos`, `quadro_sol`, `quadro_linha`, `quadro_recortes`, `quadro_botanico`, `quadro_montanhas`, `quadro_bauhaus`, `quadro_jardim_botanico`, `quadro_xadrez`, `quadro_abstrato_grande` (tela 1,20 × 0,80), `quadro_trio_galeria` | tamanhos-padrão de pôster (30 × 40, 40 × 50, 50 × 70, 70 × 50) |
 
+| Móveis | `sofa_linho`, `mesa_lateral`, `mesa_jantar_redonda`, `cadeira_madeira`, `criado_mudo`, `guarda_roupa`, `estante_parede` | 1,50 × 0,82 × 0,81; Ø 0,40 × 0,52; Ø 0,75 × 0,75; 0,44 × 0,50 × 0,80; 0,45 × 0,38 × 0,50; 1,50 × 0,59 × 2,20; 1,00 × 0,24 × 1,13 m |
+| Tapetes e cortinas | `tapete_sala` (juta), `tapete_quarto` (lã cru), `cortina_linho` | 1,40 × 2,00; 1,60 × 2,30; 1,60 × 2,50 m |
+| Luminárias e plantas (propostas) | `cabeceira_ripada` (painel ripado com fita de LED, 2.400 K), `planta_zamioculca` | 1,80 × 1,10 m; 0,78 m |
+
+Os móveis, tapetes e cortinas entraram em 16/12/2026 para as propostas de design (`docs/design_interiores.md`): madeira freijó e nogueira, linho cru, palhinha e juta. **Tapete:** o campo `tapete: true` do catálogo deixa o tapete fora da colisão com os móveis (`site/fisica.js`) e fora dos obstáculos ao andar; ele só bate nas paredes.
+
 **Artes dos quadros:** todas originais, desenhadas pelo próprio script (Pillow/numpy), inspiradas nos estilos de parede "aesthetic" que mais aparecem no Pinterest: arcos boho em terracota, sol de meio de século, linha contínua com manchas orgânicas, recortes orgânicos, botânico, montanhas em camadas, Bauhaus, xadrez ondulado em tons pastel, tela abstrata neutra e um trio pequeno para galeria. O pôster do Jardim Botânico (aleias de palmeiras-imperiais) é uma homenagem ao bairro. Nenhuma imagem foi copiada.
 
 **Tipos e origem:** além de `parede`, `piso` e `piso_solto`, há o tipo **`teto`** (pendentes, plafon, trilho, macramê): a origem é o ponto de fixação no teto e o objeto cresce para baixo. `apoiavel: true` marca o que pode ficar em cima de mesa ou bancada (micro-ondas, luminárias de mesa, pilea); o site coloca esses itens a 0,90 m do chão.

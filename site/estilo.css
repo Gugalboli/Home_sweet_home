@@ -185,3 +185,44 @@ kbd { background: #eef1f4; border: 1px solid #ccd3da; border-radius: 4px; paddin
 #faixa-versao { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4; max-width: min(560px, 60vw); background: #e67e22; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 #faixa-versao a { color: #fff; font-weight: 600; }
 @media (max-width: 640px) { #faixa-versao { top: auto; bottom: 100px; max-width: 92vw; } }
+
+/* menu Disposição e painel Design (site/design.js) */
+#disposicao { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 8px; padding: 0 4px 0 10px; box-shadow: 0 1px 4px rgba(0,0,0,.18); font-size: 13px; font-weight: 600; }
+#disposicao select { font: inherit; font-weight: 500; border: 0; background: transparent; padding: 7px 2px; max-width: 210px; cursor: pointer; }
+body.vendo-proposta #disposicao { background: #2f4a3a; color: #fff; }
+body.vendo-proposta #disposicao select { color: #fff; }
+body.vendo-proposta #disposicao option { color: #1d2733; }
+#painel-design { position: fixed; top: 100px; right: 12px; width: 380px; max-height: calc(100vh - 160px); overflow-y: auto; background: rgba(252,250,246,.98); border-radius: 10px; padding: 12px 16px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 13px; line-height: 1.45; color: #2a2a28; }
+#painel-design h2 { margin: 0; font-size: 16px; }
+#painel-design h3 { margin: 14px 0 6px; font-size: 14px; }
+#painel-design h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b5a45; }
+#painel-design p { margin: 6px 0; }
+#painel-design ul { margin: 4px 0; padding-left: 18px; }
+#painel-design li { margin: 3px 0; }
+#painel-design .dica { color: #6b6a66; font-size: 12px; }
+#painel-design button { box-shadow: none; border: 1px solid #d8d0c2; padding: 5px 9px; background: #fff; }
+#painel-design .ds-nome { font-size: 17px; margin-top: 6px; }
+#painel-design .ds-resumo { font-size: 14px; color: #3d3a35; }
+.ds-zonas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.ds-zonas span { background: #efe8dc; border-radius: 6px; padding: 5px 8px; font-weight: 600; }
+.ds-zonas small { display: block; font-weight: 400; color: #6b5a45; font-size: 11px; }
+.ds-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.ds-pc ul { padding-left: 14px; font-size: 12px; }
+.ds-tec { font-size: 12.5px; }
+.ds-paleta { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.ds-paleta span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+.ds-paleta i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
+.ds-compras { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ds-compras td { border-top: 1px solid #e6dfd3; padding: 4px 4px 4px 0; vertical-align: top; }
+.ds-compras td + td { color: #6b5a45; white-space: nowrap; padding-left: 8px; }
+.ds-cartoes { display: grid; gap: 8px; margin: 10px 0; }
+#painel-design .ds-cartao { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border-radius: 8px; border-color: #cdbfa8; }
+.ds-cartao span { font-weight: 400; font-size: 12px; color: #5b564e; }
+.ds-linha, .ds-refs { margin-top: 12px; }
+.ds-linha summary, .ds-refs summary { font-weight: 600; cursor: pointer; }
+.ds-ok { background: #e3efe3; border-radius: 6px; padding: 6px 8px; word-break: break-all; }
+@media (max-width: 640px) {
+  #painel-design { top: auto; bottom: 56px; left: 3vw; right: 3vw; width: auto; max-height: 55vh; }
+  #disposicao span { display: none; }
+  #disposicao select { max-width: 120px; }
+}
