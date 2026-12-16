@@ -60,6 +60,14 @@ No site, o botão **Objetos** (atalho `O`) abre o menu (`site/objetos.js`):
 
 O arranjo também pode ser baixado ou aberto em JSON. O arranjo **oficial do projeto** fica em `site/objetos/layout.json` (vazio por enquanto); é usado quando a nuvem ainda está vazia e pelo botão *Arranjo do projeto*.
 
+### Rede de dormir (com física)
+A rede (`site/rede.js`) não é um `.glb`: o site a monta e simula. O tecido (malha de 25 × 17 pontos, com 2 fileiras de franja de cada lado), os punhos (leque de 13 cordinhas por ponta) e as cordas são partículas ligadas por restrições de distância (integração de Verlet, 30 iterações por passo, gravidade de 9,8 m/s²). Os ganchos ficam fixos e o resto se acomoda sozinho, então a rede fica com a forma certa para a distância e a altura dos ganchos. Quando para de mexer, a simulação dorme e não gasta nada.
+- **Pontos de fixação:** com a rede selecionada, *Escolher os 2 pontos* e clique em 2 pontos na cena (parede, pilar, porta ou teto; piso e tampo de móvel são recusados; no mínimo 1,20 m entre eles). Ou arraste as bolinhas laranja dos ganchos pela superfície.
+- **Ajustes:** altura de cada gancho, corda de cada lado, comprimento e largura do tecido (em cm), cor, *Com alguém deitado* (peso extra no meio, ~70 kg) e *Balançar*. *Ajustar cordas* acha a corda que deixa o fundo da rede vazia a ~55 cm do chão (com alguém deitado, desce para ~40 cm). Uma rede nova já entra com as cordas ajustadas.
+- **Painel:** mostra a distância entre os ganchos, o comprimento da rede de ponta a ponta, a altura do fundo e o ângulo das cordas (o ideal é perto de 30°; numa parede de 2,85 m o ângulo fica perto de 50°, porque a distância é curta para uma rede de casal).
+- **Medidas-padrão (confiança baixa, sem rede medida; referência visual: foto enviada pelo Gustavo em 16/12/2026):** tecido de 2,00 × 1,40 m, punhos de 0,60 m, franja de 16 cm, ganchos a 1,75 m.
+- **No arranjo:** `{"id": "rede", "x", "y", "altura" (meio entre os ganchos), "ganchos": [[x, y, altura, nx, ny, naltura], …], "corda": [m, m], "tecido", "largura", "cor", "carga"}`. A rede entra no catálogo pelo próprio site (não pelo `catalogo.json`); a miniatura é `site/objetos/rede.webp`.
+
 **Tamanho:** régua em % do original com botões − e + (segure para repetir), cada medida em cm com − e + de 1 cm, opção *Manter proporção*, teclas `+`/`−` (5%) e Shift + rodinha do mouse sobre a cena (2%). Formato: `{"versao": 1, "objetos": [{"id", "x", "y", "altura", "rotacao", "escala": [largura, altura, profundidade]}]}`, com `x` = leste, `y` = sul (coordenadas da planta, em metros) e `rotacao` em graus (0 = frente para a entrada/sul, 90 = leste, 180 = varanda, −90 = oeste).
 
 ## Luz
