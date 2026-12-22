@@ -458,7 +458,7 @@ try {
 } catch (e) { console.warn('Foto indisponível:', e); $('bt-foto').classList.add('oculto'); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
-try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
+try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene, desenhar: () => (visual ? visual.render(0) : renderer.render(scene, camera)) }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
 let objetos = null;
 try {
   objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes, pintura });

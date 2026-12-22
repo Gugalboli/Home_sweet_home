@@ -152,7 +152,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
   for (const id of ['bt-objetos', 'bt-luz', 'bt-design', 'bt-pintura', 'bt-ajuda']) $(id)?.addEventListener('click', () => abrir(false));
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'KeyF') tirar();
+    if (e.code === 'KeyF' && document.getElementById('pint-comp')?.classList.contains('oculto') !== false) tirar();
   });
 
   return { tirar, abrir, get ultima() { return ultima; }, medidas, LIMITE };
