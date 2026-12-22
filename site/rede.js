@@ -11,6 +11,7 @@
 // Medidas-padrão: rede de casal comum, tecido de ~2,0 × 1,4 m, punhos de ~0,6 m e franja de ~16 cm (baixa confiança;
 // não há rede medida, só a foto de referência).
 import * as THREE from 'three';
+import { pedirQuadro } from './quadro.js';
 
 export const ITEM_REDE = {
   id: 'rede', nome: 'Rede de dormir (com física)', tipo: 'rede', miniatura: 'rede.webp',
@@ -423,7 +424,7 @@ function laco(t) {
     if (r.sim.parado > 90) continue;
     const n = Math.max(1, Math.round(dt / PASSO));
     for (let i = 0; i < n; i++) r.sim.passo();
-    r.desenhar();
+    r.desenhar(); pedirQuadro(0.1);  // rede se mexendo: a cena precisa ser redesenhada (site/quadro.js)
     if (r === painelRede?.rede) painelRede.medir();
   }
   requestAnimationFrame(laco);

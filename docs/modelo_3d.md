@@ -108,6 +108,12 @@ Feita para **planejar a iluminação**: as lâmpadas se comportam como as reais,
 
 Limites: a luz rebatida é uma média por cômodo (não faz degradê dentro do cômodo, nem "sangra" cor de uma parede colorida); fitas de LED viram spots.
 
+### Desenho sob demanda — `site/quadro.js` (22/12/2026)
+O site travava em computador sem placa de vídeo: a cena inteira, com o pós-processamento, era redesenhada 60 vezes por segundo mesmo parada. Agora o laço do `app.js` só desenha quando algo muda. Parado, não desenha nada (teste: 0 quadros em 4 s).
+- Pedem quadro sozinhos: gestos (mouse, toque, teclado, roda, campos), câmera que se mexe, exposição se adaptando, `shadowMap.needsUpdate`, `Object3D.add/remove`, respostas de `fetch` e disparos de `setTimeout`/`setInterval`.
+- Um módulo que muda a cena sem gesto chama `pedirQuadro(seg)` (importado de `./quadro.js`, ou `window.__app.redesenhar(seg)`). Para uma animação contínua, use `animar('chave', true)` e depois `animar('chave', false)`. Exemplos: portas (`app.js`), rede (`rede.js`) e destaque da pintura (`pintura.js`).
+- `__app.quadrosDesenhados` conta os quadros, para testes.
+
 ### Luz padrão e acabamento da imagem — `site/visual.js` (22/12/2026)
 Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes brancas sem contraste forte de uma para outra, com as fotos de 19/12/2026 como referência (paredes de um branco neutro levemente acinzentado, teto um pouco mais cinza, fundo do apartamento mais escuro que a porta da varanda).
 - **Luz difusa do dia:** `HemisphereLight` (céu branco em cima, rebatida greige `#e4e0d9` por baixo) no lugar da luz ambiente chapada; continua multiplicada pela luz assada por vértice (`AMB.luz` em `app.js`).

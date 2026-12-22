@@ -20,6 +20,7 @@
 // O plano fica salvo junto com o arranjo dos objetos (campo "pintura": paredes, portas e combinações), na nuvem e
 // nos links de versão (?v=).
 import * as THREE from 'three';
+import { pedirQuadro } from './quadro.js';
 
 const MAX = 40;  // paredes pintadas ao mesmo tempo (6 cômodos × 5 superfícies = 30)
 const PINTAVEIS = new Set(['T1', 'T2', 'TT']);
@@ -283,7 +284,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo, desen
   // destaque da parede escolhida: acende em laranja e apaga em ~1,5 s (para não atrapalhar a ver a cor)
   let tDestaque = 0;
   function piscar() {
-    const t0 = performance.now(); cancelAnimationFrame(tDestaque);
+    const t0 = performance.now(); cancelAnimationFrame(tDestaque); pedirQuadro(1.6);  // o destaque se apaga em 1,5 s
     const passo = () => {
       const k = (performance.now() - t0) / 1500;
       U.pintSelForca.value = k < 1 ? 0.35 * (1 - k) * (1 - k) : 0;
