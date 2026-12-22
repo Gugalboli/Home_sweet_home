@@ -88,7 +88,7 @@ A rede (`site/rede.js`) não é um `.glb`: o site a monta e simula. O tecido (ma
 - O resultado é suavizado (média com os vizinhos), normalizado com uma curva de "adaptação do olho" e gravado como cor de vértice: `COLOR_0` para o dia e `_NOITE` para a noite.
 - Controles por variável de ambiente: `BAKE_AMOSTRAS` (256), `BAKE_PASSO` (0,12) e `BAKE_SUAVIZAR` (6). Leva cerca de 2,5 min numa CPU de 4 núcleos.
 - **No site:** a cor de vértice multiplica **só a luz indireta** (shader em `site/luzes.js`, `prepararMaterial()`). Assim a textura e o sol direto não escurecem. A cor do dia (`COLOR_0`) é usada de dia e de noite (à noite, como a forma do brilho da cidade entrando pelas janelas, ~3 lux). A noite assada (`_NOITE`) não é mais usada no site: as lâmpadas agora são luzes em tempo real (abaixo).
-- **Sol em tempo real** com sombras (PCF soft, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; a varanda aponta para ~125° (leste-sudeste; `FACHADA_AZ` em `site/app.js`), então o sol entra de manhã e a tarde é de sombra.
+- **Sol em tempo real** com sombras (PCF, mapa de 2048 px), posicionado pela hora (6h às 18h) e pela estação. A conta usa o Rio de Janeiro: em dezembro o sol fica perto do zênite ao meio-dia; a varanda aponta para ~125° (leste-sudeste; `FACHADA_AZ` em `site/app.js`), então o sol entra de manhã e a tarde é de sombra.
 
 ### Iluminação física (luminárias) — `site/luzes.js`
 Feita para **planejar a iluminação**: as lâmpadas se comportam como as reais, e o painel mede a luz em lux.
@@ -106,7 +106,16 @@ Feita para **planejar a iluminação**: as lâmpadas se comportam como as reais,
 
 **Como um objeto vira luminária** (contrato com `scripts/gerar_objetos.py`, ver `docs/objetos.md`): no `catalogo.json`, `"categoria": "luminaria"` e `"luz": [{"tipo": "ponto" | "spot" | "hemisferio", "pos": [x, y, z], "dir": [0, -1, 0], "lumens": 806, "kelvin": 2700, "angulo": 60, "penumbra": 0.5, "sombra": true}]`, com `pos`/`dir` no sistema do glTF do objeto, a luz ~2 cm para fora do emissor. Materiais que brilham começam com `Emissor`; malhas de cúpula que deixam a luz passar começam com `Cupula`. A luminária não faz sombra da própria luz.
 
-Limites: a luz rebatida é uma média por cômodo (não faz degradê dentro do cômodo, nem "sangra" cor de uma parede colorida); fitas de LED viram spots; o brilho da lâmpada não ofusca (sem *bloom*).
+Limites: a luz rebatida é uma média por cômodo (não faz degradê dentro do cômodo, nem "sangra" cor de uma parede colorida); fitas de LED viram spots.
+
+### Luz padrão e acabamento da imagem — `site/visual.js` (22/12/2026)
+Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes brancas sem contraste forte de uma para outra, com as fotos de 19/12/2026 como referência (paredes de um branco neutro levemente acinzentado, teto um pouco mais cinza, fundo do apartamento mais escuro que a porta da varanda).
+- **Luz difusa do dia:** `HemisphereLight` (céu branco em cima, rebatida greige `#e4e0d9` por baixo) no lugar da luz ambiente chapada; continua multiplicada pela luz assada por vértice (`AMB.luz` em `app.js`).
+- **Ambiente de reflexos:** `ambienteSuave()` troca o `RoomEnvironment` do three.js (que tem luzes fortes em direções diferentes e deixava cada parede de um tom) por um céu de estúdio difuso, quase igual em todas as direções, com uma faixa clara de "janela" para os reflexos de azulejo, vidro e metal (`AMB.env`).
+- **Pós-processamento** (`EffectComposer` do three.js r187, arquivos copiados para `site/vendor/addons/postprocessing`, `shaders` e `math`): quadro HDR com MSAA 4×; oclusão de ambiente GTAO em meia resolução (raio 0,45 m, sombra de contato em cantos, rodapés e embaixo dos móveis); *bloom* fraco só no que passa de 1,35× o branco (janelas de dia, lâmpadas à noite; o limiar acompanha a exposição); `OutputPass` (tone mapping Neutral + sRGB); e uma "revelação" em sRGB: curva S de 10 %, saturação 1,04, branco quase neutro, vinheta 0,16 e pontilhado contra faixas no degradê.
+- **Qualidade** (painel *Luz → Qualidade da imagem*, salva no navegador): *Alta* (tudo), *Equilibrada* (sem GTAO), *Leve* (sem pós-processamento) e *Automática* (alta no computador, equilibrada no celular, e desce um degrau se ficar abaixo de ~24 quadros/s por 4 s). O mapa de lux sempre desenha sem pós-processamento, para as cores serem exatas.
+- As árvores pintadas ganharam 15 % de brilho (`BRILHO_ARVORES`) para compensar a curva S.
+- Referências: a discussão "Achieving realistic ambience in architectural Three.js scenes" (fórum do three.js), o GTAOPass do three.js, o N8AO (github.com/N8python/n8ao) e o artigo de luz assada da Maverick Frame. A luz já vem assada no Blender por vértice; uma melhoria futura seria assar em textura (lightmap em UV2), que dá sombras de contato mais finas sem custo no celular.
 
 ## Visualizador (site/)
 - **Andar:**
