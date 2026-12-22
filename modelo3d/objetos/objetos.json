@@ -69,11 +69,11 @@
       "nome": "Mesa, gaveteiro, PC, monitores e PS5",
       "tipo": "piso",
       "arquivo": "mesa_computador.glb",
-      "largura_x": 1.6,
+      "largura_x": 1.64,
       "profundidade_y": 0.623,
       "altura_z": 1.24,
       "bbox_min": [
-        -0.8,
+        -0.84,
         -0.623,
         0.0
       ],
@@ -111,20 +111,20 @@
       "nome": "Cama de casal",
       "tipo": "piso",
       "arquivo": "cama_casal.glb",
-      "largura_x": 1.5,
-      "profundidade_y": 1.93,
+      "largura_x": 1.43,
+      "profundidade_y": 1.91,
       "altura_z": 0.807,
       "bbox_min": [
-        -0.75,
-        -1.93,
+        -0.715,
+        -1.91,
         0.0
       ],
       "bbox_max": [
-        0.75,
+        0.715,
         0.0,
         0.807
       ],
-      "kb": 120,
+      "kb": 119,
       "categoria": "gustavo"
     },
     {
@@ -166,7 +166,28 @@
         0.0,
         0.75
       ],
-      "kb": 142,
+      "kb": 141,
+      "categoria": "gustavo"
+    },
+    {
+      "id": "armario_banheiro",
+      "nome": "Armário de banheiro com espelho",
+      "tipo": "parede",
+      "arquivo": "armario_banheiro.glb",
+      "largura_x": 0.9,
+      "profundidade_y": 0.188,
+      "altura_z": 0.8,
+      "bbox_min": [
+        -0.45,
+        -0.188,
+        -0.4
+      ],
+      "bbox_max": [
+        0.45,
+        0.0,
+        0.4
+      ],
+      "kb": 126,
       "categoria": "gustavo"
     },
     {
@@ -187,7 +208,7 @@
         0.0,
         1.86
       ],
-      "kb": 113,
+      "kb": 49,
       "categoria": "eletrodomestico"
     },
     {
@@ -250,7 +271,7 @@
         0.0,
         0.27
       ],
-      "kb": 187,
+      "kb": 123,
       "categoria": "eletrodomestico",
       "apoiavel": true
     },
