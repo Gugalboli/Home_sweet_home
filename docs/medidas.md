@@ -102,3 +102,19 @@ Fontes: **trena** do Gustavo, por áudio (banheiro, 20/12/2026), e capturas do *
 | Cozinha | 2,10 (L-O) × 1,33 (N-S) | App 6413/6414 | Média (o que mede 1,33 e o que mede 2,10 foi deduzido pela largura da sala) |
 
 Não usados: 1,66 m (foto 6395, não se sabe onde termina), 1,67 m (foto 6392), 13/20/47 cm perto da pia (foto 6406) e os 80 cm da trena (da parede da porta "até a bancada").
+
+## Elétrica, ferragens e batentes (planta v12.4, 22/12/2026)
+Sem medição: posições e modelos deduzidos das fotos de 19/12 (zip do Gustavo), da foto 09 e do vídeo. O Gustavo pediu para não perguntar e corrigir olhando o site.
+
+| Elemento | Valor adotado | Fonte | Confiança |
+|---|---|---|---|
+| Tomadas baixas | caixas de **sobrepor** (~7 × 7 × 4,5 cm) apoiadas no rodapé, centro a ~0,10 | IMG_6401, IMG_6402, foto do drone do quarto (0161) | Média (modelo); baixa (posição ao longo da parede, a mesma da planta) |
+| Tomadas da cozinha | a 1,10 na parede da bancada; a da ponta perto da janela é de sobrepor, com **eletroduto aparente** subindo até o aéreo; a outra, embutida (4×2) | Foto 09 | Baixa |
+| Ponto de TV | caixa de sobrepor com conector de antena, no rodapé da parede leste da sala | Foto 05 / 10 | Baixa |
+| Interruptores | placa 4×2 em pé, centro a 1,20 | Estimado (altura usual) | Baixa |
+| Interruptor do quarto | parede do vão, a ~0,35 da parede oeste, ao lado da estante, **placa bege/madeira** | Vídeo 0:44 | Média |
+| Interruptor da varanda | parede oeste da varanda, a ~0,47 do canto da porta (logo depois das folhas dobráveis abertas), 2 teclas | Foto da varanda olhando para o quarto | Média |
+| Interruptor entre as portas do banheiro e da varanda | **retirado** (as fotos mostram as duas guarnições quase encostadas, sem placa) | Foto do drone 0161 | Média |
+| Batentes e guarnições | batente na espessura da parede e guarnição de ~5 cm dos dois lados (7 cm na varanda), na cor da porta; batedor onde a folha encosta. Também no vão sala/quarto; o vão hall/sala não tem | Fotos 0161, 06, 07 e da varanda | Média |
+| Maçanetas | portas internas: alavanca **preta** com espelho redondo e chave a 1,02; entrada: cromada (sem foto de perto); varanda: puxador de bola na folha direita e trinco na dobrável | Fotos 07, 08 e 0161 | Média |
+| Puxadores | estante: botões no lado **norte** das portas do armário e do maleiro (a porta abre para o sul); aéreo da cozinha: botões cromados dos dois lados das juntas centrais, a 1,80 | Vídeo 0:44–0:46; foto 09 | Média |
