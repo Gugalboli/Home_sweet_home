@@ -50,13 +50,13 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 | `docs/design_interiores.md` | Propostas de design (menu *Disposição* e botão *Design* do site): `scripts/gerar_propostas.py` → `site/propostas/propostas.json` |
 
-## Resumo do estado atual (v12, 22/12/2026; site publicado)
-O apartamento **não é um retângulo** (medidas de trena e do app Medida, dez/2026; ver `docs/medidas.md`). Da fachada ("norte" da planta, com árvores; na real ela aponta para ~125°, leste-sudeste) para a entrada ("sul"):
+## Resumo do estado atual (v12.1, 22/12/2026; site publicado)
+Retângulo de **3,15 m de largura interna**, com as paredes laterais contínuas (medidas de trena e do app Medida, dez/2026, e correção do Gustavo; ver `docs/medidas.md`). Da fachada ("norte" da planta, com árvores; na real ela aponta para ~125°, leste-sudeste) para a entrada ("sul"):
 
-1. **Banheiro** (1,29 × 2,00, à esquerda; avança 0,38 para oeste, por trás da parede grossa do quarto, e tem forro a 2,30) + **varanda / área de serviço** (1,41 × 2,12, à direita)
-2. **Quarto**, 2,62 × 3,54
+1. **Banheiro** (1,29 × 2,00, à esquerda, com forro a 2,30) + **varanda / área de serviço** (1,76 × 2,12, à direita)
+2. **Quarto**, 3,15 × 3,54
 3. **Parede de 25 cm** com vão aberto de 1,25 m, a 0,75 m da parede oeste
-4. **Sala**, 3,15 × 2,62 (mais larga que o quarto)
+4. **Sala**, 3,15 × 2,62
 5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (2,10 × 1,33; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira), com o **vão técnico do prédio** (~0,35) do outro lado da janela da cozinha
 
 Coordenadas antigas (v11) de propostas ou arranjos vão para a planta atual com `scripts/remapear_coords.py`.

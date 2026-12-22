@@ -415,35 +415,43 @@ caixa("Movel_torneira_cozinha", 1.30, y1 - 0.15, 1.34, y1, 1.06, 1.09, "CROMO", 
 x0, y0, x1, y1 = mov["armario aereo"]
 caixa("Movel_aereo", x0, y0, x1, y1, 1.60, 2.40, "MW1", cM)
 caixa("Movel_aereo_aba", x0, y0 - 0.03, x1, y1, 1.56, 1.60, "MW1", cM)
-for xs in (1.35, 1.75, 2.15):  # frestas das portas do aéreo
+for xs in [x0 + (x1 - x0) * k / 4 for k in (1, 2, 3)]:  # frestas das portas do aéreo
     caixa(f"Movel_aereo_fresta_{xs}", xs, y0 - 0.002, xs + 0.004, y0, 1.62, 2.38, "ESCURO", cM)
 px0, py0, px1, py1 = [b for b in tracejados if abs(b[0] - 1.50) < 1e-6][0]
 caixa("Movel_prateleirinha", px0, py0, px1, py1, 1.25, 1.27, "MW1", cM)
 
 # banheiro: box de vidro, pia de mármore, vaso
-caixa("Box_vidro", 0.05, 0.895, 1.10, 0.905, 0.02, 1.95, "VIDRO", cM)
-caixa("Box_trilho", 0.0, 0.88, 1.15, 0.92, 1.95, 1.98, "CROMO", cM)
-caixa("Box_soleira", 0.0, 0.87, 1.15, 0.93, 0, 0.02, "MB1", cM)
-x0, y0, x1, y1 = mov["pia"]
-caixa("Movel_pia_tampo", x0, y0, x1, y1, 0.82, 0.85, "MB1", cM)
-cilindro("Movel_pia_cuba", 0.22, 1.80, 0.13, 0.17, 0.851, 0.853, "LC1", cM)
-caixa("Movel_pia_torneira", 0.02, 1.78, 0.10, 1.82, 0.95, 0.98, "CROMO", cM)
+bx0, by0, bx1, by1 = mov["box"]  # vidro do box na face sul do box
+caixa("Box_vidro", bx0 + 0.05, by1 - 0.005, bx1 - 0.05, by1 + 0.005, 0.02, 1.95, "VIDRO", cM)
+caixa("Box_trilho", bx0, by1 - 0.02, bx1, by1 + 0.02, 1.95, 1.98, "CROMO", cM)
+caixa("Box_soleira", bx0, by1 - 0.03, bx1, by1 + 0.03, 0, 0.02, "MB1", cM)
+x0, y0, x1, y1 = mov["pia"]  # bancada encostada na parede sul (a da porta); tampo a 0,88 (trena)
+caixa("Movel_pia_tampo", x0, y0, x1, y1, 0.85, 0.88, "MB1", cM)
+cilindro("Movel_pia_cuba", (x0 + x1) / 2, (y0 + y1) / 2 - 0.03, 0.15, 0.13, 0.881, 0.883, "LC1", cM)
+caixa("Movel_pia_torneira", (x0 + x1) / 2 - 0.02, y1 - 0.10, (x0 + x1) / 2 + 0.02, y1 - 0.02, 0.88, 0.98, "CROMO", cM)
 t = G["vaso"]["caixa"]; bx, by = G["vaso"]["bacia"]
+lado = 1 if (t[0] + t[2]) / 2 > bx else -1  # caixa acoplada a leste (+1) ou a oeste (-1) da bacia
 caixa("Movel_vaso_caixa", t[0], t[1], t[2], t[3], 0.40, 0.80, "LC1", cM)
-cilindro("Movel_vaso_bacia", bx - 0.04, by, 0.22, 0.17, 0, 0.40, "LC1", cM)
-cilindro("Movel_vaso_assento", bx - 0.04, by, 0.23, 0.18, 0.40, 0.43, "LC1", cM)
+cilindro("Movel_vaso_bacia", bx + 0.04 * lado, by, 0.22, 0.17, 0, 0.40, "LC1", cM)
+cilindro("Movel_vaso_assento", bx + 0.04 * lado, by, 0.23, 0.18, 0.40, 0.43, "LC1", cM)
 
 # varanda: aquecedor a gás e torneira
 aq = Malha()  # aquecedor branco com grelhas, duto de alumínio que sobe e sai pela fachada (fotos de 15/12)
-aq.caixa_planta(1.30, 0.45, 1.42, 0.83, 1.30, 1.88, "LC1")
+dx = G["comodos"]["varanda"][0] - 1.30  # aquecedor na parede oeste da varanda (desenhado para x = 1,30)
+aq.caixa_planta(dx + 0.000, 0.45, dx + 0.120, 0.83, 1.30, 1.88, "LC1")
 for z in (1.74, 1.77, 1.80, 1.36, 1.39, 1.42):
-    aq.caixa_planta(1.42, 0.52, 1.425, 0.76, z, z + 0.015, "ESCURO")
-aq.caixa_planta(1.42, 0.70, 1.426, 0.80, 1.50, 1.62, "INX")  # painel / registro
-aq.tubo((1.37, -0.64, 1.88), (1.37, -0.64, 2.18), 0.05, "INX")
-aq.tubo((1.37, -0.64, 2.18), (1.40, -0.48, 2.25), 0.05, "INX")
-aq.tubo((1.40, -0.48, 2.25), (1.45, 0.05, 2.27), 0.05, "INX")
-aq.tubo((1.36, -0.55, 1.30), (1.36, -0.55, 1.05), 0.012, "CROMO")  # flexível de gás / água
+    aq.caixa_planta(dx + 0.120, 0.52, dx + 0.125, 0.76, z, z + 0.015, "ESCURO")
+aq.caixa_planta(dx + 0.120, 0.70, dx + 0.126, 0.80, 1.50, 1.62, "INX")  # painel / registro
+aq.tubo((dx + 0.070, -0.64, 1.88), (dx + 0.070, -0.64, 2.18), 0.05, "INX")
+aq.tubo((dx + 0.070, -0.64, 2.18), (dx + 0.100, -0.48, 2.25), 0.05, "INX")
+aq.tubo((dx + 0.100, -0.48, 2.25), (dx + 0.150, 0.05, 2.27), 0.05, "INX")
+aq.tubo((dx + 0.060, -0.55, 1.30), (dx + 0.060, -0.55, 1.05), 0.012, "CROMO")  # flexível de gás / água
 aq.objeto("Movel_aquecedor", cM)
+
+# banheiro: forro rebaixado a 2,30 (trena, 20/12/2026)
+if G.get("forro_banheiro"):
+    fx0, fy0, fx1, fy1 = G["comodos"]["banheiro"]
+    caixa("Teto_forro_banheiro", fx0, fy0, fx1, fy1, G["forro_banheiro"], G["forro_banheiro"] + 0.02, "TT", cT)
 
 # hall: alçapão no teto (aberto/escuro)
 ax0, ay0, ax1, ay1 = [b for b in tracejados if abs(b[0] - 0.27) < 1e-6][0]
@@ -559,7 +567,7 @@ def assar(attr):
 # lajes provisórias (só para o cálculo): sem elas a luz do céu vaza por baixo do piso e por cima do teto
 cB = colecao("Bake_tmp")
 lajes = [caixa("Bake_contrapiso", -3, -3, 6, 13, -0.40, -0.03, "EXT", cB),
-         caixa("Bake_laje", -0.6, -0.2, 3.2, 10.7, H + 0.03, H + 0.40, "EXT", cB)]
+         caixa("Bake_laje", G["externo"][0] - 0.45, G["externo"][1] - 0.05, G["externo"][2] + 0.10, G["externo"][3] + 0.02, H + 0.03, H + 0.40, "EXT", cB)]
 bg = w.node_tree.nodes["Background"]
 # dia: céu claro, sem sol, sem o painel de árvores (ele bloquearia o céu da fachada)
 for f_ in fundos: f_.hide_render = True
