@@ -457,6 +457,7 @@ try {
     renderer, scene, camera, getVisual: () => visual,
     getLocal: () => (modo === 'maquete' ? 'maquete' : NOMES[comodoEm(camera.position.x, camera.position.z)] ?? ''),
     redesenhar: () => pedirQuadro(0.5),  // o tamanho volta ao da tela: desenha de novo (site/quadro.js)
+    fecharVento: () => vento?.alternarPainel(false),
   });
 } catch (e) { console.warn('Foto indisponível:', e); $('bt-foto').classList.add('oculto'); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos

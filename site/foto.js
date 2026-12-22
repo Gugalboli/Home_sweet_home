@@ -19,8 +19,9 @@ const doisQuadros = () => new Promise((ok) => requestAnimationFrame(() => reques
 const doCanvas = (c, tipo, q) => new Promise((ok, erro) => c.toBlob((b) => (b ? ok(b) : erro(new Error('toBlob vazio'))), tipo, q));
 
 /** getVisual: () => o pós-processamento (ou null); getLocal: () => nome do cômodo ('sala', 'maquete'...);
- *  redesenhar: pede um quadro novo depois de restaurar o tamanho (laço que só desenha quando algo muda). */
-export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, getLocal = () => '', redesenhar = () => {} }) {
+ *  redesenhar: pede um quadro novo depois de restaurar o tamanho (laço que só desenha quando algo muda);
+ *  fecharVento: fecha o painel Vento pelo próprio vento.js (o mapa do vento sai na foto e depois some). */
+export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, getLocal = () => '', redesenhar = () => {}, fecharVento = () => {} }) {
   const painel = $('painel-foto'), bt = $('bt-foto');
   const celular = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   let tamanho = localStorage.getItem(CHAVE);
@@ -77,7 +78,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
 
   async function tirar() {
     if (ocupado) return;
-    ocupado = true; bt.disabled = true; abrir(true);
+    ocupado = true; bt.disabled = true; abrir(true, false);  // o Vento fica aberto até a foto: o mapa dele sai nela
     $('foto-tirar').disabled = true;
     aviso('Gerando a foto… a tela pode parar por um instante.');
     try {
@@ -85,6 +86,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
       const t = TAMANHOS.find((x) => x.id === tamanho);
       const [w, h] = medidas(t.lado);
       const copia = desenhar(w, h);
+      fecharVento();  // os dois painéis ficam no mesmo lugar da tela
       const blob = await doCanvas(copia, 'image/jpeg', QUALIDADE_JPEG);
       if (ultima) URL.revokeObjectURL(ultima.url);
       ultima = { blob, url: URL.createObjectURL(blob), nome: nomeArquivo(), w, h, copia };
@@ -119,11 +121,12 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
     } catch (e) { console.warn(e); aviso('Este navegador não deixou copiar a imagem. Use Baixar.', true); }
   }
 
-  function abrir(v = painel.classList.contains('oculto')) {
+  function abrir(v = painel.classList.contains('oculto'), comVento = true) {
     painel.classList.toggle('oculto', !v); bt.classList.toggle('ativo', v);
     if (v) {
-      for (const [p, b] of [['painel-objetos', 'bt-objetos'], ['painel-luz', 'bt-luz'], ['painel-design', 'bt-design'], ['painel-pintura', 'bt-pintura'], ['painel-vento', 'bt-vento']]) { $(p)?.classList.add('oculto'); $(b)?.classList.remove('ativo'); }
+      for (const [p, b] of [['painel-objetos', 'bt-objetos'], ['painel-luz', 'bt-luz'], ['painel-design', 'bt-design'], ['painel-pintura', 'bt-pintura']]) { $(p)?.classList.add('oculto'); $(b)?.classList.remove('ativo'); }
       $('ajuda')?.classList.add('oculto');
+      if (comVento) fecharVento();  // pelo vento.js: apaga o mapa e para a animação dele
       $('foto-compartilhar').classList.toggle('oculto', !podeCompartilhar());
       $('foto-copiar').classList.toggle('oculto', !(window.ClipboardItem && navigator.clipboard?.write));
     }
