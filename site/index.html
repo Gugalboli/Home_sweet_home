@@ -29,6 +29,7 @@
   <button id="bt-planta" title="Ver a planta baixa atual (B)">Planta</button>
   <button id="bt-objetos" title="Colocar e mexer nos objetos (O)">Objetos</button>
   <button id="bt-pintura" title="Planejar a pintura das paredes e das portas (C)">Pintura</button>
+  <button id="bt-vento" title="Vento do ar-condicionado e dos ventiladores (V)">Vento</button>
   <button id="bt-trena" title="Medir a distância entre dois pontos (K)">Trena</button>
   <label id="disposicao" title="Trocar entre a sua disposição e as propostas de design"><span>Disposição</span><select id="sel-disposicao" aria-label="Disposição dos móveis"><option value="">Minha disposição</option></select></label>
   <button id="bt-design" title="Propostas de design de interiores: ideia, técnicas, luz e lista de compras">Design</button>
@@ -137,6 +138,23 @@
   <div id="obj-versoes-caixa" class="oculto"><h4>Versões já compartilhadas</h4><ul id="obj-versoes"></ul></div>
   <input type="file" id="obj-arquivo" accept=".json,application/json" hidden>
   <div id="obj-aviso" class="oculto"></div>
+</aside>
+
+<aside id="painel-vento" class="oculto" aria-label="Vento do ar-condicionado e dos ventiladores">
+  <div class="obj-topo"><h2>Vento</h2><button id="vento-fechar" title="Fechar (V)">×</button></div>
+  <p class="dica">Até onde o ar do split e dos ventiladores chega, na altura das pessoas (de 0,1 a 1,8 m), pintado no piso. Os riscos andam na velocidade do ar. É uma conta aproximada (jato de ar), não um estudo de engenharia. Ela considera as paredes, as portas abertas ou fechadas e os móveis de piso.</p>
+  <div id="vento-legenda"></div>
+  <h3>Resultado</h3>
+  <div id="vento-resumo"><p class="dica">Calculando…</p></div>
+  <h3>Aparelhos</h3>
+  <div id="vento-lista"></div>
+  <h3>Colocar</h3>
+  <div class="obj-botoes vento-novos">
+    <button data-novo="split_9000" title="Vai para a parede que você está olhando, a 2,20 m do piso">Split 9.000 BTU</button>
+    <button data-novo="ventilador_teto" title="No teto, à sua frente">Ventilador de teto</button>
+    <button data-novo="ventilador_coluna" title="No piso, à sua frente">Ventilador de coluna</button>
+  </div>
+  <p class="dica">Para mover ou girar um aparelho, use o menu Objetos (ele abre junto quando você coloca um). O que você liga e desliga aqui fica salvo junto com a sua disposição. Com este painel aberto, as pás giram e a cena se mexe o tempo todo, então o site gasta mais. Feche o painel quando terminar.</p>
 </aside>
 
 <aside id="painel-pintura" class="oculto" aria-label="Pintura das paredes e portas">

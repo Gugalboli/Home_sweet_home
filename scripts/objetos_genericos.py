@@ -15,6 +15,8 @@ Tipo "teto": a origem é o ponto de fixação no teto e o objeto cresce para bai
 """
 import math, os, sys
 
+import bpy
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from mathutils import Matrix, Vector
@@ -964,8 +966,112 @@ def zamioculca(r):
     criar("Zamio_folhas", folhas, mat2("Folha_zamio", "#1F4A26", 0.25, tex=tex_folha("folha_zamio.jpg", "#24502A", "#3D6B3A", nervuras=4)), r)
     criar("Zamio_caules", caules, M("Caule_zamio", "#3E5A2C", 0.5), r)
 
+
+# ================================================================ ar e ventilação (split e ventiladores)
+# Contrato com o site/vento.js (simulação do vento): o campo "vento" do catálogo diz o tipo e a vazão; a geometria
+# vem de nós vazios do .glb, para acompanhar a rotação, o tamanho e a posição que o usuário escolher:
+#   - "Rotor_<id>": pás que giram; o eixo é o Z local do Blender (= y local no three.js) e aponta para onde o ar vai;
+#   - "Cabeca_<id>": cabeça do ventilador de coluna, que oscila em torno do eixo vertical;
+#   - "Aleta_<id>": aleta do split, que gira em torno do X local (o site a inclina conforme a direção escolhida);
+#   - "Vento_<id>": ponto de saída do ar do split (o jato sai para a frente, inclinado pela aleta).
+
+def vazio(nome, pai, loc=(0, 0, 0), rot=(0, 0, 0)):
+    e = raiz(nome, pai); e.location = loc; e.rotation_euler = rot
+    return e
+
+def pa(nome, pai, ang, r0, r1, w0, w1, z, esp, inclina, mat):
+    """Pá plana de ventilador no plano XY local (eixo = Z), inclinada `inclina` rad em torno do raio."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    rad = Vector((ca, sa, 0)); tg = Vector((-sa, ca, 0)); ax = Vector((0, 0, 1))
+    t = tg * math.cos(inclina) + ax * math.sin(inclina); n = ax * math.cos(inclina) - tg * math.sin(inclina)
+    pts = []
+    for dz in (-esp / 2, esp / 2):
+        for rr, ww, sgn in ((r0, w0, -1), (r1, w1, -1), (r1, w1, 1), (r0, w0, 1)):
+            p = rad * rr + t * (sgn * ww / 2) + n * dz + Vector((0, 0, z))
+            pts.append(tuple(p))
+    # hexa: 4 de baixo (anti-horário) e os 4 de cima
+    return hexa(nome, pts, mat, pai, bev=0.003)
+
+def fios(nome, segmentos, r, mat, pai, lados=5):
+    """Vários fios finos (grade do ventilador) numa malha só, com poucos polígonos: cada segmento é um prisma."""
+    import bmesh
+    bm = bmesh.new()
+    for a, b in segmentos:
+        a, b = Vector(a), Vector(b); d = b - a
+        rot = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=lados, radius1=r, radius2=r, depth=d.length,
+                              matrix=Matrix.Translation((a + b) / 2) @ rot)
+    me = bpy.data.meshes.new(nome); bm.to_mesh(me); bm.free(); me.materials.append(mat)
+    ob = bpy.data.objects.new(nome, me); _m().COL.objects.link(ob); ob.parent = pai
+    return ob
+
+def aro(r, y, z, n=48):
+    pts = [(r * math.cos(2 * math.pi * k / n), y, z + r * math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
+    return list(zip(pts[:-1], pts[1:]))
+
+def split_9000(r):
+    """Split hi-wall de 9.000 BTU (unidade interna): 0,80 × 0,20 × 0,28 m, branco. Origem no centro da face de trás."""
+    branco = M("Split_branco", "#F3F4F2", 0.28)
+    frente = M("Split_frente", "#F7F8F6", 0.18)
+    escuro = M("Split_saida", "#2B2D30", 0.6)
+    W, D, H = 0.80, 0.20, 0.28
+    caixa("Split_corpo", -W / 2, W / 2, -D + 0.02, 0.0, -H / 2 + 0.03, H / 2, branco, r, bev=0.03, seg=4)
+    caixa("Split_tampa", -W / 2 + 0.005, W / 2 - 0.005, -D, -D + 0.03, -H / 2 + 0.07, H / 2 - 0.01, frente, r, bev=0.012, seg=3)
+    caixa("Split_base", -W / 2 + 0.01, W / 2 - 0.01, -D + 0.01, -0.02, -H / 2, -H / 2 + 0.04, branco, r, bev=0.015)
+    caixa("Split_saida", -0.33, 0.33, -D + 0.012, -D + 0.07, -H / 2 + 0.012, -H / 2 + 0.05, escuro, r, bev=0.004)
+    for k in range(9):  # direcionadores verticais dentro da saída
+        x = -0.30 + 0.075 * k
+        caixa(f"Split_direcionador_{k}", x - 0.002, x + 0.002, -D + 0.02, -D + 0.065, -H / 2 + 0.014, -H / 2 + 0.048, M("Split_cinza", "#BFC2C4", 0.5), r)
+    caixa("Split_visor", 0.25, 0.32, -D - 0.0015, -D, -H / 2 + 0.085, -H / 2 + 0.105, M("Split_visor", "#1E2A2E", 0.15), r, bev=0.002)
+    caixa("Split_led", 0.30, 0.31, -D - 0.002, -D - 0.001, -H / 2 + 0.09, -H / 2 + 0.10, M("Emissor_led_split", "#7FD4FF", 0.3, emissao=2.0), r)
+    al = vazio("Aleta_split_9000", r, (0, -D + 0.015, -H / 2 + 0.03))
+    caixa("Split_aleta", -0.33, 0.33, -0.065, 0.0, -0.004, 0.004, frente, al, bev=0.003)
+    vazio("Vento_split_9000", r, (0, -D + 0.02, -H / 2 + 0.03))
+    return dict(vento=dict(tipo="split", btu=9000, vazao_m3h=520, velocidade_saida=3.2, largura_saida=0.66, altura_padrao=2.2))
+
+def ventilador_teto(r):
+    """Ventilador de teto de 3 pás de madeira, Ø 1,10 m, corpo branco, haste de 0,30 m; origem no teto."""
+    branco = M("Ventilador_branco", "#EDEBE6", 0.35)
+    madeira = mat_freijo()
+    cil("Vt_canopla", (0, 0, -0.03), 0.075, 0.06, branco, r, r2=0.05, bev=0.004)
+    cil("Vt_haste", (0, 0, -0.17), 0.012, 0.24, branco, r, seg=12)
+    cil("Vt_motor", (0, 0, -0.33), 0.11, 0.09, branco, r, bev=0.02, seg=40)
+    rot = vazio("Rotor_ventilador_teto", r, (0, 0, -0.36), (math.pi, 0, 0))  # eixo (Z local) para baixo
+    cil("Vt_cubo", (0, 0, 0.0), 0.095, 0.03, branco, rot, seg=40)
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        caixa_braco = cil(f"Vt_braco_{k}", (0.13 * math.cos(a), 0.13 * math.sin(a), -0.01), 0.012, 0.09, M("Metal_preto", "#1A1A1A", 0.35, 0.8), rot, eixo=(math.cos(a), math.sin(a), 0), seg=8)
+        pa(f"Vt_pa_{k}", rot, a, 0.16, 0.55, 0.11, 0.135, -0.015, 0.009, math.radians(12), madeira)
+    return dict(vento=dict(tipo="teto", vazao_m3h=8400, velocidade_saida=2.4, diametro=1.10))
+
+def ventilador_coluna(r):
+    """Ventilador de coluna de 40 cm, grafite, 1,25 m de altura, cabeça que oscila. Origem no centro da base, no piso."""
+    graf = M("Ventilador_grafite", "#2A2C2F", 0.45)
+    grade = M("Ventilador_grade", "#3A3D41", 0.35, 0.6)
+    pas = M("Ventilador_pas", "#D9DBDC", 0.35)
+    solido("Vc_base", [(0.17, 0.0), (0.175, 0.012), (0.16, 0.035), (0.04, 0.05), (0.025, 0.06)], graf, r, seg=48, fechar_base=True)
+    cil("Vc_coluna", (0, 0, 0.58), 0.018, 1.06, M("Cromado", "#C8CACC", 0.2, 1.0), r, seg=16)
+    cab = vazio("Cabeca_ventilador_coluna", r, (0, 0, 1.13))
+    cil("Vc_articulacao", (0, 0, 0.02), 0.03, 0.06, graf, cab, seg=16)
+    cil("Vc_motor", (0, 0.06, 0.08), 0.075, 0.14, graf, cab, eixo=(0, 1, 0), bev=0.02, seg=32)
+    cil("Vc_tampa_motor", (0, 0.135, 0.08), 0.05, 0.02, graf, cab, eixo=(0, 1, 0), bev=0.008, seg=24)
+    rot = vazio("Rotor_ventilador_coluna", cab, (0, -0.06, 0.08), (math.pi / 2, 0, 0))  # eixo (Z local) para a frente (-Y)
+    cil("Vc_cubo", (0, 0, 0.0), 0.04, 0.035, pas, rot, seg=24)
+    for k in range(5):
+        pa(f"Vc_pa_{k}", rot, 2 * math.pi * k / 5, 0.035, 0.18, 0.07, 0.11, 0.0, 0.004, math.radians(28), pas)
+    seg = []
+    for y, rr in ((-0.015, 0.21), (-0.10, 0.205), (-0.12, 0.14), (-0.13, 0.07)):
+        seg += aro(rr, y, 0.08)
+    for k in range(24):  # raios da grade, da frente
+        a = 2 * math.pi * k / 24; c, sn = math.cos(a), math.sin(a)
+        pts = [(0.035 * c, -0.135, 0.08 + 0.035 * sn), (0.15 * c, -0.122, 0.08 + 0.15 * sn), (0.205 * c, -0.10, 0.08 + 0.205 * sn), (0.21 * c, -0.015, 0.08 + 0.21 * sn)]
+        seg += list(zip(pts[:-1], pts[1:]))
+    fios("Vc_grade", seg, 0.0025, grade, cab)
+    cil("Vc_emblema", (0, -0.137, 0.08), 0.035, 0.006, graf, cab, eixo=(0, 1, 0), seg=24)
+    return dict(vento=dict(tipo="coluna", vazao_m3h=3600, velocidade_saida=4.0, diametro=0.40, oscila=True))
+
 # ================================================================ lista
-EL, PL, LU, QD, MV, TX = "eletrodomestico", "planta", "luminaria", "quadro", "movel", "textil"
+EL, PL, LU, QD, MV, TX, AR = "eletrodomestico", "planta", "luminaria", "quadro", "movel", "textil", "clima"
 ITENS_GENERICOS = [
     ("geladeira", "Geladeira duplex inox", "piso", geladeira, dict(categoria=EL)),
     ("geladeira_pequena", "Geladeira pequena retrô", "piso", geladeira_pequena, dict(categoria=EL)),
@@ -1012,5 +1118,8 @@ ITENS_GENERICOS = [
     ("tapete_quarto", "Tapete de lã cru (1,60 × 2,30)", "piso_solto", tapete(1.60, 2.30, "#E6DDCC", "#C4B59C", "tapete_la", 110, borda="#8C6E4E"), dict(categoria=TX, tapete=True, apoiavel=False)),
     ("cortina_linho", "Cortina de linho (1,60 × 2,50)", "parede", cortina_linho, dict(categoria=TX)),
     ("planta_zamioculca", "Zamioculca (pouca luz)", "piso_solto", zamioculca, dict(categoria=PL)),
+    ("split_9000", "Ar-condicionado split 9.000 BTU", "parede", split_9000, dict(categoria=AR)),
+    ("ventilador_teto", "Ventilador de teto de madeira (Ø 1,10)", "teto", ventilador_teto, dict(categoria=AR)),
+    ("ventilador_coluna", "Ventilador de coluna (40 cm)", "piso_solto", ventilador_coluna, dict(categoria=AR)),
 ]
 
