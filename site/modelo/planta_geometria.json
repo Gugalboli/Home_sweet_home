@@ -1,5 +1,5 @@
 {
- "versao": "v12.3",
+ "versao": "v12.4",
  "unidades": "metros",
  "eixos": "x = leste, y = sul (planta); z = altura",
  "pe_direito": 2.57,
@@ -763,42 +763,110 @@
   {
    "x": 3.15,
    "y": 3.12,
-   "parede": "L"
+   "parede": "L",
+   "z": 0.105,
+   "tipo": "sobrepor"
   },
   {
    "x": 3.15,
    "y": 4.72,
-   "parede": "L"
+   "parede": "L",
+   "z": 0.105,
+   "tipo": "sobrepor"
   },
   {
    "x": 0.0,
    "y": 4.02,
-   "parede": "O"
+   "parede": "O",
+   "z": 0.105,
+   "tipo": "sobrepor"
   },
   {
    "x": 0.4,
    "y": 6.01,
-   "parede": "N"
+   "parede": "N",
+   "z": 0.105,
+   "tipo": "sobrepor"
   },
   {
    "x": 3.15,
    "y": 7.28,
-   "parede": "L"
+   "parede": "L",
+   "z": 0.105,
+   "tipo": "sobrepor"
   },
   {
    "x": 0.0,
    "y": 7.48,
-   "parede": "O"
+   "parede": "O",
+   "z": 0.105,
+   "tipo": "sobrepor"
   },
   {
    "x": 1.55,
    "y": 10.06,
-   "parede": "S"
+   "parede": "S",
+   "z": 1.1,
+   "tipo": "embutida"
   },
   {
    "x": 2.25,
    "y": 10.06,
-   "parede": "S"
+   "parede": "S",
+   "z": 1.1,
+   "tipo": "sobrepor",
+   "eletroduto": 1.56
+  }
+ ],
+ "pontos_tv": [
+  {
+   "x": 3.15,
+   "y": 7.78,
+   "parede": "L",
+   "z": 0.105,
+   "tipo": "sobrepor"
+  }
+ ],
+ "interruptores": [
+  {
+   "x": 0.35,
+   "y": 5.76,
+   "parede": "S",
+   "teclas": 1,
+   "placa": "bege",
+   "z": 1.2
+  },
+  {
+   "x": 0.92,
+   "y": 8.63,
+   "parede": "S",
+   "teclas": 1,
+   "placa": "branca",
+   "z": 1.2
+  },
+  {
+   "x": 1.05,
+   "y": 8.73,
+   "parede": "N",
+   "teclas": 1,
+   "placa": "branca",
+   "z": 1.2
+  },
+  {
+   "x": 1.5,
+   "y": 1.65,
+   "parede": "O",
+   "teclas": 2,
+   "placa": "branca",
+   "z": 1.2
+  },
+  {
+   "x": 3.15,
+   "y": 6.18,
+   "parede": "L",
+   "teclas": 1,
+   "placa": "branca",
+   "z": 1.2
   }
  ],
  "agua": [

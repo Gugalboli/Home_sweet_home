@@ -2,7 +2,7 @@
 
 ## Dúvidas em aberto
 - [ ] Largura real do **vão técnico** e se ele ocupa toda a profundidade da cozinha ou só um trecho junto à sala.
-- [ ] Posição exata de **tomadas e interruptores** (hoje só a parede está certa).
+- [ ] Posição exata de **tomadas e interruptores** (hoje só a parede está certa). Na v12.4 o modelo das peças veio das fotos; a posição ao longo da parede e as alturas dos interruptores (1,20) continuam estimadas.
 - [ ] **Pé-direito** real (estimado em 2,60 m).
 - [ ] Larguras das portas de entrada e da cozinha (a do banheiro foi medida na v12: 0,61 × 1,90).
 - [ ] Confirmar a leitura da v12.3: banheiro 1,40 × 2,12 com porta 0,70 × 2,06 e forro ~2,40 (estimados)? varanda com 1,65 (o app deu 1,41)?
@@ -21,7 +21,7 @@
 
 ## Melhorias do modelo 3D (a priorizar com o Gustavo)
 1. ~~**Realismo de luz**~~: feito na v9. Ainda dá para melhorar: reflexos de piso e espelho, luz de fim de tarde mais quente, sombras da noite nos móveis.
-2. **Detalhes que faltam:** batentes e guarnições das portas, rejunte em relevo, puxadores, interruptores, ducha do box, registro do gás, porta-pano, ralos.
+2. **Detalhes que faltam:** rejunte em relevo, ducha do box, registro do gás, porta-pano, ralos, rodapé-canaleta (as fotos mostram um rodapé com canal para fio). Batentes, guarnições, puxadores, tomadas e interruptores entraram na v12.4.
 3. **Mobília e decoração:** catálogo de móveis para arrastar e girar, trocar cores de parede e de piso, salvar e comparar layouts e medir distâncias.
 4. **Navegação:** colisão mais suave, sentar e agachar, tela cheia, óculos VR (WebXR) e um tour guiado pelos cômodos.
 5. **Fidelidade:** confirmar alturas (pé-direito, janelas, bandeiras, aéreo) e a vista real da varanda (v10: vista pintada a partir da foto, não exata).
