@@ -30,6 +30,7 @@
   <button id="bt-objetos" title="Colocar e mexer nos objetos (O)">Objetos</button>
   <button id="bt-pintura" title="Planejar a pintura das paredes e das portas (C)">Pintura</button>
   <button id="bt-vento" title="Vento do ar-condicionado e dos ventiladores (V)">Vento</button>
+  <button id="bt-trena" title="Medir a distância entre dois pontos (K)">Trena</button>
   <label id="disposicao" title="Trocar entre a sua disposição e as propostas de design"><span>Disposição</span><select id="sel-disposicao" aria-label="Disposição dos móveis"><option value="">Minha disposição</option></select></label>
   <button id="bt-design" title="Propostas de design de interiores: ideia, técnicas, luz e lista de compras">Design</button>
   <button id="bt-foto" title="Foto: tirar uma foto em alta qualidade da vista atual (F)" aria-label="Foto"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 7.5h3.2L8.8 5h6.4l1.6 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
@@ -192,6 +193,20 @@
   <div id="pint-aviso" class="oculto"></div>
 </aside>
 
+<aside id="painel-trena" class="oculto" aria-label="Trena">
+  <div class="obj-topo"><h2>Trena</h2><button id="trena-fechar" title="Fechar (K)">×</button></div>
+  <p class="dica">Clique em dois pontos na cena (parede, piso, móvel, teto) para ver a distância entre eles. Andando, arraste para olhar como sempre: só o clique sem arrastar marca o ponto. No modo imersivo, o ponto é o centro da tela. Com a trena aberta, o clique não abre porta.</p>
+  <p id="trena-status" class="trena-status"></p>
+  <label class="obj-check"><input type="checkbox" id="trena-ima" checked> Ímã nas quinas e bordas (ponto azul; <kbd>Alt</kbd> solta)</label>
+  <label class="obj-check"><input type="checkbox" id="trena-livre"> Distância livre com 1 clique (do ponto até o que estiver em frente)</label>
+  <p class="dica">Segure <kbd>Shift</kbd> no 2º ponto para medir só reto (comprimento, largura ou altura). <kbd>Esc</kbd> cancela o 1º ponto; <kbd>Delete</kbd> apaga a última medida.</p>
+  <h3>Medidas</h3>
+  <p id="trena-vazio" class="dica">Nenhuma ainda.</p>
+  <ol id="trena-lista"></ol>
+  <div class="obj-botoes"><button id="trena-apagar" class="perigo oculto">Apagar todas</button></div>
+  <p class="dica">As medidas ficam só enquanto o site está aberto. Elas medem a maquete, então valem o que a planta vale: a largura de 3,15 m e o pé-direito são medidos; alguns detalhes são estimados (ver <code>docs/medidas.md</code>).</p>
+  <div id="trena-aviso" class="oculto"></div>
+</aside>
 <div id="pint-comp" class="oculto" role="dialog" aria-label="Comparar pinturas">
   <div class="pint-comp-barra"><strong>Comparar pinturas</strong><span class="dica">mesma vista, mesma luz</span><button id="pint-comp-atualizar" title="Desenha de novo, da vista de agora">Atualizar desta vista</button><button id="pint-comp-fechar" title="Fechar (Esc)">✕</button></div>
   <div class="pint-comp-lados">
@@ -231,10 +246,11 @@
   <p><b>Disposição e Design:</b> o menu <i>Disposição</i> troca entre a <i>Minha disposição</i> (a sua, do menu Objetos) e as propostas de design de interiores. O botão <i>Design</i> explica a proposta: ideia, técnicas, luz, paleta e o que comprar. Mexer numa proposta não muda a sua; para ficar com ela, use <i>Usar como a minha disposição</i>.</p>
   <p><b>Rede:</b> a rede se acomoda sozinha (física) entre dois ganchos. Com ela selecionada, use <i>Escolher os 2 pontos</i> e clique na parede, num pilar ou no teto, ou arraste as bolinhas laranja. Dá para mudar a altura dos ganchos, as cordas, o tecido e a cor, ver o fundo com alguém deitado e balançar.</p>
   <p><b>Pintura:</b> o botão <i>Pintura</i> (ou <kbd>C</kbd>) abre o painel para planejar as cores: clique numa parede, numa porta ou no teto e escolha uma cor da cartela, ou cole o código de uma tinta. A lista mostra o que foi pintado, a área de cada uma e quantos litros de tinta comprar. A luz continua a mesma, então dá para ver a cor de dia e de noite. Há paletas prontas em tons quentes e, em <i>Combinações</i>, dá para guardar pinturas e comparar duas lado a lado.</p>
+  <p><b>Trena:</b> o botão <i>Trena</i> (ou <kbd>K</kbd>) mede a distância entre dois pontos: clique no 1º e no 2º ponto (parede, piso, móvel). O ponto gruda nas quinas e bordas (ponto azul; <kbd>Alt</kbd> solta) e <kbd>Shift</kbd> mede só reto. Na opção de 1 clique, mede do ponto até o que estiver em frente, como o vão livre entre a cama e a parede.</p>
   <p><b>Iluminação:</b> o botão <i>Luz</i> (ou <kbd>I</kbd>) abre o painel: dia ou noite, liga/desliga e ajusta cada lâmpada (lúmens, dimmer, cor em kelvin), adiciona spots, plafons, pendentes, arandelas, abajures e luminárias de chão, mede a luz em lux no centro da tela e mostra o mapa de lux em cores.</p>
   <p><b>Foto:</b> o botão da câmera (ou <kbd>F</kbd>) tira uma foto em alta qualidade do que está na tela, sem os botões. Dá para baixar, copiar e colar numa conversa, ou compartilhar (no celular). O tamanho (Full HD, 2K ou 4K) se escolhe no painel.</p>
   <p><b>Sol:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
-  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>I</kbd> iluminação · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>C</kbd> pintura · <kbd>F</kbd> foto · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
+  <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>I</kbd> iluminação · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>C</kbd> pintura · <kbd>K</kbd> trena · <kbd>F</kbd> foto · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
   <p class="nota">Modelo gerado a partir da planta (v10). Medidas com confiança baixa: pé-direito (2,60), banheiro, varanda e alturas de janelas. Ver <code>docs/</code> no repositório.</p>
   <button id="bt-imersivo">Imersivo (travar mouse)</button> <button id="bt-fechar">Fechar</button>
 </div>

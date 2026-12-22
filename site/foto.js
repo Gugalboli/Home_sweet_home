@@ -20,8 +20,9 @@ const doCanvas = (c, tipo, q) => new Promise((ok, erro) => c.toBlob((b) => (b ? 
 
 /** getVisual: () => o pós-processamento (ou null); getLocal: () => nome do cômodo ('sala', 'maquete'...);
  *  redesenhar: pede um quadro novo depois de restaurar o tamanho (laço que só desenha quando algo muda);
- *  fecharVento: fecha o painel Vento pelo próprio vento.js (o mapa do vento sai na foto e depois some). */
-export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, getLocal = () => '', redesenhar = () => {}, fecharVento = () => {} }) {
+ *  fecharDepois: fecha, pelos próprios módulos, os painéis que ficam no mesmo lugar da tela que este (Trena;
+ *  Vento no celular). É chamado depois do quadro, para o mapa do vento e as medidas da trena saírem na foto. */
+export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, getLocal = () => '', redesenhar = () => {}, fecharDepois = () => {} }) {
   const painel = $('painel-foto'), bt = $('bt-foto');
   const celular = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   let tamanho = localStorage.getItem(CHAVE);
@@ -57,6 +58,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
       if (visual?.renderFoto) visual.renderFoto(); else renderer.render(scene, camera);
       // na mesma tarefa do desenho: o quadro do WebGL ainda está lá (preserveDrawingBuffer = false)
       copia.getContext('2d').drawImage(renderer.domElement, 0, 0);
+      rotulosNaFoto(copia.getContext('2d'), w / innerWidth);
     } finally {
       ajudas.forEach((o) => { o.visible = true; });
       renderer.setPixelRatio(pr);
@@ -66,6 +68,24 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
       redesenhar();
     }
     return copia;
+  }
+
+  // os números da trena são HTML (#trena-rotulos), por cima da cena: na foto, eles são desenhados de novo,
+  // no mesmo lugar (a foto tem o enquadramento da tela) e na escala do tamanho escolhido
+  function rotulosNaFoto(ctx, k) {
+    const caixa = document.getElementById('trena-rotulos'); if (!caixa) return;
+    for (const el of caixa.children) {
+      if (el.style.display === 'none' || !el.textContent) continue;
+      const r = el.getBoundingClientRect(); if (!r.width || r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) continue;
+      const cs = getComputedStyle(el);
+      ctx.save();
+      ctx.fillStyle = cs.backgroundColor;
+      ctx.beginPath(); ctx.roundRect(r.left * k, r.top * k, r.width * k, r.height * k, 5 * k); ctx.fill();
+      ctx.fillStyle = cs.color; ctx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(el.textContent, (r.left + r.width / 2) * k, (r.top + r.height / 2) * k);
+      ctx.restore();
+    }
   }
 
   function nomeArquivo() {
@@ -78,7 +98,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
 
   async function tirar() {
     if (ocupado) return;
-    ocupado = true; bt.disabled = true; abrir(true, false);  // o Vento fica aberto até a foto: o mapa dele sai nela
+    ocupado = true; bt.disabled = true; abrir(true);
     $('foto-tirar').disabled = true;
     aviso('Gerando a foto… a tela pode parar por um instante.');
     try {
@@ -86,7 +106,6 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
       const t = TAMANHOS.find((x) => x.id === tamanho);
       const [w, h] = medidas(t.lado);
       const copia = desenhar(w, h);
-      fecharVento();  // os dois painéis ficam no mesmo lugar da tela
       const blob = await doCanvas(copia, 'image/jpeg', QUALIDADE_JPEG);
       if (ultima) URL.revokeObjectURL(ultima.url);
       ultima = { blob, url: URL.createObjectURL(blob), nome: nomeArquivo(), w, h, copia };
@@ -100,6 +119,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
       aviso('Não deu para gerar a foto neste tamanho. Tente um tamanho menor.', true);
     } finally {
       ocupado = false; bt.disabled = false; $('foto-tirar').disabled = false;
+      fecharDepois();
     }
   }
 
@@ -121,12 +141,11 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
     } catch (e) { console.warn(e); aviso('Este navegador não deixou copiar a imagem. Use Baixar.', true); }
   }
 
-  function abrir(v = painel.classList.contains('oculto'), comVento = true) {
+  function abrir(v = painel.classList.contains('oculto')) {
     painel.classList.toggle('oculto', !v); bt.classList.toggle('ativo', v);
     if (v) {
       for (const [p, b] of [['painel-objetos', 'bt-objetos'], ['painel-luz', 'bt-luz'], ['painel-design', 'bt-design'], ['painel-pintura', 'bt-pintura']]) { $(p)?.classList.add('oculto'); $(b)?.classList.remove('ativo'); }
       $('ajuda')?.classList.add('oculto');
-      if (comVento) fecharVento();  // pelo vento.js: apaga o mapa e para a animação dele
       $('foto-compartilhar').classList.toggle('oculto', !podeCompartilhar());
       $('foto-copiar').classList.toggle('oculto', !(window.ClipboardItem && navigator.clipboard?.write));
     }
