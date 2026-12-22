@@ -469,11 +469,12 @@ try {
   trena = iniciarTrena({
     scene, camera, canvas, ignorar: fundo.filter((o) => o === ceu || raiz(o, ['Fundo'])),
     fecharOutros: () => {
-      const aberto = (id) => !$(id).classList.contains('oculto');
+      const aberto = (id) => !!$(id) && !$(id).classList.contains('oculto');
       if (aberto('painel-objetos')) objetos?.alternarPainel(false);
       if (aberto('painel-pintura')) pintura?.alternarPainel(false);
       if (aberto('painel-luz')) luzes?.alternarPainel(false);
       if (aberto('painel-design')) design?.alternar(false);
+      if (matchMedia('(max-width: 700px)').matches && aberto('painel-vento')) vento?.alternarPainel(false);  // no celular os painéis se sobrepõem
     },
   });
 } catch (e) { console.warn('Trena indisponível:', e); $('bt-trena').classList.add('oculto'); }

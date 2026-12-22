@@ -242,10 +242,14 @@ export function iniciarTrena({ scene, camera, canvas, ignorar = [], fecharOutros
   $('trena-livre').onchange = () => { cancelar(); status(); precisa = true; };
   $('trena-ima').onchange = () => { precisa = true; };
   // abrir outro painel fecha a trena (cada painel cuida dos próprios cliques na cena)
+  // o painel Vento não usa o clique na cena e fica do outro lado da tela: convive com a trena, menos no celular,
+  // onde os dois painéis se sobreporiam
+  const estreita = matchMedia('(max-width: 700px)');
+  const conflitantes = () => (estreita.matches ? [...OUTROS, ['painel-vento']] : OUTROS);
   const obs = new MutationObserver(() => {
-    if (ativa && OUTROS.some(([p]) => $(p) && !$(p).classList.contains('oculto'))) alternarPainel(false);
+    if (ativa && conflitantes().some(([p]) => $(p) && !$(p).classList.contains('oculto'))) alternarPainel(false);
   });
-  OUTROS.forEach(([p]) => { if ($(p)) obs.observe($(p), { attributes: true, attributeFilter: ['class'] }); });
+  [...OUTROS, ['painel-vento']].forEach(([p]) => { if ($(p)) obs.observe($(p), { attributes: true, attributeFilter: ['class'] }); });
 
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea, select')) return;
