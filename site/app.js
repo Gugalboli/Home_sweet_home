@@ -11,6 +11,7 @@ import { iniciarDesign } from './design.js';
 import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 import { iniciarVisual, ambienteSuave } from './visual.js';
 import { iniciarPintura } from './pintura.js';
+import { iniciarVento } from './vento.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -53,7 +54,7 @@ Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near:
 sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
-let noite = false, luzes = null, visual = null, ceuVaranda = null;
+let noite = false, luzes = null, visual = null, ceuVaranda = null, vento = null;
 // a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
 // (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
 const LAT = -22.97, FACHADA_AZ = 125;
@@ -429,6 +430,7 @@ renderer.setAnimationLoop((t) => {
   relogio.update(t); const dt = Math.min(0.1, relogio.getDelta());
   animarPortas(dt);
   luzes?.atualizar(dt);
+  vento?.atualizar(dt);
   if (modo === 'andar') { mover(dt); camera.rotation.set(pitch, yaw, 0); } else orbita.update();
   camera.updateMatrixWorld();
   const k = comodoEm(camera.position.x, camera.position.z);
@@ -445,14 +447,17 @@ renderer.setAnimationLoop((t) => {
 // objetos do Gustavo: menu para colocar, mover, girar e mudar o tamanho (site/objetos.js)
 // iluminação: luminárias do apartamento e das que forem colocadas pelo menu Objetos (site/luzes.js)
 luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
-try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela: [ceuMat] }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+const coresDeTela = [ceuMat];  // materiais que pintam cor de tela (céu, mapa do vento): ver visual.js
+try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
 try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene, desenhar: () => (visual ? visual.render(0) : renderer.render(scene, camera)) }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
+// vento: simulação aproximada do split e dos ventiladores (site/vento.js; botão Vento)
+try { vento = iniciarVento({ scene, geo, modelo: gltf.scene, portas, coresDeTela }); } catch (e) { console.warn('Vento indisponível:', e); $('bt-vento').classList.add('oculto'); }
 let objetos = null;
 try {
-  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes, pintura });
-  luzes.conectar(objetos); pintura?.conectar(objetos);
+  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes, pintura, vento });
+  luzes.conectar(objetos); pintura?.conectar(objetos); vento?.conectar(objetos);
 } catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
 // menu Disposição e painel Design: propostas de design de interiores (site/design.js)
 let design = null;
@@ -460,7 +465,7 @@ try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo 
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, pintura, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, vento, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

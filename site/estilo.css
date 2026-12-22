@@ -286,3 +286,22 @@ body.vendo-proposta #disposicao option { color: #1d2733; }
 #pint-comp figcaption b { flex: 1; }
 @media (max-width: 640px) { .pint-comp-barra .dica { display: none; } .pint-comp-barra strong { flex: 1; } }
 @media (max-width: 640px), (orientation: portrait) { .pint-comp-lados { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+
+/* painel Vento (site/vento.js): fica à esquerda, para dar para mexer no menu Objetos ao mesmo tempo */
+#painel-vento { position: fixed; top: 60px; left: 128px; width: 310px; max-height: calc(100vh - 140px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 13px; }
+#painel-vento h2 { margin: 0; font-size: 16px; }
+#painel-vento h3 { margin: 12px 0 6px; font-size: 14px; }
+#painel-vento .dica { margin: 4px 0 8px; color: #5b6672; font-size: 12px; line-height: 1.4; }
+#painel-vento button { box-shadow: none; border: 1px solid #d5dbe1; padding: 5px 9px; }
+#painel-vento button:disabled { opacity: .45; }
+#vento-legenda { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
+#vento-legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }
+#vento-legenda small { color: #7a8592; }
+#vento-resumo ul { margin: 0; padding-left: 18px; line-height: 1.5; }
+#vento-resumo .vento-cama { margin: 6px 0 0; padding: 6px 8px; background: #f3f7fb; border-radius: 6px; }
+.vento-item { border: 1px solid #e3e8ed; border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; }
+.vento-item small { display: block; color: #6b7682; margin: 2px 0 4px 22px; }
+.vento-campos { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-left: 22px; }
+.vento-campos label { font-size: 12px; }
+.vento-campos select { font-size: 12px; margin-left: 3px; }
+@media (max-width: 700px) { #painel-vento { left: 12px; right: 12px; width: auto; top: 100px; max-height: 45vh; } }

@@ -25,7 +25,7 @@ const FRENTE = (g) => {  // para onde a frente aponta, em palavras
 // luz: motor de iluminação (site/luzes.js). Luminárias (itens com "luz") viram fontes de luz; o estado de cada uma
 // (ligada, lúmens, cor, dimmer) vai junto no arranjo, no campo "luz" do objeto, e o das luminárias do apartamento
 // em "luzes". Os pontos de luz genéricos (spot, plafon, pendente…) vêm de luz.catalogo, desenhados no próprio site.
-export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader, modelo, luz = null, pintura = null }) {
+export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader, modelo, luz = null, pintura = null, vento = null }) {
   const catalogo = await fetch('objetos/catalogo.json').then((r) => r.json());
   catalogo.itens.push(ITEM_REDE);  // rede de dormir: feita no site, com física própria (rede.js)
   catalogo.itens.push(...(luz?.catalogo ?? []).filter((it) => !catalogo.itens.some((x) => x.id === it.id)));
@@ -65,11 +65,12 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     grupo.add(obj); colocados.push(c);
     if (item.tipo !== 'parede' && item.tipo !== 'teto' && !item.tapete) colisores.push(...malhas);  // móveis de piso bloqueiam a passagem ao andar
     luz?.aoAdicionar(c, item, d.luz);
+    vento?.aoAdicionar(c, item, d.vento);  // split e ventiladores (site/vento.js)
     return c;
   }
   function remover(c) {
     c.rede?.destruir();
-    grupo.remove(c.obj); colocados.splice(colocados.indexOf(c), 1); luz?.aoRemover(c);
+    grupo.remove(c.obj); colocados.splice(colocados.indexOf(c), 1); luz?.aoRemover(c); vento?.aoRemover(c);
     for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); }
     if (sel === c) selecionar(null);
     salvar(); listar();
@@ -78,8 +79,9 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     id: c.id, x: +c.obj.position.x.toFixed(3), y: +c.obj.position.z.toFixed(3), altura: +c.obj.position.y.toFixed(3),
     rotacao: Math.round(((c.obj.rotation.y / RAD) % 360 + 540) % 360 - 180), escala: c.obj.scale.toArray().map((v) => +v.toFixed(3)),
     ...(c.lampada && Object.keys(luz.dados(c)).length ? { luz: luz.dados(c) } : {}),
+    ...(c.ventoCfg ? { vento: vento.dados(c) } : {}),
   });
-  const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados), ...(luz ? { luzes: luz.arranjoExtra() } : {}), ...(pintura ? { pintura: pintura.arranjoExtra() } : {}) });
+  const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados), ...(luz ? { luzes: luz.arranjoExtra() } : {}), ...(pintura ? { pintura: pintura.arranjoExtra() } : {}), ...(vento ? { vento: vento.arranjoExtra() } : {}) });
   // ---- salvamento contínuo: navegador na hora; nuvem 0,8 s depois da última mudança (e ao fechar a página)
   let nuvem = null;  // null = ainda não sei; true = a nuvem responde; false = sem nuvem (offline ou servidor local)
   let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;
@@ -117,13 +119,14 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   addEventListener('pagehide', aoSair);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') aoSair(); });
   async function aplicar(a, { guardar = true } = {}) {
-    [...colocados].forEach((c) => { c.rede?.destruir(); grupo.remove(c.obj); luz?.aoRemover(c); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
+    [...colocados].forEach((c) => { c.rede?.destruir(); grupo.remove(c.obj); luz?.aoRemover(c); vento?.aoRemover(c); for (const m of c.malhas) { const i = colisores.indexOf(m); if (i >= 0) colisores.splice(i, 1); } });
     colocados.length = 0; selecionar(null);
     // baixa todos os modelos de uma vez (em paralelo) antes de montar a cena
     await Promise.all([...new Set((a?.objetos ?? []).map((d) => d.id))].filter((id) => porId[id] && porId[id].tipo !== 'rede').map((id) => carregar(id).catch(() => null)));
     for (const d of a?.objetos ?? []) if (porId[d.id]) await adicionar(d.id, d);
     luz?.aplicarExtra(a?.luzes);
-    pintura?.aplicarExtra(a?.pintura);  // pintura das paredes (site/pintura.js); arranjo sem o campo não mexe nela
+    pintura?.aplicarExtra(a?.pintura);
+    vento?.aplicarExtra(a?.vento);  // aparelhos do apartamento (ventilador do quarto)  // pintura das paredes (site/pintura.js); arranjo sem o campo não mexe nela
     if (guardar) salvar();
     listar();
   }
@@ -137,7 +140,8 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   function posicaoNova(item) {
     const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
     // parede: 1,5 m; teto: pendurado no teto (a origem é o ponto de fixação); apoiável (micro-ondas, abajur): na altura de uma bancada
-    const alt = item.tipo === 'parede' ? 1.5 : item.tipo === 'teto' ? geo.pe_direito : item.apoiavel ? 0.9 : 0;
+    // split: no alto da parede (altura_padrao do catálogo)
+    const alt = item.vento?.altura_padrao ?? (item.tipo === 'parede' ? 1.5 : item.tipo === 'teto' ? geo.pe_direito : item.apoiavel ? 0.9 : 0);
     if (getModo() !== 'andar') return { x: orbita.target.x, y: orbita.target.z, altura: alt, rotacao: 0 };
     ray.set(new THREE.Vector3(camera.position.x, 1.0, camera.position.z), fwd); ray.far = 5;
     const h = ray.intersectObjects(colisores.filter((m) => !m.userData.objeto), false).find((x) => x.face);
@@ -166,7 +170,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
   const painelRede = montarPainelRede($('obj-editor-rede'), { salvar: () => salvar(), aviso: (t) => aviso(t) });
   const cat = $('obj-catalogo');
   // catálogo agrupado por categoria (campo "categoria" do catalogo.json); só "Do Gustavo" começa aberto
-  const CATEGORIAS = { gustavo: 'Do Gustavo', rede: 'Rede de dormir', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros', movel: 'Móveis', textil: 'Tapetes e cortinas' };
+  const CATEGORIAS = { gustavo: 'Do Gustavo', rede: 'Rede de dormir', eletrodomestico: 'Eletrodomésticos', planta: 'Plantas', luminaria: 'Luminárias', quadro: 'Quadros', movel: 'Móveis', textil: 'Tapetes e cortinas', clima: 'Ar e ventilação' };
   const catDe = (i) => i.categoria ?? (i.tipo === 'rede' ? 'rede' : i.luz || i.id.startsWith('luz_') ? 'luminaria' : 'gustavo');
   const grades = {};
   const grade = (k) => {

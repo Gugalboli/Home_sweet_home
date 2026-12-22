@@ -1421,6 +1421,90 @@
         0.778
       ],
       "categoria": "planta"
+    },
+    {
+      "id": "split_9000",
+      "nome": "Ar-condicionado split 9.000 BTU",
+      "tipo": "parede",
+      "arquivo": "split_9000.glb",
+      "miniatura": "split_9000.webp",
+      "largura": 0.8,
+      "profundidade": 0.25,
+      "altura": 0.28,
+      "bbox_min": [
+        -0.4,
+        -0.25,
+        -0.14
+      ],
+      "bbox_max": [
+        0.4,
+        0.0,
+        0.14
+      ],
+      "categoria": "clima",
+      "vento": {
+        "tipo": "split",
+        "btu": 9000,
+        "vazao_m3h": 520,
+        "velocidade_saida": 3.2,
+        "largura_saida": 0.66,
+        "altura_padrao": 2.2
+      }
+    },
+    {
+      "id": "ventilador_teto",
+      "nome": "Ventilador de teto de madeira (Ø 1,10)",
+      "tipo": "teto",
+      "arquivo": "ventilador_teto.glb",
+      "miniatura": "ventilador_teto.webp",
+      "largura": 0.881,
+      "profundidade": 1.017,
+      "altura": 0.375,
+      "bbox_min": [
+        -0.331,
+        -0.508,
+        -0.375
+      ],
+      "bbox_max": [
+        0.55,
+        0.508,
+        0.0
+      ],
+      "categoria": "clima",
+      "vento": {
+        "tipo": "teto",
+        "vazao_m3h": 8400,
+        "velocidade_saida": 2.4,
+        "diametro": 1.1
+      }
+    },
+    {
+      "id": "ventilador_coluna",
+      "nome": "Ventilador de coluna (40 cm)",
+      "tipo": "piso_solto",
+      "arquivo": "ventilador_coluna.glb",
+      "miniatura": "ventilador_coluna.webp",
+      "largura": 0.425,
+      "profundidade": 0.35,
+      "altura": 1.422,
+      "bbox_min": [
+        -0.212,
+        -0.175,
+        0.0
+      ],
+      "bbox_max": [
+        0.212,
+        0.175,
+        1.422
+      ],
+      "categoria": "clima",
+      "vento": {
+        "tipo": "coluna",
+        "vazao_m3h": 3600,
+        "velocidade_saida": 4.0,
+        "diametro": 0.4,
+        "oscila": true
+      }
     }
   ]
 }
