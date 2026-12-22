@@ -122,7 +122,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
   function abrir(v = painel.classList.contains('oculto')) {
     painel.classList.toggle('oculto', !v); bt.classList.toggle('ativo', v);
     if (v) {
-      for (const [p, b] of [['painel-objetos', 'bt-objetos'], ['painel-luz', 'bt-luz'], ['painel-design', 'bt-design'], ['painel-pintura', 'bt-pintura']]) { $(p)?.classList.add('oculto'); $(b)?.classList.remove('ativo'); }
+      for (const [p, b] of [['painel-objetos', 'bt-objetos'], ['painel-luz', 'bt-luz'], ['painel-design', 'bt-design'], ['painel-pintura', 'bt-pintura'], ['painel-vento', 'bt-vento']]) { $(p)?.classList.add('oculto'); $(b)?.classList.remove('ativo'); }
       $('ajuda')?.classList.add('oculto');
       $('foto-compartilhar').classList.toggle('oculto', !podeCompartilhar());
       $('foto-copiar').classList.toggle('oculto', !(window.ClipboardItem && navigator.clipboard?.write));
@@ -149,7 +149,7 @@ export function iniciarFoto({ renderer, scene, camera, getVisual = () => null, g
   $('foto-copiar').onclick = copiar;
   $('foto-img').onclick = () => { if (ultima) open(ultima.url, '_blank', 'noopener'); };
   // as outras abas fecham este painel
-  for (const id of ['bt-objetos', 'bt-luz', 'bt-design', 'bt-pintura', 'bt-ajuda']) $(id)?.addEventListener('click', () => abrir(false));
+  for (const id of ['bt-objetos', 'bt-luz', 'bt-design', 'bt-pintura', 'bt-vento', 'bt-ajuda']) $(id)?.addEventListener('click', () => abrir(false));
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyF' && document.getElementById('pint-comp')?.classList.contains('oculto') !== false) tirar();
