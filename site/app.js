@@ -145,18 +145,31 @@ gltf.scene.traverse((o) => {
 });
 $('carregando').classList.add('oculto');
 
-// céu: cúpula com degradê (azul forte no alto, claro no horizonte, verde-escuro embaixo das copas)
+// céu: cúpula com degradê (azul forte no alto, claro no horizonte, verde-escuro embaixo das copas) e nuvens de tempo bom
 const ceuMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, toneMapped: false,
-  uniforms: { noite: { value: 0 } },
+  uniforms: { noite: { value: 0 }, escala: { value: 1 } },
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform float noite; varying vec3 vP;
+  fragmentShader: `uniform float noite, escala; varying vec3 vP;
+    float hswHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float hswRuido(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hswHash(i), hswHash(i + vec2(1, 0)), f.x), mix(hswHash(i + vec2(0, 1)), hswHash(i + vec2(1, 1)), f.x), f.y);
+    }
     void main(){
       float h = vP.y;
       vec3 alto = vec3(0.22, 0.50, 0.86), hor = vec3(0.68, 0.82, 0.94), chao = vec3(0.16, 0.26, 0.15);
       vec3 c = h > 0.0 ? mix(hor, alto, pow(h, 0.55)) : mix(hor * 0.7, chao, clamp(-h * 6.0, 0.0, 1.0));
+      // nuvens de tempo bom (cúmulos brancos, como nas fotos da varanda): ruído em camadas projetado no céu
+      if (h > 0.0) {
+        vec2 q = vP.xz / (h + 0.25) * 1.6;
+        float n = 0.0, a = 0.5;
+        for (int i = 0; i < 5; i++) { n += a * hswRuido(q); q = q * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+        float nuvem = smoothstep(0.55, 0.78, n) * smoothstep(0.02, 0.18, h) * (1.0 - smoothstep(0.75, 0.98, h));
+        c = mix(c, vec3(0.97, 0.98, 1.0) * (0.85 + 0.15 * n), nuvem * 0.9);
+      }
       c = mix(c, vec3(0.03, 0.05, 0.09) + c * 0.06, noite);
-      gl_FragColor = vec4(c, 1.0);
+      gl_FragColor = vec4(c * escala, 1.0);  // escala: no quadro HDR do pós-processamento, 1 / exposição
     }`,
 });
 const ceu = new THREE.Mesh(new THREE.SphereGeometry(85, 32, 16), ceuMat);
@@ -419,7 +432,7 @@ renderer.setAnimationLoop((t) => {
 // objetos do Gustavo: menu para colocar, mover, girar e mudar o tamanho (site/objetos.js)
 // iluminação: luminárias do apartamento e das que forem colocadas pelo menu Objetos (site/luzes.js)
 luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
-try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela: [ceuMat] }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
 try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }

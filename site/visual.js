@@ -78,7 +78,9 @@ const QUALIDADES = ['alta', 'equilibrada', 'leve'];
 const NOMES_Q = { auto: 'Automática', alta: 'Alta', equilibrada: 'Equilibrada', leve: 'Leve' };
 const CHAVE = 'hsw-visual';
 
-export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false }) {
+// coresDeTela: materiais (ShaderMaterial com uniform "escala") que pintam cor de tela, não luz, como o céu:
+// no quadro HDR eles precisam vir divididos pela exposição, senão saem pretos (bug do céu no PR 18)
+export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false, coresDeTela = [] }) {
   const celular = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   let escolha = localStorage.getItem(CHAVE) || 'auto';
   if (escolha !== 'auto' && !QUALIDADES.includes(escolha)) escolha = 'auto';
@@ -134,7 +136,9 @@ export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false 
 
   function render(dt = 0) {
     vigiar(dt);
-    if (qualidade === 'leve' || getFalsa()) { renderer.render(scene, camera); return; }  // mapa de lux: cores exatas
+    const direto = qualidade === 'leve' || getFalsa();  // mapa de lux: cores exatas
+    for (const m of coresDeTela) m.uniforms.escala.value = direto ? 1 : 1 / Math.max(1e-6, renderer.toneMappingExposure);
+    if (direto) { renderer.render(scene, camera); return; }
     const exp = Math.max(1e-6, renderer.toneMappingExposure);
     bloom.threshold = LIMIAR / exp;
     // a cor de fundo (maquete) é cor de tela, não luz: no quadro HDR ela precisa vir dividida pela exposição
