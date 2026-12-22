@@ -58,6 +58,7 @@ Pedido do Gustavo em 16/12/2026: itens para planejar a casa que ele **ainda não
 
 | Móveis | `sofa_linho`, `mesa_lateral`, `mesa_jantar_redonda`, `cadeira_madeira`, `criado_mudo`, `guarda_roupa`, `estante_parede` | 1,50 × 0,82 × 0,81; Ø 0,40 × 0,52; Ø 0,75 × 0,75; 0,44 × 0,50 × 0,80; 0,45 × 0,38 × 0,50; 1,50 × 0,59 × 2,20; 1,00 × 0,24 × 1,13 m |
 | Tapetes e cortinas | `tapete_sala` (juta), `tapete_quarto` (lã cru), `cortina_linho` | 1,40 × 2,00; 1,60 × 2,30; 1,60 × 2,50 m |
+| Ar e ventilação | `split_9000` (split hi-wall 9.000 BTU, tipo parede), `ventilador_teto` (3 pás de freijó, Ø 1,10, tipo teto), `ventilador_coluna` (40 cm, cabeça que oscila) | 0,80 × 0,20 × 0,28; Ø 1,10 × 0,38; 0,42 × 0,35 × 1,42 m. O campo `vento` do catálogo dá a vazão e a velocidade de saída (valores típicos de mercado; o modelo real do split do Gustavo não é conhecido). Nós vazios `Rotor_*`, `Cabeca_*`, `Aleta_*` e `Vento_*` marcam o que gira e por onde sai o ar (ver `site/vento.js`). |
 | Luminárias e plantas (propostas) | `cabeceira_ripada` (painel ripado com fita de LED, 2.400 K), `planta_zamioculca` | 1,80 × 1,10 m; 0,78 m |
 
 Os móveis, tapetes e cortinas entraram em 16/12/2026 para as propostas de design (`docs/design_interiores.md`): madeira freijó e nogueira, linho cru, palhinha e juta. **Tapete:** o campo `tapete: true` do catálogo deixa o tapete fora da colisão com os móveis (`site/fisica.js`) e fora dos obstáculos ao andar; ele só bate nas paredes.

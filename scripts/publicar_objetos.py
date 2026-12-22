@@ -43,7 +43,7 @@ for it in dados["itens"]:
     itens.append(dict(id=it["id"], nome=it["nome"], tipo=it["tipo"], arquivo=it["arquivo"], miniatura=miniatura,
                       largura=it["largura_x"], profundidade=it["profundidade_y"], altura=it["altura_z"],
                       bbox_min=it["bbox_min"], bbox_max=it["bbox_max"],
-                      **{k: it[k] for k in ("categoria", "apoiavel", "luz", "tapete") if k in it}))
+                      **{k: it[k] for k in ("categoria", "apoiavel", "luz", "tapete", "vento") if k in it}))
     print(f"{it['id']}: {os.path.getsize(glb) / 1e3:.0f} KB -> {os.path.getsize(destino) / 1e3:.0f} KB")
 
 json.dump(dict(convencao=dados["convencao"], itens=itens),
