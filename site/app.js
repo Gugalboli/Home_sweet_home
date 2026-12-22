@@ -80,9 +80,15 @@ function comodoEm(x, z) {
   return null;
 }
 // pontos de partida: [x, z, direção (rad; 0 = norte, -π/2 = leste), inclinação]
+// (calculados a partir dos cômodos de planta_geometria.json, para acompanhar mudanças de medida)
+const C = geo.comodos, PB = geo.aberturas.porta_banheiro.box;
 const PONTOS = {
-  hall: [0.42, 10.25, 0, -0.05], sala: [1.6, 8.9, 0.15, -0.05], quarto: [1.4, 5.55, 0, -0.05], varanda: [2.1, 2.1, 0, -0.1],
-  banheiro: [0.75, 2.15, 0.2, -0.2], cozinha: [0.55, 9.63, -Math.PI / 2 - 0.3, -0.3],  // cozinha: vista da porta, como a foto 09
+  hall: [(C.hall[0] + C.hall[2]) / 2, C.hall[3] - 0.28, 0, -0.05],
+  sala: [C.sala[0] + 0.56 * (C.sala[2] - C.sala[0]), C.sala[3] - 0.23, 0.15, -0.05],
+  quarto: [C.quarto[0] + 0.49 * (C.quarto[2] - C.quarto[0]), C.quarto[3] - 0.35, 0, -0.05],
+  varanda: [(C.varanda[0] + C.varanda[2]) / 2 + 0.03, C.varanda[3] - 0.2, 0, -0.1],
+  banheiro: [(PB[0] + PB[2]) / 2, C.banheiro[3] - 0.15, 0.2, -0.2],
+  cozinha: [C.cozinha[0] - 0.40, C.cozinha[1] + 0.40, -Math.PI / 2 - 0.3, -0.3],  // cozinha: vista da porta, como a foto 09
 };
 
 // ---------------------------------------------------------------- modelo

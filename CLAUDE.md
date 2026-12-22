@@ -50,18 +50,20 @@ Produzir uma **planta baixa o mais fiel possível** do apartamento quarto e sala
 | `docs/modelo_3d.md` | Fluxo do 3D, visualizador e como publicar |
 | `docs/design_interiores.md` | Propostas de design (menu *Disposição* e botão *Design* do site): `scripts/gerar_propostas.py` → `site/propostas/propostas.json` |
 
-## Resumo do estado atual (v11, 15/12/2026; site publicado)
-Retângulo com **2,85 m de largura interna** e ~10,8 m de profundidade externa. Da fachada ("norte" da planta, com árvores; na real ela aponta para ~125°, leste-sudeste) para a entrada ("sul"):
+## Resumo do estado atual (v12, 22/12/2026; site publicado)
+O apartamento **não é um retângulo** (medidas de trena e do app Medida, dez/2026; ver `docs/medidas.md`). Da fachada ("norte" da planta, com árvores; na real ela aponta para ~125°, leste-sudeste) para a entrada ("sul"):
 
-1. **Banheiro** (1,15 × 2,30, à esquerda) + **varanda / área de serviço** (1,55 × 2,30, à direita)
-2. **Quarto**, 2,85 × 3,50
-3. **Parede de 33 cm** com vão aberto de 1,03 m
-4. **Sala**, 2,85 × 2,90
-5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (1,60 × 1,30; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira) + **vão técnico do prédio** (~0,35, na ponta leste)
+1. **Banheiro** (1,29 × 2,00, à esquerda; avança 0,38 para oeste, por trás da parede grossa do quarto, e tem forro a 2,30) + **varanda / área de serviço** (1,41 × 2,12, à direita)
+2. **Quarto**, 2,62 × 3,54
+3. **Parede de 25 cm** com vão aberto de 1,25 m, a 0,75 m da parede oeste
+4. **Sala**, 3,15 × 2,62 (mais larga que o quarto)
+5. **Hall** (corredor de 0,85, colado na parede oeste) + **cozinha** (2,10 × 1,33; bancada colada na parede oeste, espaço livre do lado da janela, aéreo na parede sul inteira), com o **vão técnico do prédio** (~0,35) do outro lado da janela da cozinha
+
+Coordenadas antigas (v11) de propostas ou arranjos vão para a planta atual com `scripts/remapear_coords.py`.
 
 Acabamentos: piso vinílico amadeirado greige (PV1) em todo o apartamento, menos o banheiro (na cozinha, réguas L-O); cerâmica branca no banheiro. Paredes brancas, com azulejo branco no banheiro e na cozinha (nas paredes norte e sul; a da janela é pintada). Ver `docs/acabamentos.md`.
 
-Varanda (v10): porta de 3 folhas (2 dobráveis à esquerda + 1 à direita), mureta com painel de cobogó 12 × 5 (sem a tela de proteção, a pedido) e vista com árvores pintadas (`scripts/paisagem.py`). No site, as portas abrem e fecham. A varanda aponta para ~125° (`FACHADA_AZ`; o endereço não entra no repositório). Pé-direito estimado: 2,60 m. Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz do céu calculada no Blender (cerca de 2,5 min para gerar), sol em tempo real e iluminação física no site (`site/luzes.js`: lâmpadas em lúmens e kelvin, sombras, luz rebatida, medidor e mapa de lux; botão *Luz*). A imagem tem acabamento de visualização de arquitetura (`site/visual.js`: luz difusa em degradê, ambiente de estúdio, sombra de contato GTAO, brilho nas janelas, revelação; qualidade em *Luz → Qualidade da imagem*). Modelo 3D e site em `docs/modelo_3d.md`. Portas com 2,06 m + bandeira. Detalhes em `docs/contexto.md`.
+Varanda (v10): porta de 3 folhas (2 dobráveis à esquerda + 1 à direita), mureta com painel de cobogó 12 × 5 (sem a tela de proteção, a pedido) e vista com árvores pintadas (`scripts/paisagem.py`). No site, as portas abrem e fecham. A varanda aponta para ~125° (`FACHADA_AZ`; o endereço não entra no repositório). Pé-direito: 2,57 m (app Medida). Porta de entrada com dobradiça a oeste. Estante do quarto embutida na parede oeste, virada para o centro do quarto. O 3D tem luz do céu calculada no Blender (cerca de 2,5 min para gerar), sol em tempo real e iluminação física no site (`site/luzes.js`: lâmpadas em lúmens e kelvin, sombras, luz rebatida, medidor e mapa de lux; botão *Luz*). A imagem tem acabamento de visualização de arquitetura (`site/visual.js`: luz difusa em degradê, ambiente de estúdio, sombra de contato GTAO, brilho nas janelas, revelação; qualidade em *Luz → Qualidade da imagem*). Modelo 3D e site em `docs/modelo_3d.md`. Portas de entrada e cozinha com 2,06 m; banheiro 0,61 × 1,90 sem bandeira; varanda 1,94 + bandeira. Detalhes em `docs/contexto.md`.
 
 ## Convenções
 - Medidas **internas**, em **metros**, com vírgula decimal nos textos.

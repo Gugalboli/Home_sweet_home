@@ -9,8 +9,9 @@ Coordenadas: x = leste (0 na face interna da parede oeste), y = sul (0 na face i
 rotacao: 0 = frente para o sul (entrada); 90 = leste; 180 = norte (varanda); -90 = oeste.
 Objetos de piso e de parede têm a origem na face de trás: encostados numa parede, a origem fica na parede.
 
-Cômodos (planta v11): "frente" = cômodo junto da varanda (y 2,40 a 5,90), "fundo" = cômodo junto da entrada
-(y 6,23 a 9,13). O que fica na cozinha (y > 9,2) vem da disposição atual do Gustavo (arquivo --minha).
+Cômodos: "frente" = cômodo junto da varanda (quarto), "fundo" = cômodo junto da entrada (sala). As posições
+são escritas na planta v11 e levadas para a planta atual pelo o(). O que fica na cozinha e na varanda vem da
+disposição atual do Gustavo (arquivo --minha, já na planta atual).
 
 Uso:  python scripts/gerar_propostas.py [--minha arranjo.json]
       (sem --minha, baixa a disposição atual do site no ar, /api/arranjo)
@@ -20,9 +21,12 @@ import json, os, sys, urllib.request
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAI = os.path.join(RAIZ, "site", "propostas", "propostas.json")
 SITE = "https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev"
-L = 2.85            # largura interna
-F0, F1 = 2.40, 5.90  # cômodo da frente (varanda)
-B0, B1 = 6.23, 9.13  # cômodo do fundo (entrada)
+# As propostas foram desenhadas na planta v11 (retângulo de 2,85 m). As coordenadas abaixo continuam nesse
+# referencial e o o() as leva para a planta atual (scripts/remapear_coords.py), cômodo por cômodo.
+from remapear_coords import remap, NOVO
+L = 2.85            # largura interna (v11)
+F0, F1 = 2.40, 5.90  # cômodo da frente (varanda), v11
+B0, B1 = 6.23, 9.13  # cômodo do fundo (entrada), v11
 
 def minha():
     if "--minha" in sys.argv:
@@ -31,6 +35,7 @@ def minha():
         return json.load(r)["arranjo"]
 
 def o(id_, x, y, altura=0.0, rotacao=0, escala=(1, 1, 1), **luz):
+    x, y = remap(x, y)
     d = dict(id=id_, x=round(x, 3), y=round(y, 3), altura=round(altura, 3), rotacao=rotacao, escala=list(escala))
     if luz: d["luz"] = luz
     return d
@@ -45,7 +50,8 @@ def cozinha_e_varanda(base, sem=()):
     manter = []
     for d in base["objetos"]:
         if d["id"] in sem: continue
-        if d["y"] > 9.2 or (d["y"] < 2.35 and d["id"] != "rede") or d["id"] in ("placas_samba", "remos"):
+        # (a disposição do Gustavo já está na planta atual)
+        if d["y"] > NOVO["cozinha"][1] - 0.03 or (d["y"] < NOVO["varanda"][3] + 0.05 and d["id"] != "rede") or d["id"] in ("placas_samba", "remos"):
             manter.append(d)
     return manter
 

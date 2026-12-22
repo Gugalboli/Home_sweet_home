@@ -196,8 +196,8 @@
     "objetos": [
      {
       "id": "placas_samba",
-      "x": 1.282,
-      "y": 2.4,
+      "x": 1.179,
+      "y": 2.22,
       "altura": 1.5,
       "rotacao": 0,
       "escala": [
@@ -208,8 +208,8 @@
      },
      {
       "id": "remos",
-      "x": 2.85,
-      "y": 0.93,
+      "x": 2.42,
+      "y": 0.857,
       "altura": 1.82,
       "rotacao": -90,
       "escala": [
@@ -220,8 +220,8 @@
      },
      {
       "id": "geladeira_pequena",
-      "x": 2.971,
-      "y": 10.955,
+      "x": 3.05,
+      "y": 10.06,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -232,8 +232,8 @@
      },
      {
       "id": "geladeira",
-      "x": 3.408,
-      "y": 10.18,
+      "x": 3.05,
+      "y": 9.702,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -244,9 +244,9 @@
      },
      {
       "id": "micro_ondas",
-      "x": 2.21,
-      "y": 10.41,
-      "altura": 1.24,
+      "x": 1.253,
+      "y": 9.937,
+      "altura": 0.49,
       "rotacao": -180,
       "escala": [
        1,
@@ -256,8 +256,8 @@
      },
      {
       "id": "planta_espada",
-      "x": 1.458,
-      "y": 0.24,
+      "x": 1.154,
+      "y": 0.221,
       "altura": 0,
       "rotacao": 0,
       "escala": [
@@ -268,8 +268,8 @@
      },
      {
       "id": "planta_samambaia_parede",
-      "x": 1.302,
-      "y": 1.448,
+      "x": 1.012,
+      "y": 1.335,
       "altura": 1.74,
       "rotacao": 90,
       "escala": [
@@ -280,8 +280,8 @@
      },
      {
       "id": "planta_costela_adao",
-      "x": 2.562,
-      "y": 0.284,
+      "x": 2.158,
+      "y": 0.262,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -292,8 +292,8 @@
      },
      {
       "id": "planta_macrame",
-      "x": 1.639,
-      "y": 0.111,
+      "x": 1.318,
+      "y": 0.102,
       "altura": 2.6,
       "rotacao": 18,
       "escala": [
@@ -304,20 +304,23 @@
      },
      {
       "id": "trilho_spots",
-      "x": 2.263,
-      "y": 1.147,
+      "x": 1.886,
+      "y": 1.057,
       "altura": 2.6,
       "rotacao": -90,
       "escala": [
        0.91,
        0.91,
        0.91
-      ]
+      ],
+      "luz": {
+       "ligada": false
+      }
      },
      {
-      "id": "frigobar",
-      "x": 2.232,
-      "y": 10.53,
+      "id": "geladeira_pequena",
+      "x": 2.689,
+      "y": 10.06,
       "altura": 0,
       "rotacao": -180,
       "escala": [
@@ -327,42 +330,9 @@
       ]
      },
      {
-      "id": "rede",
-      "x": 2.075,
-      "y": 2.059,
-      "altura": 1.863,
-      "rotacao": 0,
-      "ganchos": [
-       [
-        2.82,
-        3.116,
-        1.817,
-        -1,
-        0,
-        0
-       ],
-       [
-        1.33,
-        1.002,
-        1.909,
-        1,
-        0,
-        0
-       ]
-      ],
-      "corda": [
-       0.326,
-       0.326
-      ],
-      "tecido": 2,
-      "largura": 1.4,
-      "cor": "#a34a2a",
-      "carga": false
-     },
-     {
       "id": "tapete_sala",
-      "x": 1.05,
-      "y": 3.75,
+      "x": 0.965,
+      "y": 3.585,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -374,7 +344,7 @@
      {
       "id": "sofa_linho",
       "x": 0.0,
-      "y": 3.75,
+      "y": 3.585,
       "altura": 0.0,
       "rotacao": 90,
       "escala": [
@@ -386,7 +356,7 @@
      {
       "id": "quadro_abstrato_grande",
       "x": 0.0,
-      "y": 3.75,
+      "y": 3.585,
       "altura": 1.3,
       "rotacao": 90,
       "escala": [
@@ -397,8 +367,8 @@
      },
      {
       "id": "quadros_gravuras",
-      "x": 0.44,
-      "y": 5.9,
+      "x": 0.404,
+      "y": 5.76,
       "altura": 1.55,
       "rotacao": 180,
       "escala": [
@@ -409,8 +379,8 @@
      },
      {
       "id": "mesa_lateral",
-      "x": 0.25,
-      "y": 4.8,
+      "x": 0.23,
+      "y": 4.647,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -421,8 +391,8 @@
      },
      {
       "id": "luminaria_cogumelo",
-      "x": 0.25,
-      "y": 4.8,
+      "x": 0.23,
+      "y": 4.647,
       "altura": 0.52,
       "rotacao": 0,
       "escala": [
@@ -437,8 +407,8 @@
      },
      {
       "id": "luminaria_coluna_papel",
-      "x": 0.18,
-      "y": 2.6,
+      "x": 0.165,
+      "y": 2.422,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -453,8 +423,8 @@
      },
      {
       "id": "planta_macrame",
-      "x": 0.32,
-      "y": 2.62,
+      "x": 0.294,
+      "y": 2.443,
       "altura": 2.6,
       "rotacao": 18,
       "escala": [
@@ -465,8 +435,8 @@
      },
      {
       "id": "mesa_computador",
-      "x": 2.85,
-      "y": 5.08,
+      "x": 2.62,
+      "y": 4.931,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -477,8 +447,8 @@
      },
      {
       "id": "cadeira_escritorio",
-      "x": 1.95,
-      "y": 5.05,
+      "x": 1.793,
+      "y": 4.9,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -489,8 +459,8 @@
      },
      {
       "id": "luminaria_articulada",
-      "x": 2.72,
-      "y": 4.45,
+      "x": 2.5,
+      "y": 4.293,
       "altura": 0.785,
       "rotacao": -90,
       "escala": [
@@ -504,8 +474,8 @@
      },
      {
       "id": "planta_pilea",
-      "x": 2.66,
-      "y": 5.72,
+      "x": 2.445,
+      "y": 5.578,
       "altura": 0.785,
       "rotacao": 0,
       "escala": [
@@ -516,8 +486,8 @@
      },
      {
       "id": "estante_parede",
-      "x": 2.85,
-      "y": 5.08,
+      "x": 2.62,
+      "y": 4.931,
       "altura": 1.88,
       "rotacao": -90,
       "escala": [
@@ -528,8 +498,8 @@
      },
      {
       "id": "mesa_jantar_redonda",
-      "x": 2.35,
-      "y": 3.45,
+      "x": 2.16,
+      "y": 3.282,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -540,8 +510,8 @@
      },
      {
       "id": "cadeira_madeira",
-      "x": 1.72,
-      "y": 3.45,
+      "x": 1.581,
+      "y": 3.282,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -552,8 +522,8 @@
      },
      {
       "id": "cadeira_madeira",
-      "x": 2.35,
-      "y": 4.02,
+      "x": 2.16,
+      "y": 3.859,
       "altura": 0,
       "rotacao": 180,
       "escala": [
@@ -564,8 +534,8 @@
      },
      {
       "id": "pendente_palha",
-      "x": 2.35,
-      "y": 3.45,
+      "x": 2.16,
+      "y": 3.282,
       "altura": 2.6,
       "rotacao": 0,
       "escala": [
@@ -580,8 +550,8 @@
      },
      {
       "id": "quadro_jardim_botanico",
-      "x": 2.85,
-      "y": 3.45,
+      "x": 2.62,
+      "y": 3.282,
       "altura": 1.5,
       "rotacao": -90,
       "escala": [
@@ -593,7 +563,7 @@
      {
       "id": "guarda_roupa",
       "x": 0.0,
-      "y": 6.99,
+      "y": 6.697,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -604,8 +574,8 @@
      },
      {
       "id": "cabeceira_ripada",
-      "x": 2.09,
-      "y": 9.13,
+      "x": 2.31,
+      "y": 8.63,
       "altura": 0.8,
       "rotacao": 180,
       "escala": [
@@ -620,8 +590,8 @@
      },
      {
       "id": "cama_casal",
-      "x": 2.1,
-      "y": 9.055,
+      "x": 2.321,
+      "y": 8.562,
       "altura": 0,
       "rotacao": 180,
       "escala": [
@@ -632,8 +602,8 @@
      },
      {
       "id": "tapete_quarto",
-      "x": 2.05,
-      "y": 7.8,
+      "x": 2.266,
+      "y": 7.428,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -644,8 +614,8 @@
      },
      {
       "id": "criado_mudo",
-      "x": 1.105,
-      "y": 9.13,
+      "x": 1.221,
+      "y": 8.63,
       "altura": 0,
       "rotacao": 180,
       "escala": [
@@ -656,8 +626,8 @@
      },
      {
       "id": "luminaria_globo_mesa",
-      "x": 1.105,
-      "y": 8.95,
+      "x": 1.221,
+      "y": 8.467,
       "altura": 0.5,
       "rotacao": 0,
       "escala": [
@@ -672,8 +642,8 @@
      },
      {
       "id": "quadros_pb",
-      "x": 2.1,
-      "y": 9.13,
+      "x": 2.321,
+      "y": 8.63,
       "altura": 1.65,
       "rotacao": 180,
       "escala": [
@@ -684,8 +654,8 @@
      },
      {
       "id": "planta_zamioculca",
-      "x": 2.58,
-      "y": 6.72,
+      "x": 2.852,
+      "y": 6.453,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -831,8 +801,8 @@
     "objetos": [
      {
       "id": "placas_samba",
-      "x": 1.282,
-      "y": 2.4,
+      "x": 1.179,
+      "y": 2.22,
       "altura": 1.5,
       "rotacao": 0,
       "escala": [
@@ -843,8 +813,8 @@
      },
      {
       "id": "remos",
-      "x": 2.85,
-      "y": 0.93,
+      "x": 2.42,
+      "y": 0.857,
       "altura": 1.82,
       "rotacao": -90,
       "escala": [
@@ -855,8 +825,8 @@
      },
      {
       "id": "geladeira_pequena",
-      "x": 2.971,
-      "y": 10.955,
+      "x": 3.05,
+      "y": 10.06,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -867,8 +837,8 @@
      },
      {
       "id": "geladeira",
-      "x": 3.408,
-      "y": 10.18,
+      "x": 3.05,
+      "y": 9.702,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -879,9 +849,9 @@
      },
      {
       "id": "micro_ondas",
-      "x": 2.21,
-      "y": 10.41,
-      "altura": 1.24,
+      "x": 1.253,
+      "y": 9.937,
+      "altura": 0.49,
       "rotacao": -180,
       "escala": [
        1,
@@ -891,8 +861,8 @@
      },
      {
       "id": "planta_espada",
-      "x": 1.458,
-      "y": 0.24,
+      "x": 1.154,
+      "y": 0.221,
       "altura": 0,
       "rotacao": 0,
       "escala": [
@@ -903,8 +873,8 @@
      },
      {
       "id": "planta_samambaia_parede",
-      "x": 1.302,
-      "y": 1.448,
+      "x": 1.012,
+      "y": 1.335,
       "altura": 1.74,
       "rotacao": 90,
       "escala": [
@@ -915,8 +885,8 @@
      },
      {
       "id": "planta_costela_adao",
-      "x": 2.562,
-      "y": 0.284,
+      "x": 2.158,
+      "y": 0.262,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -927,8 +897,8 @@
      },
      {
       "id": "planta_macrame",
-      "x": 1.639,
-      "y": 0.111,
+      "x": 1.318,
+      "y": 0.102,
       "altura": 2.6,
       "rotacao": 18,
       "escala": [
@@ -939,20 +909,23 @@
      },
      {
       "id": "trilho_spots",
-      "x": 2.263,
-      "y": 1.147,
+      "x": 1.886,
+      "y": 1.057,
       "altura": 2.6,
       "rotacao": -90,
       "escala": [
        0.91,
        0.91,
        0.91
-      ]
+      ],
+      "luz": {
+       "ligada": false
+      }
      },
      {
-      "id": "frigobar",
-      "x": 2.232,
-      "y": 10.53,
+      "id": "geladeira_pequena",
+      "x": 2.689,
+      "y": 10.06,
       "altura": 0,
       "rotacao": -180,
       "escala": [
@@ -996,8 +969,8 @@
      },
      {
       "id": "tapete_quarto",
-      "x": 1.35,
-      "y": 3.7,
+      "x": 1.241,
+      "y": 3.535,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1009,7 +982,7 @@
      {
       "id": "cabeceira_ripada",
       "x": 0.0,
-      "y": 3.7,
+      "y": 3.535,
       "altura": 0.8,
       "rotacao": 90,
       "escala": [
@@ -1024,8 +997,8 @@
      },
      {
       "id": "cama_casal",
-      "x": 0.075,
-      "y": 3.7,
+      "x": 0.069,
+      "y": 3.535,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1037,7 +1010,7 @@
      {
       "id": "quadros_pb",
       "x": 0.0,
-      "y": 3.7,
+      "y": 3.535,
       "altura": 1.65,
       "rotacao": 90,
       "escala": [
@@ -1048,8 +1021,8 @@
      },
      {
       "id": "criado_mudo",
-      "x": 0.075,
-      "y": 2.72,
+      "x": 0.069,
+      "y": 2.544,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1060,8 +1033,8 @@
      },
      {
       "id": "criado_mudo",
-      "x": 0.075,
-      "y": 4.68,
+      "x": 0.069,
+      "y": 4.526,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1072,8 +1045,8 @@
      },
      {
       "id": "luminaria_cogumelo",
-      "x": 0.26,
-      "y": 2.72,
+      "x": 0.239,
+      "y": 2.544,
       "altura": 0.5,
       "rotacao": 0,
       "escala": [
@@ -1088,8 +1061,8 @@
      },
      {
       "id": "luminaria_cogumelo",
-      "x": 0.26,
-      "y": 4.68,
+      "x": 0.239,
+      "y": 4.526,
       "altura": 0.5,
       "rotacao": 0,
       "escala": [
@@ -1104,8 +1077,8 @@
      },
      {
       "id": "guarda_roupa",
-      "x": 2.85,
-      "y": 5.28,
+      "x": 2.62,
+      "y": 5.133,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -1116,8 +1089,8 @@
      },
      {
       "id": "cortina_linho",
-      "x": 2.13,
-      "y": 2.4,
+      "x": 1.958,
+      "y": 2.22,
       "altura": 1.3,
       "rotacao": 0,
       "escala": [
@@ -1128,8 +1101,8 @@
      },
      {
       "id": "quadros_gravuras",
-      "x": 2.85,
-      "y": 3.55,
+      "x": 2.62,
+      "y": 3.383,
       "altura": 1.55,
       "rotacao": -90,
       "escala": [
@@ -1140,8 +1113,8 @@
      },
      {
       "id": "tapete_sala",
-      "x": 0.95,
-      "y": 7.6,
+      "x": 1.05,
+      "y": 7.248,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -1153,7 +1126,7 @@
      {
       "id": "sofa_linho",
       "x": 0.0,
-      "y": 7.6,
+      "y": 7.248,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1165,7 +1138,7 @@
      {
       "id": "quadro_abstrato_grande",
       "x": 0.0,
-      "y": 7.6,
+      "y": 7.248,
       "altura": 1.35,
       "rotacao": 90,
       "escala": [
@@ -1176,8 +1149,8 @@
      },
      {
       "id": "luminaria_tripe",
-      "x": 0.3,
-      "y": 6.55,
+      "x": 0.332,
+      "y": 6.299,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -1192,8 +1165,8 @@
      },
      {
       "id": "mesa_computador",
-      "x": 2.85,
-      "y": 8.33,
+      "x": 3.15,
+      "y": 7.907,
       "altura": 0,
       "rotacao": -90,
       "escala": [
@@ -1204,8 +1177,8 @@
      },
      {
       "id": "cadeira_escritorio",
-      "x": 1.95,
-      "y": 8.33,
+      "x": 2.155,
+      "y": 7.907,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1216,8 +1189,8 @@
      },
      {
       "id": "luminaria_articulada",
-      "x": 2.72,
-      "y": 7.7,
+      "x": 3.006,
+      "y": 7.338,
       "altura": 0.785,
       "rotacao": -90,
       "escala": [
@@ -1231,8 +1204,8 @@
      },
      {
       "id": "estante_parede",
-      "x": 2.85,
-      "y": 8.33,
+      "x": 3.15,
+      "y": 7.907,
       "altura": 1.88,
       "rotacao": -90,
       "escala": [
@@ -1243,8 +1216,8 @@
      },
      {
       "id": "mesa_jantar_redonda",
-      "x": 2.35,
-      "y": 6.78,
+      "x": 2.597,
+      "y": 6.507,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
@@ -1255,8 +1228,8 @@
      },
      {
       "id": "cadeira_madeira",
-      "x": 1.72,
-      "y": 6.78,
+      "x": 1.901,
+      "y": 6.507,
       "altura": 0,
       "rotacao": 90,
       "escala": [
@@ -1267,8 +1240,8 @@
      },
      {
       "id": "cadeira_madeira",
-      "x": 2.35,
-      "y": 7.27,
+      "x": 2.597,
+      "y": 6.95,
       "altura": 0,
       "rotacao": 180,
       "escala": [
@@ -1279,8 +1252,8 @@
      },
      {
       "id": "pendente_palha",
-      "x": 2.35,
-      "y": 6.78,
+      "x": 2.597,
+      "y": 6.507,
       "altura": 2.6,
       "rotacao": 0,
       "escala": [
@@ -1295,8 +1268,8 @@
      },
      {
       "id": "quadro_jardim_botanico",
-      "x": 2.85,
-      "y": 6.78,
+      "x": 3.15,
+      "y": 6.507,
       "altura": 1.5,
       "rotacao": -90,
       "escala": [
@@ -1307,8 +1280,8 @@
      },
      {
       "id": "planta_zamioculca",
-      "x": 1.93,
-      "y": 8.92,
+      "x": 2.133,
+      "y": 8.44,
       "altura": 0.0,
       "rotacao": 0,
       "escala": [
