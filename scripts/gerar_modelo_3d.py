@@ -45,6 +45,9 @@ EXTRA = {
     "CROMO":  dict(hex="#D0D2D4", rugosidade=0.2, metal=1.0),
     "ESCURO": dict(hex="#1C1C1C", rugosidade=0.9),
     "LUZ":    dict(hex="#FFFFFF", rugosidade=0.5, emissao=3.0),
+    "PL1":    dict(hex="#F3F2EE", rugosidade=0.35),                 # placas de tomada e interruptor (plástico branco)
+    "PL2":    dict(hex="#CDB892", rugosidade=0.4),                  # placa bege/madeira do interruptor do quarto (vídeo 0:44)
+    "PRETO":  dict(hex="#26262A", rugosidade=0.35, metal=0.6),      # maçanetas pretas das portas internas (foto 07)
 }
 
 # ---------------------------------------------------------------- cena
@@ -165,18 +168,24 @@ def painel(nome, p0, p1, esp, z0, z1, mat, col):
 class Malha:
     """Junta muitas peças (caixas e blocos de 8 cantos) num objeto só. Coordenadas já no Blender (X, Y, Z)."""
     def __init__(self): self.v, self.f, self.m, self.r = [], [], [], []
-    def bloco(self, c, mat):
-        """c: 8 cantos na ordem de uma caixa (base 0-3 anti-horária vista de cima, topo 4-7)."""
+    FACES = (("z0", (0, 3, 2, 1)), ("z1", (4, 5, 6, 7)), ("Y0", (0, 1, 5, 4)), ("X1", (1, 2, 6, 5)), ("Y1", (2, 3, 7, 6)), ("X0", (3, 0, 4, 7)))
+    def bloco(self, c, mat, sem=()):
+        """c: 8 cantos na ordem de uma caixa (base 0-3 anti-horária vista de cima, topo 4-7).
+        sem: faces que não entram (escondidas contra a parede ou o piso): z0, z1, X0, X1, Y0, Y1 (eixos do Blender).
+        Uma face escondida que entrasse ficaria preta no cálculo de luz e escureceria as vizinhas na suavização."""
         n = len(self.v); self.v += [tuple(p) for p in c]
-        for q in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        for nome_f, q in self.FACES:
+            if nome_f in sem: continue
             self.f.append(tuple(n + i for i in q)); self.m.append(mat); self.r.append(False)
-    def caixa(self, x0, x1, y0, y1, z0, z1, mat):
+    def caixa(self, x0, x1, y0, y1, z0, z1, mat, sem=()):
         x0, x1 = min(x0, x1), max(x0, x1); y0, y1 = min(y0, y1), max(y0, y1)
-        self.bloco([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], mat)
-    def caixa_planta(self, x0, y0, x1, y1, z0, z1, mat):  # coordenadas da planta (y = sul)
-        self.caixa(x0, x1, -y0, -y1, z0, z1, mat)
-    def tubo(self, a, b, r, mat, seg=12):
-        """Cilindro de a até b (pontos no Blender)."""
+        self.bloco([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], mat, sem)
+    def caixa_planta(self, x0, y0, x1, y1, z0, z1, mat, sem=()):  # coordenadas da planta (y = sul)
+        # na planta: N = y menor (Y1 do Blender), S = y maior (Y0), O = x menor, L = x maior
+        tr = {"N": "Y1", "S": "Y0", "O": "X0", "L": "X1", "piso": "z0", "topo": "z1"}
+        self.caixa(x0, x1, -y0, -y1, z0, z1, mat, tuple(tr.get(k, k) for k in sem))
+    def tubo(self, a, b, r, mat, seg=12, tampa=False):
+        """Cilindro de a até b (pontos no Blender); tampa=True fecha as duas pontas (botões, maçanetas)."""
         a, b = Vector(a), Vector(b); d = (b - a).normalized()
         u = d.cross(Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((1, 0, 0))).normalized(); w = d.cross(u)
         n = len(self.v)
@@ -186,6 +195,9 @@ class Malha:
         for i in range(seg):
             j = (i + 1) % seg
             self.f.append((n + i, n + j, n + seg + j, n + seg + i)); self.m.append(mat); self.r.append(False)
+        if tampa:
+            self.f.append(tuple(n + i for i in reversed(range(seg)))); self.m.append(mat); self.r.append(False)
+            self.f.append(tuple(n + seg + i for i in range(seg))); self.m.append(mat); self.r.append(False)
     def objeto(self, nome, col, pai=None):
         ob = criar_objeto(nome, self.v, self.f, self.m, self.r, col)
         if pai: ob.parent = pai
@@ -231,7 +243,8 @@ for nome, a in G["aberturas"].items():
             if maxx - minx > maxy - miny:
                 ym = (miny + maxy) / 2
                 painel(f"Vidro_bandeira_{nome}", (minx, ym), (maxx, ym), 0.01, z0, z1, "VIDRO", cP)
-                caixa(f"Parede_travessa_{nome}", minx, ym - 0.03, maxx, ym + 0.03, 2.06, z0, "PD2", cP)
+                alt_f = max([p["altura"] for p in G["portas"] if p["nome"].startswith(nome)] or [z0 - 0.08])
+                caixa(f"Parede_travessa_{nome}", minx, ym - 0.03, maxx, ym + 0.03, alt_f + 0.004, z0, "PD3", cP)
 for k, j in enumerate(G["janelas"] + [dict(nome="furo_ac", box=G["furo_ac"]["box"], peitoril=G["furo_ac"]["peitoril"], topo=G["furo_ac"]["topo"])]):
     for m_, g in enumerate(regiao_no_muro(j["box"])):
         if g.area < 1e-4: continue
@@ -293,8 +306,19 @@ cT = colecao("Teto")
 teto = OUT.difference(SHAFT)
 prisma("Teto", list(teto.exterior.coords), H, H + 0.02, "TT", cT, so_base=True)
 
+# batentes (desenhados mais abaixo, depois das portas): abertura -> guarnição (largura) e porta de geo.portas
+BATENTES = {  # porta None = vão sem folha
+    "porta_entrada":   dict(larg=0.05, porta="porta_entrada"),
+    "porta_cozinha":   dict(larg=0.05, porta="porta_cozinha"),
+    "porta_banheiro":  dict(larg=0.05, porta="porta_banheiro"),
+    "porta_varanda":   dict(larg=0.07, porta="porta_varanda"),   # guarnição mais larga, emoldurando a bandeira
+    "vao_sala_quarto": dict(larg=0.05, porta=None),
+}
 cR = colecao("Rodapes")
-cortes = unary_union([sbox(*a["box"]) for a in G["aberturas"].values() if a["tipo"] != "vazio"] + [sbox(*G["nicho_estante"]).buffer(0.06)])
+def _corte(nome, a):  # o rodapé termina na guarnição (batentes acima): alarga o vão ao longo da parede
+    x0, y0, x1, y1 = a["box"]; w = BATENTES.get(nome, {}).get("larg", 0)
+    return sbox(x0 - w, y0, x1 + w, y1) if x1 - x0 > y1 - y0 else sbox(x0, y0 - w, x1, y1 + w)
+cortes = unary_union([_corte(n, a) for n, a in G["aberturas"].items() if a["tipo"] != "vazio"] + [sbox(*G["nicho_estante"]).buffer(0.06)])
 for k in ("quarto", "sala", "hall", "varanda"):
     x0, y0, x1, y1 = G["comodos"][k]; e = 0.012
     lados = [((x0, y0), (x1, y0), (0, 1)), ((x1, y0), (x1, y1), (-1, 0)), ((x1, y1), (x0, y1), (0, -1)), ((x0, y1), (x0, y0), (1, 0))]
@@ -343,10 +367,31 @@ def folha_varanda(nome, W, alt, vidro, pai, macaneta=None):
     for z in (zv0 + 0.005, zv1 - 0.015):  # baguetes do vidro
         mm.caixa(e, W - e, -h - 0.004, h + 0.004, z, z + 0.012, "PD3")
     dobradicas(mm, 0, alt)
-    if macaneta:  # tranca de argola na borda livre
+    if macaneta == "bola":
+        macaneta_bola(mm, W - 0.04, h)
+    elif macaneta:  # trinco na borda livre da folha dobrável
         mm.caixa(W - 0.05, W - 0.02, -h - 0.025, h + 0.025, 0.98, 1.02, "INX")
     mm.objeto(f"Porta_{nome}", cD, pai)
     v = Malha(); v.caixa(e, W - e, -0.003, 0.003, zm, zv1, vidro); v.objeto(f"Vidro_porta_{nome}", cD, pai)
+
+def macaneta(mm, u, h, mat, z=1.02):
+    """Maçaneta de alavanca dos dois lados da folha (espelho redondo, haste e alavanca virada para a dobradiça)
+    e o espelho da chave embaixo. Portas internas: alavanca preta (foto 07); entrada: cromada (sem foto de perto)."""
+    for s_ in (-1, 1):
+        f = lambda d: s_ * (h + d)
+        mm.tubo((u, f(0), z), (u, f(0.008), z), 0.025, mat, seg=16, tampa=True)               # espelho
+        mm.tubo((u, f(0.006), z), (u, f(0.052), z), 0.007, mat, seg=10, tampa=True)           # haste
+        mm.tubo((u + 0.008, f(0.052), z), (u - 0.115, f(0.052), z), 0.008, mat, seg=10, tampa=True)  # alavanca
+        mm.tubo((u, f(0), z - 0.085), (u, f(0.005), z - 0.085), 0.015, mat, seg=14, tampa=True)  # espelho da chave
+        mm.caixa(u - 0.002, u + 0.002, f(0.005), f(0.0058), z - 0.097, z - 0.077, "ESCURO")    # buraco da chave
+
+def macaneta_bola(mm, u, h, z=1.00):
+    """Puxador de bola da folha direita da varanda (foto do drone do quarto), dos dois lados."""
+    for s_ in (-1, 1):
+        f = lambda d: s_ * (h + d)
+        mm.tubo((u, f(0), z), (u, f(0.006), z), 0.02, "CROMO", seg=14, tampa=True)
+        mm.tubo((u, f(0.005), z), (u, f(0.035), z), 0.006, "CROMO", seg=10, tampa=True)
+        mm.tubo((u, f(0.033), z), (u, f(0.058), z), 0.019, "CROMO", seg=16, tampa=True)
 
 def folha_lisa(nome, W, alt, mat, pai, almofadas):
     mm = Malha(); h = ESP / 2
@@ -355,8 +400,7 @@ def folha_lisa(nome, W, alt, mat, pai, almofadas):
         for z0, z1 in ((0.15, 0.85), (1.05, 1.90)):
             for s_ in (-1, 1):
                 mm.caixa(0.12, W - 0.12, s_ * h, s_ * (h + 0.006), z0, z1, mat)
-    for s_ in (-1, 1):  # maçaneta dos dois lados
-        mm.caixa(W - 0.11, W - 0.06, s_ * h, s_ * (h + 0.06), 1.01, 1.04, "INX")
+    macaneta(mm, W - 0.065, h, "CROMO" if mat == "PD1" else "PRETO")
     dobradicas(mm, 0, alt)
     mm.objeto(f"Porta_{nome}", cD, pai)
 
@@ -369,9 +413,83 @@ for p in G["portas"]:
         pb = pivo(f"PortaPivo_{p['nome']}_b", (W, 0, 0), -math.radians(SANFONA_ABERTA), pv)
         folha_varanda(p["nome"] + "_b", W, alt, "VIDRO", pb, macaneta=True)
     elif p["material"] == "PD3":
-        folha_varanda(p["nome"], L, alt, "VIDRO_FOSCO", pv, macaneta=True)
+        folha_varanda(p["nome"], L, alt, "VIDRO_FOSCO", pv, macaneta="bola")
     else:
         folha_lisa(p["nome"], L, alt, p["material"], pv, almofadas=p["material"] == "PD2")
+
+# ---------------------------------------------------------------- batentes, guarnições e batedores
+# Fotos de 19/12 (drone no quarto, varanda vista de fora, banheiro) e foto 06: portas e o vão sala|quarto têm
+# batente forrando a espessura da parede e guarnição (alizar) dos dois lados, na cor da porta. O vão hall|sala
+# não tem (foto 08). Cada abertura vira um objeto "Batente_<nome>" com o material da porta: o botão Pintura
+# reconhece o nome (porta_<x>) e pinta o batente junto com a folha.
+cB_ = colecao("Batentes")
+FORRO, PROF_G1, PROF_G2, FAIXA_G1, BATEDOR = 0.004, 0.016, 0.011, 0.032, 0.013
+
+def lado_do_comodo(px, py):
+    """Cômodo (ou corredor do prédio) do lado de fora de uma face de parede; devolve o intervalo útil em x e y."""
+    q = Point(px, py)
+    for k, b in COM.items():
+        if b.contains(q): return k, b.bounds
+    if py > Y_CORR: return "corredor", (-9, Y_CORR, 9, Y_CORR + 1.6)
+    return None, None
+
+def faixa(mm, eixo, u0, u1, d0, d1, z0, z1, mat, sem):
+    """Caixa definida no sistema da abertura: u ao longo da parede, d na espessura (coordenada da planta)."""
+    if eixo == "x": mm.caixa_planta(u0, min(d0, d1), u1, max(d0, d1), z0, z1, mat, sem)
+    else:           mm.caixa_planta(min(d0, d1), u0, max(d0, d1), u1, z0, z1, mat, sem)
+
+for nome, cfg in BATENTES.items():
+    a = G["aberturas"][nome]
+    regs = sorted(regiao_no_muro(a["box"]), key=lambda g: -g.area)
+    if not regs: continue
+    bx0, by0, bx1, by1 = regs[0].bounds
+    eixo = "x" if bx1 - bx0 > by1 - by0 else "y"         # direção da parede
+    u_a, u_b, f_a, f_b = (bx0, bx1, by0, by1) if eixo == "x" else (by0, by1, bx0, bx1)  # vão (u) e as 2 faces (f)
+    topo = a["topo"]
+    portas_ab = [p for p in G["portas"] if cfg["porta"] and p["nome"].startswith(cfg["porta"])]
+    mat = portas_ab[0]["material"] if portas_ab else "PD2"
+    alt = max([p["altura"] for p in portas_ab], default=0)
+    # faces que encostam na parede ficam de fora (ver Malha.bloco); nomes no sistema da planta
+    tras_u = lambda lado: ("O" if lado < 0 else "L") if eixo == "x" else ("N" if lado < 0 else "S")
+    tras_f = lambda lado: ("N" if lado < 0 else "S") if eixo == "x" else ("O" if lado < 0 else "L")
+    mm = Malha()
+    # forro do batente nas duas laterais (rente à parede, 4 mm para dentro do vão) e no alto
+    for lado, u in ((-1, u_a), (1, u_b)):
+        faixa(mm, eixo, u - lado * FORRO if lado > 0 else u, u if lado > 0 else u + FORRO, f_a, f_b, 0, topo,
+              mat, sem=(tras_u(lado), "piso", "topo"))
+    z_cab = alt + 0.003 if (alt and "bandeira" not in a) else topo - FORRO  # cabeceira: desce até a folha
+    faixa(mm, eixo, u_a + FORRO, u_b - FORRO, f_a, f_b, z_cab, topo, mat, sem=("topo",))
+    # batedor: filete onde a folha encosta fechada, do lado contrário ao que ela abre (um por abertura)
+    if portas_ab:
+        p = portas_ab[0]
+        ang = math.radians(p["ang_aberta"])
+        abre = (math.cos(ang), math.sin(ang))                 # direção da folha aberta (planta, y para o sul)
+        sinal = 1 if -(abre[1] if eixo == "x" else abre[0]) > 0 else -1
+        plano = p["dobradica"][1] if eixo == "x" else p["dobradica"][0]
+        d0 = plano + sinal * ESP / 2
+        d1 = max(min(d0 + sinal * BATEDOR, max(f_a, f_b)), min(f_a, f_b))
+        tem_cab = "bandeira" not in a
+        for lado, u in ((-1, u_a), (1, u_b)):
+            ui = u - lado * FORRO
+            faixa(mm, eixo, min(ui, ui - lado * 0.012), max(ui, ui - lado * 0.012), d0, d1, 0, alt - (0.012 if tem_cab else 0), mat, sem=("piso",))
+        if tem_cab:
+            faixa(mm, eixo, u_a + FORRO, u_b - FORRO, d0, d1, alt - 0.012, z_cab, mat, sem=())
+    # guarnição dos dois lados: faixa interna mais alta (16 mm) e externa (11 mm), como um alizar de 2 degraus
+    W_G = cfg["larg"]
+    for lado_f, f in ((-1, f_a), (1, f_b)):
+        px, py = (((u_a + u_b) / 2, f + lado_f * 0.03) if eixo == "x" else (f + lado_f * 0.03, (u_a + u_b) / 2))
+        com, bb = lado_do_comodo(px, py)
+        if not com: continue
+        lim0, lim1 = (bb[0], bb[2]) if eixo == "x" else (bb[1], bb[3])
+        costas = tras_f(-lado_f)                          # face de trás, encostada na parede
+        for prof, w0, w1 in ((PROF_G1, -FORRO, FAIXA_G1), (PROF_G2, FAIXA_G1, W_G)):
+            d0, d1 = f, f + lado_f * prof
+            for ua, ub in ((u_a - w1, u_a - w0), (u_b + w0, u_b + w1)):  # montantes (w = distância para fora do vão)
+                ua, ub = max(ua, lim0), min(ub, lim1)
+                if ub - ua > 0.004: faixa(mm, eixo, ua, ub, d0, d1, 0, topo + w0, mat, sem=(costas, "piso"))
+            ua, ub = max(u_a - w1, lim0), min(u_b + w1, lim1)  # travessa de cima
+            if topo + w0 < H - 0.01: faixa(mm, eixo, ua, ub, d0, d1, topo + w0, min(topo + w1, H - 0.005), mat, sem=(costas,))
+    mm.objeto(f"Batente_{nome}", cB_)
 
 # ---------------------------------------------------------------- marcenaria, bancadas e louças
 cM = colecao("Moveis")
@@ -395,7 +513,12 @@ for nome_, (za, zb) in {"armario": (0.03, 0.77), "maleiro": (1.69, 2.22)}.items(
         caixa(f"Movel_estante_fresta_{nome_}_{ya:.2f}", -0.006, ya, -0.004, yb, za, zb, "ESCURO", cM)
     for zz in (za, zb - 0.004):
         caixa(f"Movel_estante_fresta_{nome_}_h{zz:.2f}", -0.006, y0 + 0.02, -0.004, y1 - 0.02, zz, zz + 0.004, "ESCURO", cM)
-cilindro("Movel_estante_puxador", -0.004 + 0.01, y1 - 0.08, 0.012, 0.012, 0.66, 0.68, "CROMO", cM)
+# botões (puxador botão) do lado norte das portas do armário e do maleiro (vídeo 0:44–0:46: a porta abre para o sul)
+pux = Malha()
+for zb in (0.70, 1.75):
+    pux.tubo((-0.005, -(y0 + 0.06), zb), (0.010, -(y0 + 0.06), zb), 0.004, "CROMO", seg=8, tampa=True)
+    pux.tubo((0.009, -(y0 + 0.06), zb), (0.021, -(y0 + 0.06), zb), 0.011, "CROMO", seg=14, tampa=True)
+pux.objeto("Movel_estante_puxador", cM)
 
 # prateleiras da sala (encostadas na parede norte da sala, frente para o sul)
 x0, y0, x1, y1 = mov["prateleiras"]
@@ -417,6 +540,13 @@ caixa("Movel_aereo", x0, y0, x1, y1, 1.60, 2.40, "MW1", cM)
 caixa("Movel_aereo_aba", x0, y0 - 0.03, x1, y1, 1.56, 1.60, "MW1", cM)
 for xs in [x0 + (x1 - x0) * k / 4 for k in (1, 2, 3)]:  # frestas das portas do aéreo
     caixa(f"Movel_aereo_fresta_{xs}", xs, y0 - 0.002, xs + 0.004, y0, 1.62, 2.38, "ESCURO", cM)
+pux = Malha()
+for k in (1, 3):
+    xs = x0 + (x1 - x0) * k / 4
+    for xb in (xs - 0.035, xs + 0.039):
+        pux.tubo((xb, -y0, 1.80), (xb, -(y0 - 0.014), 1.80), 0.004, "CROMO", seg=8, tampa=True)
+        pux.tubo((xb, -(y0 - 0.013), 1.80), (xb, -(y0 - 0.025), 1.80), 0.011, "CROMO", seg=14, tampa=True)
+pux.objeto("Movel_aereo_puxadores", cM)
 px0, py0, px1, py1 = [b for b in tracejados if abs(b[0] - 1.50) < 1e-6][0]
 caixa("Movel_prateleirinha", px0, py0, px1, py1, 1.25, 1.27, "MW1", cM)
 
@@ -457,16 +587,56 @@ if G.get("forro_banheiro"):
 ax0, ay0, ax1, ay1 = [b for b in tracejados if abs(b[0] - 0.27) < 1e-6][0]
 caixa("Teto_alcapao", ax0, ay0, ax1, ay1, H - 0.004, H - 0.002, "ESCURO", cT)
 
-# tomadas (placas na parede)
-for i, o in enumerate(G["tomadas"]):
-    x, y, w = o["x"], o["y"], o["parede"]
-    z = 1.10 if (w == "S" and y > 10) else 0.30
-    if w in ("L", "O"):
-        xx = x - 0.005 if w == "L" else x + 0.005
-        caixa(f"Movel_tomada_{i}", min(x, xx), y - 0.04, max(x, xx), y + 0.04, z - 0.06, z + 0.06, "LC1", cM)
+# ---------------------------------------------------------------- tomadas, ponto de TV e interruptores
+# Tudo numa malha só (uma chamada de desenho por material). Medidas de placa 4×2 (padrão brasileiro) e de
+# caixa de sobrepor; posições e alturas em planta_geometria.json (tomadas, pontos_tv, interruptores).
+NORMAL = {"N": (0, 1), "S": (0, -1), "L": (-1, 0), "O": (1, 0)}  # da parede para dentro do cômodo (planta)
+
+def na_parede(mm, x, y, parede, u0, u1, d0, d1, z0, z1, mat, sem=()):
+    """Caixa num sistema da parede: u ao longo dela, d para fora (para dentro do cômodo), z altura."""
+    nx, ny = NORMAL[parede]; tx, ty = -ny, nx
+    xs = [x + tx * u + nx * d for u in (u0, u1) for d in (d0, d1)]
+    ys = [y + ty * u + ny * d for u in (u0, u1) for d in (d0, d1)]
+    tr = {"tras": {"N": "N", "S": "S", "L": "L", "O": "O"}[parede]}  # a face de trás encosta na parede
+    mm.caixa_planta(min(xs), min(ys), max(xs), max(ys), z0, z1, mat, tuple(tr.get(k, k) for k in sem))
+
+def buracos_tomada(mm, x, y, parede, d, zc):
+    """Tomada de 3 pinos (NBR 14136): 2 furos a 19 mm e o terra no meio, um pouco acima; num rebaixo redondo."""
+    nx, ny = NORMAL[parede]
+    c = (x + nx * d, -(y + ny * d), zc)
+    mm.tubo(c, (c[0] + nx * 0.0012, c[1] - ny * 0.0012, zc), 0.019, "PL1", seg=18, tampa=True)
+    for u, dz in ((-0.0095, -0.002), (0.0095, -0.002), (0.0, 0.0045)):
+        na_parede(mm, x, y, parede, u - 0.0024, u + 0.0024, d + 0.0012, d + 0.0018, zc + dz - 0.0024, zc + dz + 0.0024, "ESCURO", sem=("tras",))
+
+ELE = Malha()
+for o in G["tomadas"] + G.get("pontos_tv", []):
+    x, y, w, zc = o["x"], o["y"], o["parede"], o.get("z", 0.30)
+    tv = o in G.get("pontos_tv", [])
+    if o.get("tipo") == "embutida":  # placa 4×2 deitada, rente à parede
+        na_parede(ELE, x, y, w, -0.058, 0.058, 0, 0.008, zc - 0.036, zc + 0.036, "PL1", sem=("tras",))
+        buracos_tomada(ELE, x, y, w, 0.008, zc)
+        continue
+    # caixa de sobrepor (7 × 7 × 4,5 cm) apoiada no rodapé ou na parede (IMG_6401, IMG_6402)
+    na_parede(ELE, x, y, w, -0.036, 0.036, 0, 0.045, zc - 0.036, zc + 0.036, "PL1", sem=("tras",))
+    if tv:  # conector de antena (coaxial)
+        nx, ny = NORMAL[w]
+        ELE.tubo((x + nx * 0.045, -(y + ny * 0.045), zc), (x + nx * 0.058, -(y + ny * 0.058), zc), 0.0055, "CROMO", seg=12, tampa=True)
     else:
-        yy = y - 0.005 if w == "S" else y + 0.005
-        caixa(f"Movel_tomada_{i}", x - 0.04, min(y, yy), x + 0.04, max(y, yy), z - 0.06, z + 0.06, "LC1", cM)
+        buracos_tomada(ELE, x, y, w, 0.045, zc)
+    if o.get("eletroduto"):  # eletroduto aparente subindo até o aéreo (foto 09)
+        nx, ny = NORMAL[w]
+        ELE.tubo((x + nx * 0.012, -(y + ny * 0.012), zc + 0.036), (x + nx * 0.012, -(y + ny * 0.012), o["eletroduto"]), 0.011, "PL1", seg=10)
+for o in G.get("interruptores", []):  # placa 4×2 em pé, teclas de embutir
+    x, y, w, zc = o["x"], o["y"], o["parede"], o.get("z", 1.20)
+    pl = "PL2" if o.get("placa") == "bege" else "PL1"
+    na_parede(ELE, x, y, w, -0.037, 0.037, 0, 0.009, zc - 0.058, zc + 0.058, pl, sem=("tras",))
+    n = o.get("teclas", 1)
+    larg = 0.022 if n == 1 else 0.018
+    for k in range(n):
+        uc = (k - (n - 1) / 2) * 0.021
+        na_parede(ELE, x, y, w, uc - larg / 2, uc + larg / 2, 0.009, 0.0135, zc - 0.021, zc + 0.021, "PL1", sem=("tras",))
+        na_parede(ELE, x, y, w, uc - 0.002, uc + 0.002, 0.0135, 0.0140, zc + 0.011, zc + 0.015, "ESCURO", sem=("tras",))  # marca da tecla
+ELE.objeto("Movel_tomadas_e_interruptores", cM)
 
 # luzes: plafons emissivos, ventilador no quarto e marcadores para o visualizador web
 cL = colecao("Luzes")
