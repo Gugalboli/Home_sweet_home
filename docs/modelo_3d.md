@@ -158,6 +158,16 @@ Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes branc
 - **Paletas e combinações:** paletas prontas em tons quentes (`PALETAS` em `pintura.js`; cores genéricas, hex aproximado) trocam a cartela. *Combinações* guardam a pintura atual com um nome (`pintura.combinacoes` no arranjo: `[{ id, nome, criada, paredes, portas }]`, até 20). *Comparar A e B* desenha a vista atual duas vezes, uma com cada pintura (`desenhar()` passado pelo app.js, depois `canvas.toDataURL` na mesma tarefa), e mostra as duas lado a lado. *Usar* troca a pintura atual e, se ela não estiver guardada, guarda antes como “Antes de usar …”. Mudança de cor sem gesto pede quadro com `window.__app.redesenhar()` (laço sob demanda).
 - **Área e tinta:** comprimento do lado × pé-direito (forro de 2,30 no banheiro), menos portas, janelas e vãos de `geo.aberturas`/`geo.janelas`. Litros = área × 2 demãos ÷ 10 m²/L (estimativa; vale o rendimento da lata).
 
+## Trena (botão *Trena*, atalho K)
+`site/trena.js` (22/12/2026). Serve para saber se um móvel cabe: clique em dois pontos e veja a distância.
+- O ponto cai na superfície embaixo do mouse (parede, piso, teto, móvel do modelo ou objeto do menu Objetos); o céu e as árvores pintadas não contam. No modo imersivo, o ponto é o centro da tela.
+- **Ímã:** perto de uma quina (vértice do triângulo atingido) ou de uma borda reta alinhada aos eixos, o ponto gruda nela e fica azul. A tolerância cresce com a distância (1,5 a 8 cm). `Alt` solta.
+- **Shift** no 2º ponto mede só reto (eixo x, y ou z em que a medida mais anda). **1 clique** (opção do painel): do ponto até o que estiver em frente, na direção da normal da superfície (vão livre de parede a parede, do piso ao teto).
+- Com a trena aberta, o clique é só dela: `app.js` não abre porta, e Objetos, Pintura, Luz e Design ficam fechados (abrir um deles fecha a trena, por um `MutationObserver`).
+- Linhas e pontas são cor de tela: no quadro HDR do pós-processamento a cor vai dividida pela exposição (`onBeforeRender`), como o céu.
+- Desenho sob demanda: cada mudança chama `animar('trena', true)` e só desliga depois que a cena é desenhada (`scene.onAfterRender`). `pedirQuadro(0,3)` sozinho perdia a última prévia quando um quadro levava mais de 0,3 s (testado no Chromium sem GPU, ~1,5 s por quadro).
+- Conferência: a largura da sala dá 3,15 m e o pé-direito 2,57 m, como na planta. As medidas ficam só na visita (não vão para a nuvem).
+
 ## Publicação (Cloudflare Workers, automática)
 **Site no ar:** https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev. Primeiro deploy em 15/12/2026, com a URL *Production* `workers.dev` ligada em *Settings → Domains & Routes*.
 

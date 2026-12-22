@@ -12,6 +12,7 @@ import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 import { iniciarVisual, ambienteSuave } from './visual.js';
 import { iniciarPintura } from './pintura.js';
 import { iniciarVento } from './vento.js';
+import { iniciarTrena } from './trena.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -54,7 +55,7 @@ Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near:
 sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
-let noite = false, luzes = null, visual = null, ceuVaranda = null, vento = null;
+let noite = false, luzes = null, visual = null, ceuVaranda = null, vento = null, trena = null;
 // a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
 // (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
 const LAT = -22.97, FACHADA_AZ = 125;
@@ -264,8 +265,9 @@ let clique = null;
 canvas.addEventListener('mousedown', (e) => { arrastando = true; clique = [e.clientX, e.clientY]; });
 addEventListener('mouseup', (e) => {
   arrastando = false;
-  // com o painel Pintura aberto, o clique escolhe a parede (site/pintura.js) e não mexe na porta
-  const pintando = !$('painel-pintura').classList.contains('oculto');
+  // com o painel Pintura aberto, o clique escolhe a parede (site/pintura.js) e não mexe na porta;
+  // com a Trena aberta, o clique marca o ponto da medida (site/trena.js)
+  const pintando = !$('painel-pintura').classList.contains('oculto') || trena?.ativa;
   if (clique && !pintando && e.target === canvas && Math.hypot(e.clientX - clique[0], e.clientY - clique[1]) < 5) {  // clique (sem arrastar)
     if (document.pointerLockElement === canvas) alternarPorta(portaNaMira(0, 0));
     else alternarPorta(portaNaMira((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
@@ -305,7 +307,7 @@ canvas.addEventListener('touchend', (e) => {
   for (const t of e.changedTouches) {
     if (t.identifier === joy.id) { Object.assign(joy, { id: null, f: 0, r: 0 }); $('manete').style.transform = ''; $('joystick').classList.add('oculto'); }
     const tq = toques.get(t.identifier);
-    if (tq && modo === 'andar' && $('painel-pintura').classList.contains('oculto') && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
+    if (tq && modo === 'andar' && $('painel-pintura').classList.contains('oculto') && !trena?.ativa && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
       alternarPorta(portaNaMira((t.clientX / innerWidth) * 2 - 1, -(t.clientY / innerHeight) * 2 + 1));
     toques.delete(t.identifier);
   }
@@ -462,10 +464,24 @@ try {
 // menu Disposição e painel Design: propostas de design de interiores (site/design.js)
 let design = null;
 try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo }); } catch (e) { console.warn('Propostas de design indisponíveis:', e); $('disposicao').classList.add('oculto'); $('bt-design').classList.add('oculto'); }
+// trena: clicar em dois pontos e ver a distância (site/trena.js); o céu e a paisagem pintada não contam como superfície
+try {
+  trena = iniciarTrena({
+    scene, camera, canvas, ignorar: fundo.filter((o) => o === ceu || raiz(o, ['Fundo'])),
+    fecharOutros: () => {
+      const aberto = (id) => !!$(id) && !$(id).classList.contains('oculto');
+      if (aberto('painel-objetos')) objetos?.alternarPainel(false);
+      if (aberto('painel-pintura')) pintura?.alternarPainel(false);
+      if (aberto('painel-luz')) luzes?.alternarPainel(false);
+      if (aberto('painel-design')) design?.alternar(false);
+      if (matchMedia('(max-width: 700px)').matches && aberto('painel-vento')) vento?.alternarPainel(false);  // no celular os painéis se sobrepõem
+    },
+  });
+} catch (e) { console.warn('Trena indisponível:', e); $('bt-trena').classList.add('oculto'); }
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, pintura, vento, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, vento, trena, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;
