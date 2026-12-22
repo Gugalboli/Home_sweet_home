@@ -25,7 +25,7 @@ const FRENTE = (g) => {  // para onde a frente aponta, em palavras
 // luz: motor de iluminação (site/luzes.js). Luminárias (itens com "luz") viram fontes de luz; o estado de cada uma
 // (ligada, lúmens, cor, dimmer) vai junto no arranjo, no campo "luz" do objeto, e o das luminárias do apartamento
 // em "luzes". Os pontos de luz genéricos (spot, plafon, pendente…) vêm de luz.catalogo, desenhados no próprio site.
-export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader, modelo, luz = null }) {
+export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, getModo, loader, modelo, luz = null, pintura = null }) {
   const catalogo = await fetch('objetos/catalogo.json').then((r) => r.json());
   catalogo.itens.push(ITEM_REDE);  // rede de dormir: feita no site, com física própria (rede.js)
   catalogo.itens.push(...(luz?.catalogo ?? []).filter((it) => !catalogo.itens.some((x) => x.id === it.id)));
@@ -79,7 +79,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     rotacao: Math.round(((c.obj.rotation.y / RAD) % 360 + 540) % 360 - 180), escala: c.obj.scale.toArray().map((v) => +v.toFixed(3)),
     ...(c.lampada && Object.keys(luz.dados(c)).length ? { luz: luz.dados(c) } : {}),
   });
-  const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados), ...(luz ? { luzes: luz.arranjoExtra() } : {}) });
+  const arranjo = () => ({ versao: 1, descricao: 'Arranjo dos objetos (site, menu Objetos). x = leste, y = sul, altura; metros e graus.', objetos: colocados.map(paraDados), ...(luz ? { luzes: luz.arranjoExtra() } : {}), ...(pintura ? { pintura: pintura.arranjoExtra() } : {}) });
   // ---- salvamento contínuo: navegador na hora; nuvem 0,8 s depois da última mudança (e ao fechar a página)
   let nuvem = null;  // null = ainda não sei; true = a nuvem responde; false = sem nuvem (offline ou servidor local)
   let pendente = false, tSalvar = null, tRetentar = null, enviando = false, semApi = false;
@@ -123,6 +123,7 @@ export async function iniciarObjetos({ scene, camera, canvas, colisores, orbita,
     await Promise.all([...new Set((a?.objetos ?? []).map((d) => d.id))].filter((id) => porId[id] && porId[id].tipo !== 'rede').map((id) => carregar(id).catch(() => null)));
     for (const d of a?.objetos ?? []) if (porId[d.id]) await adicionar(d.id, d);
     luz?.aplicarExtra(a?.luzes);
+    pintura?.aplicarExtra(a?.pintura);  // pintura das paredes (site/pintura.js); arranjo sem o campo não mexe nela
     if (guardar) salvar();
     listar();
   }
