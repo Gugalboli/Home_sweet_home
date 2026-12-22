@@ -10,11 +10,20 @@
 // classifica_parede). Se aquela parede tem tinta, troca a cor base pela da tinta; a luz (sol, céu assado, lâmpadas)
 // continua a mesma, então a cor é vista com a luz de cada hora.
 //
-// O plano fica salvo junto com o arranjo dos objetos (campo "pintura"), na nuvem e nos links de versão (?v=).
+// Portas: cada porta é um "objeto" que também se pinta, com a chave "porta:<nome>" (entrada, cozinha, banheiro,
+// varanda), tirada de geo.portas. A folha ganha um material próprio (cópia do PD1/PD2/PD3, com o shader de luzes.js),
+// e a tinta troca a cor dele; a maçaneta e o vidro não mudam. As 3 folhas da varanda são uma porta só.
+//
+// O plano fica salvo junto com o arranjo dos objetos (campo "pintura": paredes e portas), na nuvem e nos links de
+// versão (?v=).
 import * as THREE from 'three';
 
 const MAX = 40;  // paredes pintadas ao mesmo tempo (6 cômodos × 5 superfícies = 30)
 const PINTAVEIS = new Set(['T1', 'T2', 'TT']);
+const MAT_PORTA = new Set(['PD1', 'PD2', 'PD3']);
+const NOME_PORTA = { entrada: 'Porta de entrada', cozinha: 'Porta da cozinha', banheiro: 'Porta do banheiro', varanda: 'Porta da varanda (3 folhas)' };
+const VIDRO_PORTA = { varanda: 0.52 };  // parte de vidro da folha (docs/acabamentos.md, PD3): não leva tinta
+const portaDoNome = (n) => n.replace(/^porta_/, '').replace(/_(esq|dir)$/, '');
 const LADOS = ['N', 'S', 'L', 'O', 'teto'];
 const NOME_LADO = { N: 'parede do lado da varanda', S: 'parede do lado da entrada', O: 'parede da esquerda (oeste)', L: 'parede da direita (leste)', teto: 'teto' };
 const NOMES = { quarto: 'Quarto', sala: 'Sala', hall: 'Hall', cozinha: 'Cozinha', banheiro: 'Banheiro', varanda: 'Varanda' };
@@ -99,7 +108,39 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
   U.pintAlt.value = geo.pe_direito ?? 2.6;
   modelo.traverse((o) => { if (o.isMesh && PINTAVEIS.has(o.material?.name)) prepararParaPintura(o.material); });
 
-  let paredes = {};        // "sala:N" -> { cor: '#rrggbb', nome?: 'nome ou código da tinta' }
+  // ------------------------------------------------------------ portas: cada folha com material próprio
+  const portasGeo = {};  // "entrada" -> [entradas de geo.portas]
+  for (const p of geo.portas ?? []) (portasGeo[portaDoNome(p.nome)] ??= []).push(p);
+  const matsPorta = {};  // "entrada" -> [{ m, orig }]
+  const portaDoObjeto = (o) => {
+    for (let x = o; x; x = x.parent) {
+      const k = Object.keys(portasGeo).find((n) => new RegExp(`porta_${n}(_|$)`).test(x.name));
+      if (k) return k;
+    }
+    return null;
+  };
+  modelo.traverse((o) => {
+    if (!o.isMesh || !MAT_PORTA.has(o.material?.name)) return;
+    const k = portaDoObjeto(o); if (!k) return;
+    const lista = (matsPorta[k] ??= []);
+    let e = lista.find((x) => x.base === o.material);
+    if (!e) {
+      const m = o.material.clone();  // clone não leva o shader de luzes.js: copio
+      m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey;
+      e = { base: o.material, m, orig: o.material.color.clone() }; lista.push(e);
+    }
+    o.material = e.m;
+  });
+  const LARANJA = new THREE.Color(0.95, 0.45, 0.08);
+  function aplicarPortas() {
+    for (const [k, lista] of Object.entries(matsPorta)) {
+      const p = !comparar && paredes[`porta:${k}`];
+      const f = sel?.comodo === 'porta' && sel.lado === k && !painel.classList.contains('oculto') ? U.pintSelForca.value : 0;
+      for (const e of lista) { if (p) e.m.color.set(p.cor); else e.m.color.copy(e.orig); if (f) e.m.color.lerp(LARANJA, f); }
+    }
+  }
+
+  let paredes = {};        // "sala:N" ou "porta:entrada" -> { cor: '#rrggbb', nome?: 'nome ou código da tinta' }
   let sel = null;          // { comodo, lado }
   let corAtual = CARTELA[13][1], nomeAtual = CARTELA[13][0];
   let comparar = false;    // mostrar como está hoje (sem as tintas)
@@ -107,7 +148,8 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
   const chave = (c, l) => `${c}:${l}`;
   // material de cada lado de cada cômodo (planta_materiais.json): azulejo não entra no plano de pintura
   const matDe = (c, l) => (l === 'teto' ? 'TT' : mats?.parede_excecoes?.[c]?.[l] ?? mats?.parede_por_comodo?.[c] ?? 'T1');
-  const pintavel = (c, l) => !!geo.comodos[c] && LADOS.includes(l) && PINTAVEIS.has(matDe(c, l));
+  const pintavel = (c, l) => (c === 'porta' ? !!portasGeo[l] : !!geo.comodos[c] && LADOS.includes(l) && PINTAVEIS.has(matDe(c, l)));
+  const valida = (k) => { const [c, l] = k.split(':'); return c === 'porta' ? !!portasGeo[l] : !!geo.comodos[c]; };
 
   // ------------------------------------------------------------ geometria de cada superfície (medidas de agora)
   const altura = (c) => (c === 'banheiro' && geo.forro_banheiro ? geo.forro_banheiro : geo.pe_direito);
@@ -134,6 +176,11 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
   }
   const ARTIGO = { quarto: 'o quarto', sala: 'a sala', hall: 'o hall', cozinha: 'a cozinha', banheiro: 'o banheiro', varanda: 'a varanda' };
   function area(c, l) {
+    if (c === 'porta') {  // folha(s): os 2 lados, sem a parte de vidro
+      const larg = (portasGeo[l] ?? []).reduce((t, p) => t + p.largura, 0), alt = Math.max(...(portasGeo[l] ?? [{ altura: 2.1 }]).map((p) => p.altura));
+      const bruta = 2 * larg * alt;
+      return { bruta, liquida: bruta * (1 - (VIDRO_PORTA[l] ?? 0)), comp: 0, larg, alt };
+    }
     const [x0, y0, x1, y1] = geo.comodos[c], H = altura(c);
     if (l === 'teto') return { bruta: (x1 - x0) * (y1 - y0), liquida: (x1 - x0) * (y1 - y0) };
     const horiz = l === 'N' || l === 'S', comp = horiz ? x1 - x0 : y1 - y0, bruta = comp * H;
@@ -149,6 +196,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     return { bruta, liquida: Math.max(0, bruta - vaos), comp };
   }
   const nomeSup = (c, l) => {
+    if (c === 'porta') return NOME_PORTA[l] ?? `Porta (${l})`;
     const v = vizinhos(c, l).map((k) => ARTIGO[k] ?? k);
     const txt = v.length > 1 ? `${v.slice(0, -1).join(', ')} e ${v.at(-1)}` : v[0];
     return `${NOMES[c] ?? c} · ${NOME_LADO[l]}${txt ? ` (divisa com ${txt})` : ''}`;
@@ -159,7 +207,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     let i = 0;
     if (!comparar) {
       for (const [k, p] of Object.entries(paredes)) {
-        const [c, l] = k.split(':'); const b = geo.comodos[c];
+        const [c, l] = k.split(':'); const b = geo.comodos[c];  // portas: aplicarPortas()
         if (!b || !LADOS.includes(l) || !hexValido(p.cor) || i >= MAX) continue;
         const cor = new THREE.Color(p.cor);  // sRGB -> linear (ColorManagement)
         U.pintBox.value[i].set(b[0], b[1], b[2], b[3]);
@@ -169,7 +217,8 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     }
     U.pintN.value = i;
     const aberto = !painel.classList.contains('oculto');
-    if (sel && aberto) { const b = geo.comodos[sel.comodo]; U.pintSelBox.value.set(b[0], b[1], b[2], b[3]); U.pintSelLado.value = LADOS.indexOf(sel.lado); } else U.pintSelLado.value = -1;
+    aplicarPortas();
+    if (sel && aberto && sel.comodo !== 'porta') { const b = geo.comodos[sel.comodo]; U.pintSelBox.value.set(b[0], b[1], b[2], b[3]); U.pintSelLado.value = LADOS.indexOf(sel.lado); } else U.pintSelLado.value = -1;
   }
 
   // ------------------------------------------------------------ clicar numa parede
@@ -179,6 +228,8 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     ray.setFromCamera(ndc, camera); ray.far = 60;
     const h = ray.intersectObjects(scene.children, true).find((x) => x.object.isMesh && visivel(x.object) && x.face && !x.object.material?.transparent);
     if (!h) return null;
+    const porta = portaDoObjeto(h.object);
+    if (porta && MAT_PORTA.has(h.object.material?.name)) return { comodo: 'porta', lado: porta, pintavel: true, material: h.object.material.name, objeto: h.object };
     const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
     if (n.dot(ray.ray.direction) > 0) n.negate();  // face vista de trás
     const lado = n.x > 0.7 ? 'O' : n.x < -0.7 ? 'L' : n.z > 0.7 ? 'N' : n.z < -0.7 ? 'S' : n.y < -0.7 ? 'teto' : null;
@@ -202,7 +253,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
       const pq = s.material === 'AZ1' || s.material === 'AZ2' ? 'Isso é azulejo: aqui o plano é só para tinta.'
         : s.material === 'PV1' || s.material === 'CR1' ? 'Isso é piso. Clique numa parede ou no teto.'
         : !s.comodo && s.pintavel ? 'Esse pedaço é o lado de um vão (batente). Clique no meio da parede.'
-        : 'Isso não é parede pintada (móvel, porta ou janela). Clique numa parede ou no teto.';
+        : 'Isso não é parede nem porta (móvel, maçaneta ou janela). Clique numa parede, numa porta ou no teto.';
       aviso(pq); return;
     }
     selecionar(s.comodo, s.lado, e.altKey);
@@ -216,6 +267,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     const passo = () => {
       const k = (performance.now() - t0) / 1500;
       U.pintSelForca.value = k < 1 ? 0.35 * (1 - k) * (1 - k) : 0;
+      aplicarPortas();
       if (k < 1) tDestaque = requestAnimationFrame(passo);
     };
     passo();
@@ -260,6 +312,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
   $('pint-limpar').onclick = () => limpar(sel);
   $('pint-comodo').onclick = () => {
     if (!sel) return aviso('Clique numa parede da cena primeiro.');
+    if (sel.comodo === 'porta') return;
     for (const l of ['N', 'S', 'L', 'O'].filter((x) => pintavel(sel.comodo, x))) paredes[chave(sel.comodo, l)] = { cor: corAtual, ...(nomeAtual ? { nome: nomeAtual } : {}) };
     sincronizar(); salvarCb(); atualizar();
   };
@@ -276,19 +329,23 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     if (sel) {
       const a = area(sel.comodo, sel.lado), p = paredes[chave(sel.comodo, sel.lado)];
       $('pint-sel-nome').textContent = nomeSup(sel.comodo, sel.lado);
-      $('pint-sel-info').textContent = `${a.comp ? `${fmt(a.comp)} m de comprimento · ` : ''}${fmt(a.liquida, 1)} m² para pintar${a.liquida < a.bruta - 0.05 ? ' (sem portas e janelas)' : ''}`;
+      $('pint-sel-info').textContent = sel.comodo === 'porta'
+        ? `${fmt(a.larg)} × ${fmt(a.alt)} m · ${fmt(a.liquida, 1)} m² para pintar (os 2 lados${VIDRO_PORTA[sel.lado] ? ', sem o vidro' : ''})`
+        : `${a.comp ? `${fmt(a.comp)} m de comprimento · ` : ''}${fmt(a.liquida, 1)} m² para pintar${a.liquida < a.bruta - 0.05 ? ' (sem portas e janelas)' : ''}`;
       $('pint-sel-cor').style.background = p ? p.cor : '';
       $('pint-sel-cor').classList.toggle('vazia', !p);
-      $('pint-sel-tinta').textContent = p ? `${p.nome ? `${p.nome} · ` : ''}${p.cor}` : 'Sem tinta nova (branco de hoje)';
+      $('pint-sel-tinta').textContent = p ? `${p.nome ? `${p.nome} · ` : ''}${p.cor}` : sel.comodo === 'porta' ? 'Sem tinta nova (cor de hoje)' : 'Sem tinta nova (branco de hoje)';
+      $('pint-comodo').classList.toggle('oculto', sel.comodo === 'porta');
+      $('pint-limpar').textContent = sel.comodo === 'porta' ? 'Voltar à cor de hoje' : 'Voltar ao branco';
       $('pint-limpar').disabled = !p; $('pint-pegar').disabled = !p;
       ed.classList.remove('oculto');
     } else ed.classList.add('oculto');
     // lista das paredes pintadas e resumo de tinta por cor
     const lista = $('pint-lista'); lista.innerHTML = '';
     const porCor = new Map();
-    const ordem = Object.keys(NOMES);
-    const itens = Object.entries(paredes).filter(([k]) => geo.comodos[k.split(':')[0]])
-      .sort(([a], [b]) => ordem.indexOf(a.split(':')[0]) - ordem.indexOf(b.split(':')[0]) || LADOS.indexOf(a.split(':')[1]) - LADOS.indexOf(b.split(':')[1]));
+    const ordem = [...Object.keys(NOMES), 'porta'], ordemLado = [...LADOS, ...Object.keys(NOME_PORTA)];
+    const itens = Object.entries(paredes).filter(([k]) => valida(k))
+      .sort(([a], [b]) => ordem.indexOf(a.split(':')[0]) - ordem.indexOf(b.split(':')[0]) || ordemLado.indexOf(a.split(':')[1]) - ordemLado.indexOf(b.split(':')[1]));
     for (const [k, p] of itens) {
       const [c, l] = k.split(':'), a = area(c, l).liquida;
       const li = document.createElement('li');
@@ -349,13 +406,18 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     get paredes() { return paredes; }, area, superficieEm, uniforms: U,
     conectar(objetos) { salvarCb = () => objetos?.salvar(); },
     // contrato com o arranjo (objetos.js): vai no campo "pintura"
-    arranjoExtra: () => ({ versao: 1, paredes: structuredClone(paredes) }),
+    arranjoExtra: () => {
+      const par = {}, por = {};
+      for (const [k, v] of Object.entries(paredes)) { if (k.startsWith('porta:')) por[k.slice(6)] = structuredClone(v); else par[k] = structuredClone(v); }
+      return { versao: 1, paredes: par, portas: por };
+    },
     aplicarExtra(p) {
       if (p === undefined) return;  // arranjo de antes da pintura (propostas, arranjo do projeto): não mexe
       paredes = {};
-      for (const [k, v] of Object.entries(p?.paredes ?? {})) {
+      const todas = [...Object.entries(p?.paredes ?? {}), ...Object.entries(p?.portas ?? {}).map(([k, v]) => [`porta:${k}`, v])];
+      for (const [k, v] of todas) {
         const [c, l] = String(k).split(':');
-        if (c && LADOS.includes(l) && hexValido(v?.cor)) paredes[chave(c, l)] = { cor: v.cor.toUpperCase(), ...(typeof v.nome === 'string' && v.nome ? { nome: v.nome.slice(0, 80) } : {}) };
+        if (c && (c === 'porta' ? /^[a-z_]+$/.test(l ?? '') : LADOS.includes(l)) && hexValido(v?.cor)) paredes[chave(c, l)] = { cor: v.cor.toUpperCase(), ...(typeof v.nome === 'string' && v.nome ? { nome: v.nome.slice(0, 80) } : {}) };
       }
       sincronizar(); atualizar();
     },
