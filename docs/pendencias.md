@@ -5,7 +5,7 @@
 - [ ] Posição exata de **tomadas e interruptores** (hoje só a parede está certa).
 - [ ] **Pé-direito** real (estimado em 2,60 m).
 - [ ] Larguras das portas de entrada e da cozinha (a do banheiro foi medida na v12: 0,61 × 1,90).
-- [ ] Confirmar a leitura da v12.1: varanda com 1,76 (o app deu 1,41)? parede de ~0,85 entre as portas do banheiro e da varanda (o app deu 0,26)? bancada e vaso do banheiro do lado leste?
+- [ ] Confirmar a leitura da v12.3: banheiro 1,40 × 2,12 com porta 0,70 × 2,06 e forro ~2,40 (estimados)? varanda com 1,65 (o app deu 1,41)?
 - [x] Profundidade do banheiro e da varanda (v12: 2,00 e 2,12).
 - [ ] Espessura real das paredes (hoje são valores padrão, exceto a de 33 cm).
 - [ ] Altura e peitoril das janelas basculantes (banheiro e cozinha) e do furo do ar-condicionado.
