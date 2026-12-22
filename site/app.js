@@ -9,6 +9,7 @@ import { iniciarObjetos } from './objetos.js';
 import { iniciarDesign } from './design.js';
 import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 import { iniciarVisual, ambienteSuave } from './visual.js';
+import { iniciarPintura } from './pintura.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -229,7 +230,9 @@ let clique = null;
 canvas.addEventListener('mousedown', (e) => { arrastando = true; clique = [e.clientX, e.clientY]; });
 addEventListener('mouseup', (e) => {
   arrastando = false;
-  if (clique && e.target === canvas && Math.hypot(e.clientX - clique[0], e.clientY - clique[1]) < 5) {  // clique (sem arrastar)
+  // com o painel Pintura aberto, o clique escolhe a parede (site/pintura.js) e não mexe na porta
+  const pintando = !$('painel-pintura').classList.contains('oculto');
+  if (clique && !pintando && e.target === canvas && Math.hypot(e.clientX - clique[0], e.clientY - clique[1]) < 5) {  // clique (sem arrastar)
     if (document.pointerLockElement === canvas) alternarPorta(portaNaMira(0, 0));
     else alternarPorta(portaNaMira((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
   }
@@ -268,7 +271,7 @@ canvas.addEventListener('touchend', (e) => {
   for (const t of e.changedTouches) {
     if (t.identifier === joy.id) { Object.assign(joy, { id: null, f: 0, r: 0 }); $('manete').style.transform = ''; $('joystick').classList.add('oculto'); }
     const tq = toques.get(t.identifier);
-    if (tq && modo === 'andar' && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
+    if (tq && modo === 'andar' && $('painel-pintura').classList.contains('oculto') && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
       alternarPorta(portaNaMira((t.clientX / innerWidth) * 2 - 1, -(t.clientY / innerHeight) * 2 + 1));
     toques.delete(t.identifier);
   }
@@ -401,10 +404,13 @@ renderer.setAnimationLoop((t) => {
 // iluminação: luminárias do apartamento e das que forem colocadas pelo menu Objetos (site/luzes.js)
 luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
 try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+// pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
+let pintura = null;
+try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
 let objetos = null;
 try {
-  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes });
-  luzes.conectar(objetos);
+  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes, pintura });
+  luzes.conectar(objetos); pintura?.conectar(objetos);
 } catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
 // menu Disposição e painel Design: propostas de design de interiores (site/design.js)
 let design = null;
@@ -412,7 +418,7 @@ try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo 
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;
