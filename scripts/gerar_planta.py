@@ -151,7 +151,20 @@ outlets = [  # (x,y, parede: N S L O)
     (1.55, FUNDO, "S"), (2.25, FUNDO, "S"),
 ]
 tv_points = [(W, R(SALA_Y0 + 1.77), "L")]
-switches = [(R(VAO_SQ[0] - 0.02), QUARTO_Y1), (0.86, SALA_Y1), (R(COZ_X0 + 0.10), HALL_Y0), (R(PORTA_BAN[1] + 0.02), QUARTO_Y0), (W, R(SALA_Y0 + 0.17))]
+# v12.4: alturas e modelo de cada peça, para o 3D (fotos de 19/12 e vídeo; ver docs/medidas.md, "Elétrica").
+# As tomadas baixas são caixas de sobrepor em cima do rodapé (IMG_6401, IMG_6402 e foto do drone do quarto);
+# a da cozinha perto da janela fica a 1,10, também de sobrepor, com o eletroduto subindo até o aéreo (foto 09).
+# A outra tomada da cozinha (sobre a ponta da bancada, atrás da prateleirinha) fica embutida (dedução).
+def tomada_3d(x, y):
+    if y < HALL_Y0: return dict(z=0.105, tipo="sobrepor")
+    return dict(z=1.10, tipo="sobrepor", eletroduto=1.56) if x > 2.0 else dict(z=1.10, tipo="embutida")
+# interruptores: (x, y, parede do cômodo: N S L O, teclas, placa). Placa 4×2 vertical, centro a 1,20 (estimado).
+# v12.4: o do quarto fica ao lado da estante, com placa bege/madeira (vídeo 0:44); o da varanda, na parede oeste,
+# logo depois das folhas dobráveis abertas (foto da varanda olhando para o quarto, 2 teclas). O que ficava entre as portas do banheiro e da
+# varanda saiu: as fotos mostram as duas guarnições quase encostadas, sem placa entre elas.
+# Os do vão e do hall foram afastados para não cair na guarnição nem no vão.
+switches = [(0.35, QUARTO_Y1, "S", 1, "bege"), (R(HALL_X1 + 0.07), SALA_Y1, "S", 1, "branca"), (R(COZ_X0 + 0.10), HALL_Y0, "N", 1, "branca"),
+            (VAR_X0, R(FAIXA_Y1 - 0.47), "O", 2, "branca"), (W, R(SALA_Y0 + 0.17), "L", 1, "branca")]
 lights = [(R(Q_X1 / 2), R(QUARTO_Y0 + 1.77), "fan"), (R(W / 2), R(SALA_Y0 + 1.31), "luz"), (R((COZ_X0 + COZ_X1) / 2), R(HALL_Y0 + 0.47), "luz"),
           (R(BAN_X1 - 0.30), R(BOX_Y1 + 0.52), "luz"), (R(HALL_X1 / 2 - 0.005), R(HALL_Y0 + 1.02), "luz")]
 water = [(R(VAR_X0 + 0.08), 1.00, "torneira"), (R(BAN_X0 + 0.57), R(BAN_Y0 + 0.55), "ralo"), (R(BAN_X0 + 0.95), R(BOX_Y1 + 0.70), "ralo"),
@@ -171,7 +184,7 @@ A('<rect width="100%" height="100%" fill="#ffffff"/>')
 A('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1.2"/></pattern>'
   '<marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="2" y1="8" x2="8" y2="2" stroke="#333" stroke-width="1.4"/></marker></defs>')
 A(f'<text x="{OX}" y="40" font-size="20" font-weight="bold" fill="#1d2733">Planta baixa — apartamento quarto e sala (Jardim Botânico)</text>')
-A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito 2,57 m (banheiro 2,40) · v12.3 (22/12/2026)</text>')
+A(f'<text x="{OX}" y="62" font-size="12" fill="#5b6672">Escala gráfica no rodapé · medidas internas em metros · pé-direito 2,57 m (banheiro 2,40) · v12.4 (22/12/2026)</text>')
 
 # pisos
 for name, (x0, y0, x1, y1) in rooms.items():
@@ -260,7 +273,7 @@ def outlet_sym(x, y, wall, color="#c0392b", tv=False):
           f'<line x1="{cx-5.5:.1f}" y1="{cy:.1f}" x2="{cx+5.5:.1f}" y2="{cy:.1f}" stroke="{color}" stroke-width="1.5"/>')
 for x, y, w in outlets: outlet_sym(x, y, w)
 for x, y, w in tv_points: outlet_sym(x, y, w, tv=True)
-for x, y in switches:
+for x, y, *_ in switches:
     A(f'<text x="{X(x)+3:.1f}" y="{Y(y)+ (12 if y in (QUARTO_Y1, SALA_Y1, QUARTO_Y0, HALL_Y0) else 4):.1f}" font-size="11" font-weight="bold" fill="#d35400">S</text>')
 for x, y, kind in lights:
     cx, cy = X(x), Y(y)
@@ -437,7 +450,7 @@ for x, y, w in outlets:
     msp.add_circle((x, fy(y)), 0.05, dxfattribs={"layer": "ELETRICA"})
 for x, y, w in tv_points:
     msp.add_text("TV", height=0.07, dxfattribs={"layer": "ELETRICA"}).set_placement((x - 0.1, fy(y)))
-for x, y in switches:
+for x, y, *_ in switches:
     msp.add_text("S", height=0.08, dxfattribs={"layer": "ELETRICA"}).set_placement((x + 0.03, fy(y)))
 for x, y, k in lights:
     msp.add_circle((x, fy(y)), 0.07, dxfattribs={"layer": "ELETRICA"})
@@ -481,7 +494,7 @@ MATERIAIS = {
     "PD1": dict(nome="Porta de entrada em madeira marrom-escura (e batente)", hex="#3B2B25", acabamento="verniz/esmalte", rugosidade=0.45,
                 formato="folha ~0,75 × 2,10 m", confianca="média", fonte="vídeo 0:00–0:03"),
     "PD2": dict(nome="Portas internas brancas com almofadas (cozinha, banheiro)", hex="#F0EFEA", acabamento="esmalte semibrilho", rugosidade=0.35,
-                formato="almofadas retangulares; maçaneta cromada", confianca="alta", fonte="fotos 03, 07"),
+                formato="almofadas retangulares; maçaneta de alavanca preta (v12.4, foto 07); batente e guarnição de ~5 cm na mesma cor", confianca="alta", fonte="fotos 03, 07"),
     "PD3": dict(nome="Porta da varanda: 3 folhas brancas (2 dobráveis à esquerda + 1 à direita), vidro em cima, veneziana embaixo + bandeira de vidro", hex="#F0EFEA", acabamento="esmalte", rugosidade=0.35,
                 formato="vão 1,41 m: esquerda 2 × 0,35 (sanfonada), direita 0,705; altura 1,94 (app) + bandeira; vidro ~52% de cima, veneziana embaixo", confianca="alta", fonte="fotos 01, 02, 04 e da varanda (15/12); vídeo 0:54–0:57"),
     "JN1": dict(nome="Janelas basculantes de alumínio branco", hex="#F2F2F0", acabamento="pintura eletrostática", rugosidade=0.3,
@@ -501,7 +514,7 @@ EXTRAS = {
     "rodape": "RD em quarto, sala, hall e varanda; cozinha e banheiro sem rodapé (azulejo)",
     "teto": "TT em todos os cômodos; plafons brancos redondos; ventilador branco com luz no quarto; grelha de exaustão no banheiro",
     "box": "vidro temperado incolor de correr, perfis de alumínio claro, soleira branca",
-    "eletrica": "placas brancas; um interruptor com placa bege/madeira no quarto, ao lado da estante (vídeo 0:44)",
+    "eletrica": "placas brancas; um interruptor com placa bege/madeira no quarto, ao lado da estante (vídeo 0:44); tomadas baixas em caixas de sobrepor sobre o rodapé (fotos de 19/12)",
     "cozinha_parede_leste": "parede da janela: pintura (T1), confirmado pelo Gustavo",
 }
 json.dump({"versao": "v7", "data": "2026-12-15", "unidades": "metros", "materiais": MATERIAIS,
@@ -682,7 +695,7 @@ def _poly(g):
     return [{"externo": [list(c) for c in p.exterior.coords], "furos": [[list(c) for c in r.coords] for r in p.interiors]} for p in ps]
 paredes3d = walls.difference(unary_union([box(*w[:4]) for w in windows] + [box(*FURO_AC["box"])]))
 geo = {
-    "versao": "v12.3", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
+    "versao": "v12.4", "unidades": "metros", "eixos": "x = leste, y = sul (planta); z = altura",
     "pe_direito": PE_DIREITO, "pe_direito_confianca": "média (app Medida)", "forro_banheiro": 2.40,
     "comodos": {k: list(v) for k, v in rooms.items()},
     "paredes": _poly(paredes3d),
@@ -699,7 +712,9 @@ geo = {
     "moveis": [dict(rotulo=f[4], box=list(f[:4]), estilo=f[5]) for f in fixtures],
     "vaso": dict(caixa=list(tank), bacia=[bx, by]),
     "luzes": [dict(x=l[0], y=l[1], tipo=l[2]) for l in lights],
-    "tomadas": [dict(x=o[0], y=o[1], parede=o[2]) for o in outlets],
+    "tomadas": [dict(x=o[0], y=o[1], parede=o[2], **tomada_3d(o[0], o[1])) for o in outlets],
+    "pontos_tv": [dict(x=o[0], y=o[1], parede=o[2], z=0.105, tipo="sobrepor") for o in tv_points],
+    "interruptores": [dict(x=o[0], y=o[1], parede=o[2], teclas=o[3], placa=o[4], z=1.20) for o in switches],
     "agua": [dict(x=w[0], y=w[1], tipo=w[2]) for w in water],
     "vao_tecnico": [SHAFT_X0, HALL_Y0, SHAFT_X1, FUNDO],
     "externo": list(outer_ret.bounds),

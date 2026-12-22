@@ -36,7 +36,9 @@ e abra <http://localhost:8000>.
   - na cozinha: bancada de granito com pé, cuba inox, armário aéreo e prateleirinha;
   - no banheiro: box de vidro, pia de mármore e vaso;
   - na varanda: aquecedor com duto, mureta com painel de cobogó (furos em geometria real, base inclinada), peitoril e rodapé (a tela de proteção fica de fora, pedido do Gustavo);
-  - tomadas, plafons e ventilador de teto.
+  - plafons e ventilador de teto;
+  - **elétrica e ferragens (v12.4):** tomadas de sobrepor no rodapé e na cozinha (com eletroduto), ponto de TV e interruptores 4×2, todos numa malha só (`Movel_tomadas_e_interruptores`, fora do cálculo de luz); maçanetas de alavanca, puxador de bola e botões da estante e do aéreo.
+- **Batentes** (`Batente_<abertura>`, v12.4): forro na espessura da parede, batedor e guarnição de 2 degraus dos dois lados, na cor da porta. Como o nome contém `porta_<x>`, o botão Pintura pinta o batente junto com a folha. As faces que encostam na parede ou no piso não são criadas (`Malha.caixa(..., sem=...)`): no cálculo de luz elas ficariam pretas e escureceriam as vizinhas. O rodapé termina na guarnição.
 - **Entorno simples:** corredor do prédio (paredes amarelas), vão técnico com a condensadora e a **vista da varanda**: 3 planos de árvores pintadas por `scripts/paisagem.py` (6, 16 e 32 m da fachada; flamboyant, araucária, árvore de flor amarela, mata e prédios), desenhados no site sem luz da cena, mais um céu em degradê.
 
 Alturas sem medição (confiança baixa) ficam em `ABERTURAS`, `JANELAS_3D` e `PE_DIREITO` no fim do `gerar_planta.py`. Os móveis estão em `gerar_modelo_3d.py`.
