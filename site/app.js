@@ -451,7 +451,7 @@ const coresDeTela = [ceuMat];  // materiais que pintam cor de tela (céu, mapa d
 try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
-try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
+try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene, desenhar: () => (visual ? visual.render(0) : renderer.render(scene, camera)) }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
 // vento: simulação aproximada do split e dos ventiladores (site/vento.js; botão Vento)
 try { vento = iniciarVento({ scene, geo, modelo: gltf.scene, portas, coresDeTela }); } catch (e) { console.warn('Vento indisponível:', e); $('bt-vento').classList.add('oculto'); }
 let objetos = null;

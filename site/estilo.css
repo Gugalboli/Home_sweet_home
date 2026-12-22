@@ -258,6 +258,34 @@ body.vendo-proposta #disposicao option { color: #1d2733; }
 @media (max-width: 640px) {
   #painel-pintura { top: auto; bottom: 56px; left: 3vw; right: 3vw; width: auto; max-height: 55vh; }
 }
+/* pintura: paletas prontas, combinações e comparação lado a lado */
+#pint-paletas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+#painel-pintura #pint-paletas button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 4px 6px; font-size: 11px; font-weight: 400; }
+#painel-pintura #pint-paletas button.ativo { border-color: #e67e22; background: #fff6ec; color: inherit; }
+.pint-faixa { display: inline-flex; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.15); flex: none; }
+.pint-faixa i { display: block; width: 10px; height: 10px; }
+.pint-faixa i.vazia { width: 20px; background: repeating-linear-gradient(45deg, #fff, #fff 3px, #eef0f2 3px, #eef0f2 6px); }
+#pint-cartela.pint-paleta { grid-template-columns: repeat(3, 1fr); }
+#painel-pintura #pint-cartela.pint-paleta button { aspect-ratio: auto; height: 46px; display: flex; align-items: flex-end; padding: 3px; }
+#pint-cartela.pint-paleta button span { font-size: 10px; background: rgba(255,255,255,.85); color: #1d2733; border-radius: 3px; padding: 1px 4px; font-weight: 500; }
+#pint-combs { list-style: none; margin: 4px 0; padding: 0; }
+.pint-comb { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #f0f2f4; font-size: 12px; }
+.pint-comb-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pint-comb small { color: #5b6672; white-space: nowrap; }
+.pint-ab { display: inline-flex; gap: 2px; }
+#painel-pintura .pint-comb button { padding: 2px 6px; font-size: 11px; font-weight: 500; }
+#painel-pintura .pint-ab button.ativo { background: #e67e22; border-color: #e67e22; color: #fff; }
+#pint-comp { position: fixed; inset: 0; z-index: 30; background: rgba(20,26,33,.97); display: flex; flex-direction: column; padding: 12px; gap: 10px; color: #fff; }
+.pint-comp-barra { display: flex; align-items: center; gap: 10px; }
+.pint-comp-barra .dica { flex: 1; color: #b9c2cc; font-size: 12px; }
+.pint-comp-barra button, #pint-comp figcaption button { box-shadow: none; border: 1px solid #d5dbe1; padding: 5px 10px; }
+.pint-comp-lados { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#pint-comp figure { margin: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+#pint-comp img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 8px; }
+#pint-comp figcaption { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 32px; }
+#pint-comp figcaption b { flex: 1; }
+@media (max-width: 640px) { .pint-comp-barra .dica { display: none; } .pint-comp-barra strong { flex: 1; } }
+@media (max-width: 640px), (orientation: portrait) { .pint-comp-lados { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
 
 /* painel Vento (site/vento.js): fica à esquerda, para dar para mexer no menu Objetos ao mesmo tempo */
 #painel-vento { position: fixed; top: 60px; left: 128px; width: 310px; max-height: calc(100vh - 140px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 13px; }

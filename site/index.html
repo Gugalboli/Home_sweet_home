@@ -166,6 +166,7 @@
     <div class="obj-botoes"><button id="pint-pegar" title="Usar a cor desta parede como a cor escolhida">Pegar esta cor</button><button id="pint-limpar" class="perigo">Voltar ao branco</button></div>
   </div>
   <h3>Cor</h3>
+  <div id="pint-paletas" aria-label="Paletas prontas"></div>
   <div id="pint-cartela"></div>
   <div class="pint-campos">
     <input type="color" id="pint-cor" aria-label="Escolher outra cor">
@@ -181,9 +182,22 @@
   <table id="pint-tintas"></table>
   <p id="pint-tintas-nota" class="dica oculto">* Estimativa para 2 demãos, com rendimento de 10 m² por litro em cada demão. Confira o rendimento na lata. As áreas descontam portas, janelas e vãos.</p>
   <div class="obj-botoes"><button id="pint-tudo" class="perigo">Tirar todas as tintas</button></div>
+  <h3>Combinações</h3>
+  <p class="dica">Guarde a pintura atual com um nome, monte outra e compare as duas lado a lado, vistas de onde você está, com a mesma luz. Escolha o que vai em <b>A</b> e em <b>B</b>.</p>
+  <div class="obj-compart"><input type="text" id="pint-comb-nome" maxlength="60" placeholder="Nome, ex.: sala verde e portas café"><button id="pint-comb-guardar">Guardar a atual</button></div>
+  <ul id="pint-combs"></ul>
+  <div class="obj-botoes"><button id="pint-comparar-ab">Comparar A e B lado a lado</button></div>
   <p class="dica">Fica salvo sozinho, na nuvem, junto com os objetos. O link de <i>Compartilhar versão</i> (menu Objetos) leva a pintura junto.</p>
   <div id="pint-aviso" class="oculto"></div>
 </aside>
+
+<div id="pint-comp" class="oculto" role="dialog" aria-label="Comparar pinturas">
+  <div class="pint-comp-barra"><strong>Comparar pinturas</strong><span class="dica">mesma vista, mesma luz</span><button id="pint-comp-atualizar" title="Desenha de novo, da vista de agora">Atualizar desta vista</button><button id="pint-comp-fechar" title="Fechar (Esc)">✕</button></div>
+  <div class="pint-comp-lados">
+    <figure><img id="pint-comp-a" alt="Pintura A"><figcaption><span id="pint-comp-a-faixa"></span><b id="pint-comp-a-nome"></b><button id="pint-comp-a-usar">Usar esta</button></figcaption></figure>
+    <figure><img id="pint-comp-b" alt="Pintura B"><figcaption><span id="pint-comp-b-faixa"></span><b id="pint-comp-b-nome"></b><button id="pint-comp-b-usar">Usar esta</button></figcaption></figure>
+  </div>
+</div>
 
 <aside id="painel-design" class="oculto" aria-label="Design de interiores">
   <div class="obj-topo"><h2>Design de interiores</h2><button id="design-fechar" title="Fechar">×</button></div>
@@ -201,7 +215,7 @@
   <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos, as placas e a rede. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90°, <kbd>+</kbd> e <kbd>−</kbd> (ou Shift + rodinha) mudam o tamanho e <kbd>Delete</kbd> remove. Os objetos não atravessam paredes nem móveis e encostam sozinhos (<kbd>Alt</kbd> solta; <kbd>G</kbd> encosta atrás); as linhas azuis mostram as distâncias livres. Tudo é salvo sozinho, na nuvem. Em <i>Compartilhar versão</i>, o botão <i>Criar link</i> congela a decoração atual num link próprio para mandar a alguém.</p>
   <p><b>Disposição e Design:</b> o menu <i>Disposição</i> troca entre a <i>Minha disposição</i> (a sua, do menu Objetos) e as propostas de design de interiores. O botão <i>Design</i> explica a proposta: ideia, técnicas, luz, paleta e o que comprar. Mexer numa proposta não muda a sua; para ficar com ela, use <i>Usar como a minha disposição</i>.</p>
   <p><b>Rede:</b> a rede se acomoda sozinha (física) entre dois ganchos. Com ela selecionada, use <i>Escolher os 2 pontos</i> e clique na parede, num pilar ou no teto, ou arraste as bolinhas laranja. Dá para mudar a altura dos ganchos, as cordas, o tecido e a cor, ver o fundo com alguém deitado e balançar.</p>
-  <p><b>Pintura:</b> o botão <i>Pintura</i> (ou <kbd>C</kbd>) abre o painel para planejar as cores: clique numa parede, numa porta ou no teto e escolha uma cor da cartela, ou cole o código de uma tinta. A lista mostra o que foi pintado, a área de cada uma e quantos litros de tinta comprar. A luz continua a mesma, então dá para ver a cor de dia e de noite.</p>
+  <p><b>Pintura:</b> o botão <i>Pintura</i> (ou <kbd>C</kbd>) abre o painel para planejar as cores: clique numa parede, numa porta ou no teto e escolha uma cor da cartela, ou cole o código de uma tinta. A lista mostra o que foi pintado, a área de cada uma e quantos litros de tinta comprar. A luz continua a mesma, então dá para ver a cor de dia e de noite. Há paletas prontas em tons quentes e, em <i>Combinações</i>, dá para guardar pinturas e comparar duas lado a lado.</p>
   <p><b>Iluminação:</b> o botão <i>Luz</i> (ou <kbd>I</kbd>) abre o painel: dia ou noite, liga/desliga e ajusta cada lâmpada (lúmens, dimmer, cor em kelvin), adiciona spots, plafons, pendentes, arandelas, abajures e luminárias de chão, mede a luz em lux no centro da tela e mostra o mapa de lux em cores.</p>
   <p><b>Sol:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
   <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>I</kbd> iluminação · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>C</kbd> pintura · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
