@@ -350,3 +350,34 @@ body.trena-ativa #cena { cursor: crosshair; }
 @media (max-width: 640px) {
   #painel-trena { top: auto; bottom: 56px; left: 3vw; right: 3vw; width: auto; max-height: 40vh; }
 }
+
+/* topo da tela (site/layout.js mede as faixas): a fileira de botões quebra em linhas sem cobrir o título nem o
+   nome do cômodo, e o que vem embaixo (sol, painéis, minimapa) desce junto. Os painéis param antes dos botões
+   dos cômodos, embaixo (--rodape-alt). */
+#ferramentas { flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; }
+#ajuda { overflow-y: auto; }
+#faixa-versao { top: auto; bottom: calc(var(--rodape-alt, 46px) + 8px); }
+@media (min-width: 641px) {
+  #topo { flex-direction: column; align-items: flex-start; gap: 6px; }
+  #ferramentas { max-width: calc(100vw - var(--titulo-larg, 300px) - 36px); }
+  #painel-sol { top: calc(var(--barra-fim, 44px) + 8px); }
+  #mapa { top: calc(var(--topo-fim, 96px) + 8px); }
+  #ajuda, #painel-objetos, #painel-luz, #painel-design, #painel-pintura, #painel-foto, #painel-trena {
+    top: calc(var(--sol-fim, 92px) + 8px); max-height: calc(100vh - var(--sol-fim, 92px) - var(--rodape-alt, 46px) - 16px);
+  }
+}
+@media (min-width: 701px) {
+  #painel-vento { top: calc(max(var(--topo-fim, 96px), var(--sol-fim, 92px)) + 8px); max-height: calc(100vh - max(var(--topo-fim, 96px), var(--sol-fim, 92px)) - var(--rodape-alt, 46px) - 16px); }
+}
+@media (max-width: 700px) {
+  #painel-vento { top: calc(var(--sol-fim, 122px) + 8px); max-height: min(45vh, calc(100vh - var(--sol-fim, 122px) - var(--rodape-alt, 46px) - 16px)); }
+}
+@media (max-width: 640px) {
+  #painel-sol { top: calc(var(--barra-fim, 76px) + 6px); }
+  #topo, #mapa { top: calc(var(--sol-fim, 122px) + 8px); }
+  #ajuda { top: calc(var(--sol-fim, 122px) + 8px); max-height: calc(100vh - var(--sol-fim, 122px) - var(--rodape-alt, 90px) - 16px); }
+  #painel-objetos, #painel-luz, #painel-design, #painel-pintura, #painel-foto, #painel-trena { bottom: calc(var(--rodape-alt, 90px) + 8px); }
+  #painel-objetos, #painel-design, #painel-pintura, #painel-foto { max-height: min(55vh, calc(100vh - var(--sol-fim, 122px) - var(--rodape-alt, 90px) - 24px)); }
+  #painel-luz { max-height: min(38vh, calc(100vh - var(--sol-fim, 122px) - var(--rodape-alt, 90px) - 24px)); }
+  #painel-trena { max-height: min(40vh, calc(100vh - var(--sol-fim, 122px) - var(--rodape-alt, 90px) - 24px)); }
+}

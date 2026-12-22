@@ -149,6 +149,8 @@ Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes branc
 - **Ferramentas:** sol por hora e estação, teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
 - O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 
+**Topo da tela (`site/layout.js`):** a fileira de botões quebra em linhas e nunca entra no título; o layout mede onde cada faixa termina (`--barra-fim`, `--sol-fim`, `--topo-fim`, `--rodape-alt`, `--titulo-larg`) e o CSS desce o sol, os painéis e o minimapa para baixo dela. Os painéis param antes dos botões dos cômodos. Botão novo no topo não precisa de ajuste de posição em lugar nenhum; conferido em 1280, 1366, 1024, 1920, tablet e celular (22/12/2026).
+
 ## Pintura das paredes (botão *Pintura*, atalho C)
 `site/pintura.js`. Serve para planejar que parede pintar e de que cor.
 - **Como a parede é identificada:** pelo cômodo e pelo lado (`sala:N`, `quarto:O`, `banheiro:teto`…; N = lado da varanda, S = lado da entrada, O = esquerda, L = direita). Nunca por coordenada nem pela numeração `Parede_NN` do modelo, então a pintura continua valendo quando a planta muda de medida.
