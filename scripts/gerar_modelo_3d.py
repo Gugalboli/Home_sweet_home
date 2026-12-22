@@ -437,7 +437,7 @@ cilindro("Movel_vaso_assento", bx + 0.04 * lado, by, 0.23, 0.18, 0.40, 0.43, "LC
 
 # varanda: aquecedor a gás e torneira
 aq = Malha()  # aquecedor branco com grelhas, duto de alumínio que sobe e sai pela fachada (fotos de 15/12)
-dx = G["comodos"]["varanda"][0] - 1.30  # aquecedor na parede oeste da varanda (desenhado para x = 1,30)
+dx = G["comodos"]["varanda"][0]  # aquecedor na parede oeste da varanda, perto da fachada (foto 02)
 aq.caixa_planta(dx + 0.000, 0.45, dx + 0.120, 0.83, 1.30, 1.88, "LC1")
 for z in (1.74, 1.77, 1.80, 1.36, 1.39, 1.42):
     aq.caixa_planta(dx + 0.120, 0.52, dx + 0.125, 0.76, z, z + 0.015, "ESCURO")
