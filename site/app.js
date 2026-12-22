@@ -41,7 +41,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;  // no three r187 o PCF já é sua
 //  - luminárias com luz física (lúmens, cor, sombras) e luz rebatida por cômodo: site/luzes.js.
 // O sol e o céu foram ajustados no olho; ESCALA_DIA os põe em lux, na mesma escala das lâmpadas.
 scene.environment = ambienteSuave(renderer);
-const AMB = { env: 0.30, luz: 2.25 };  // intensidades do dia (× ESCALA_DIA)
+const AMB = { env: 0.30, luz: 2.45 };  // intensidades do dia (× ESCALA_DIA)
 scene.environmentIntensity = AMB.env * ESCALA_DIA;
 // céu (em cima) e piso greige (embaixo): o teto fica um pouco mais cinza que as paredes, como nas fotos
 const ambiente = new THREE.HemisphereLight('#ffffff', '#e4e0d9', AMB.luz * ESCALA_DIA);
