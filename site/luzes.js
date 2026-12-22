@@ -644,5 +644,6 @@ export function iniciarLuzes({ scene, renderer, camera, geo, modelo, portas, get
       }
     },
     get exposicao() { return exposicao; },
+    get falsa() { return cfg.falsa; },
   };
 }
