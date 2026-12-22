@@ -63,7 +63,7 @@ const U = {
   hswFalsa: { value: 0 },
   // curva da luz assada: < 1 levanta o fundo do apartamento sem apagar o degradê que vem da varanda
   // (no Blender a luz cai muito rápido; nas fotos de 19/12/2026 o branco das paredes segue claro até a sala)
-  hswCurva: { value: 0.6 },
+  hswCurva: { value: 0.4 },
 };
 // (Color guarda em linear; o mapa de lux é escrito direto na tela, em sRGB, então converto de volta)
 const glslSRGB = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };

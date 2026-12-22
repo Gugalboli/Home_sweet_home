@@ -50,7 +50,7 @@ const Revelacao = {
     tDiffuse: { value: null },
     contraste: { value: 0.05 },   // curva S bem suave (0 = nada)
     saturacao: { value: 1.04 },
-    calor: { value: 0.003 },      // + vermelho / − azul, bem pouco: o branco da tinta é levemente quente
+    calor: { value: 0.0 },      // + vermelho / − azul, bem pouco: o branco da tinta é levemente quente
     vinheta: { value: 0.16 },
     resolucao: { value: new THREE.Vector2(1, 1) },
   },
