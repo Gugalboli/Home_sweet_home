@@ -147,6 +147,9 @@ Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes branc
 - **Portas:** também se pintam (pedido do Gustavo, 22/12/2026). Chave `porta:<nome>` (entrada, cozinha, banheiro, varanda), tirada de `geo.portas`; as 3 folhas da varanda e a travessa são uma porta só. A folha ganha uma cópia própria do material PD1/PD2/PD3 (com o shader de `luzes.js`) e a tinta troca a cor dela; maçaneta e vidro não mudam. No arranjo ficam em `pintura.portas` (`{ "entrada": { cor, nome } }`). Área = largura × altura × 2 lados, sem o vidro na varanda (52%).
 - **Área e tinta:** comprimento do lado × pé-direito (forro de 2,30 no banheiro), menos portas, janelas e vãos de `geo.aberturas`/`geo.janelas`. Litros = área × 2 demãos ÷ 10 m²/L (estimativa; vale o rendimento da lata).
 
+## Foto da vista atual (botão da câmera, atalho F)
+`site/foto.js`. Um clique tira a foto e abre a prévia, com *Baixar* (JPEG), *Copiar* (PNG na área de transferência) e *Compartilhar* (menu do sistema, onde o navegador deixa). A foto é **um único quadro** desenhado em Full HD, 2K ou 4K (lado maior; mesmo formato da tela, limitado pelo máximo da placa de vídeo), sempre com a qualidade *Alta* de `visual.js` (`renderFoto()`), mesmo que o site esteja em Equilibrada ou Leve. Depois o tamanho, a qualidade e o modo automático voltam ao que eram e o laço sob demanda (`site/quadro.js`) é avisado para redesenhar. A interface é HTML e não sai na foto; a caixa laranja de seleção (`Box3Helper`) e objetos com `userData.foraDaFoto` são escondidos durante o quadro. Padrão: 2K no computador, Full HD no celular (fica salvo no navegador).
+
 ## Publicação (Cloudflare Workers, automática)
 **Site no ar:** https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev. Primeiro deploy em 15/12/2026, com a URL *Production* `workers.dev` ligada em *Settings → Domains & Routes*.
 
