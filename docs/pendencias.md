@@ -4,8 +4,9 @@
 - [ ] Largura real do **vão técnico** e se ele ocupa toda a profundidade da cozinha ou só um trecho junto à sala.
 - [ ] Posição exata de **tomadas e interruptores** (hoje só a parede está certa).
 - [ ] **Pé-direito** real (estimado em 2,60 m).
-- [ ] Larguras das portas (entrada, cozinha, banheiro). Hoje são valores padrão.
-- [ ] Profundidade do banheiro e da varanda (±0,30 m).
+- [ ] Larguras das portas de entrada e da cozinha (a do banheiro foi medida na v12: 0,61 × 1,90).
+- [ ] Confirmar a leitura da v12: o banheiro avança 0,38 para oeste? o quarto tem 2,62 de largura e a sala 3,15? onde fica o excesso de 0,53 da sala (lado leste)?
+- [x] Profundidade do banheiro e da varanda (v12: 2,00 e 2,12).
 - [ ] Espessura real das paredes (hoje são valores padrão, exceto a de 33 cm).
 - [ ] Altura e peitoril das janelas basculantes (banheiro e cozinha) e do furo do ar-condicionado.
 - [ ] Comprimento exato da bancada da cozinha e do espaço livre (hoje ≈0,95 + ≈0,65). Saber se o espaço é para fogão ou geladeira e onde fica o ponto de gás.
