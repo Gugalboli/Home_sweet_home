@@ -108,6 +108,12 @@ Feita para **planejar a iluminação**: as lâmpadas se comportam como as reais,
 
 Limites: a luz rebatida é uma média por cômodo (não faz degradê dentro do cômodo, nem "sangra" cor de uma parede colorida); fitas de LED viram spots.
 
+### Desenho sob demanda — `site/quadro.js` (22/12/2026)
+O site travava em computador sem placa de vídeo: a cena inteira, com o pós-processamento, era redesenhada 60 vezes por segundo mesmo parada. Agora o laço do `app.js` só desenha quando algo muda. Parado, não desenha nada (teste: 0 quadros em 4 s).
+- Pedem quadro sozinhos: gestos (mouse, toque, teclado, roda, campos), câmera que se mexe, exposição se adaptando, `shadowMap.needsUpdate`, `Object3D.add/remove`, respostas de `fetch` e disparos de `setTimeout`/`setInterval`.
+- Um módulo que muda a cena sem gesto chama `pedirQuadro(seg)` (importado de `./quadro.js`, ou `window.__app.redesenhar(seg)`). Para uma animação contínua, use `animar('chave', true)` e depois `animar('chave', false)`. Exemplos: portas (`app.js`), rede (`rede.js`) e destaque da pintura (`pintura.js`).
+- `__app.quadrosDesenhados` conta os quadros, para testes.
+
 ### Luz padrão e acabamento da imagem — `site/visual.js` (22/12/2026)
 Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes brancas sem contraste forte de uma para outra, com as fotos de 19/12/2026 como referência (paredes de um branco neutro levemente acinzentado, teto um pouco mais cinza, fundo do apartamento mais escuro que a porta da varanda).
 - **Luz difusa do dia:** `HemisphereLight` (céu branco em cima, rebatida greige `#e4e0d9` por baixo) no lugar da luz ambiente chapada; continua multiplicada pela luz assada por vértice (`AMB.luz` em `app.js`).
@@ -139,7 +145,18 @@ Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes branc
 - **Como a cor aparece:** no shader das superfícies de tinta (T1, T2 e o teto TT; azulejo não), cada pixel acha o cômodo (`geo.comodos` de agora) e o lado pela direção da face, a mesma regra de `classifica_parede` em `gerar_modelo_3d.py`. A cor base vira a da tinta e a luz (sol, céu assado, lâmpadas) continua a mesma. O shader se encadeia com o de `luzes.js`.
 - **Onde fica salvo:** no campo `pintura` do arranjo (`{ versao: 1, paredes: { "sala:N": { cor: "#7C8158", nome: "Verde-oliva" } } }`), na nuvem e nos links de versão `?v=`. Um arranjo sem esse campo (propostas, `layout.json`, versões antigas) não mexe na pintura.
 - **Portas:** também se pintam (pedido do Gustavo, 22/12/2026). Chave `porta:<nome>` (entrada, cozinha, banheiro, varanda), tirada de `geo.portas`; as 3 folhas da varanda e a travessa são uma porta só. A folha ganha uma cópia própria do material PD1/PD2/PD3 (com o shader de `luzes.js`) e a tinta troca a cor dela; maçaneta e vidro não mudam. No arranjo ficam em `pintura.portas` (`{ "entrada": { cor, nome } }`). Área = largura × altura × 2 lados, sem o vidro na varanda (52%).
+- **Paletas e combinações:** paletas prontas em tons quentes (`PALETAS` em `pintura.js`; cores genéricas, hex aproximado) trocam a cartela. *Combinações* guardam a pintura atual com um nome (`pintura.combinacoes` no arranjo: `[{ id, nome, criada, paredes, portas }]`, até 20). *Comparar A e B* desenha a vista atual duas vezes, uma com cada pintura (`desenhar()` passado pelo app.js, depois `canvas.toDataURL` na mesma tarefa), e mostra as duas lado a lado. *Usar* troca a pintura atual e, se ela não estiver guardada, guarda antes como “Antes de usar …”. Mudança de cor sem gesto pede quadro com `window.__app.redesenhar()` (laço sob demanda).
 - **Área e tinta:** comprimento do lado × pé-direito (forro de 2,30 no banheiro), menos portas, janelas e vãos de `geo.aberturas`/`geo.janelas`. Litros = área × 2 demãos ÷ 10 m²/L (estimativa; vale o rendimento da lata).
+
+## Trena (botão *Trena*, atalho K)
+`site/trena.js` (22/12/2026). Serve para saber se um móvel cabe: clique em dois pontos e veja a distância.
+- O ponto cai na superfície embaixo do mouse (parede, piso, teto, móvel do modelo ou objeto do menu Objetos); o céu e as árvores pintadas não contam. No modo imersivo, o ponto é o centro da tela.
+- **Ímã:** perto de uma quina (vértice do triângulo atingido) ou de uma borda reta alinhada aos eixos, o ponto gruda nela e fica azul. A tolerância cresce com a distância (1,5 a 8 cm). `Alt` solta.
+- **Shift** no 2º ponto mede só reto (eixo x, y ou z em que a medida mais anda). **1 clique** (opção do painel): do ponto até o que estiver em frente, na direção da normal da superfície (vão livre de parede a parede, do piso ao teto).
+- Com a trena aberta, o clique é só dela: `app.js` não abre porta, e Objetos, Pintura, Luz e Design ficam fechados (abrir um deles fecha a trena, por um `MutationObserver`).
+- Linhas e pontas são cor de tela: no quadro HDR do pós-processamento a cor vai dividida pela exposição (`onBeforeRender`), como o céu.
+- Desenho sob demanda: cada mudança chama `animar('trena', true)` e só desliga depois que a cena é desenhada (`scene.onAfterRender`). `pedirQuadro(0,3)` sozinho perdia a última prévia quando um quadro levava mais de 0,3 s (testado no Chromium sem GPU, ~1,5 s por quadro).
+- Conferência: a largura da sala dá 3,15 m e o pé-direito 2,57 m, como na planta. As medidas ficam só na visita (não vão para a nuvem).
 
 ## Publicação (Cloudflare Workers, automática)
 **Site no ar:** https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev. Primeiro deploy em 15/12/2026, com a URL *Production* `workers.dev` ligada em *Settings → Domains & Routes*.

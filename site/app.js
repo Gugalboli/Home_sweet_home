@@ -2,6 +2,7 @@
 // O modelo (modelo/apartamento.glb) e os JSONs vêm de scripts/gerar_modelo_3d.py.
 // Eixos: three.js x = leste, z = sul (= y da planta), y = altura.
 import * as THREE from 'three';
+import { pedirQuadro, precisaDesenhar } from './quadro.js';  // desenho sob demanda (primeiro: instala os gatilhos)
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -193,11 +194,14 @@ function posePorta(q) {
 }
 portas.forEach(posePorta);
 function animarPortas(dt) {
+  let mexeu = false;
   for (const q of portas) {
     if (q.t === q.alvo) continue;
     q.t = q.alvo > q.t ? Math.min(q.alvo, q.t + dt / 0.9) : Math.max(q.alvo, q.t - dt / 0.9);
-    posePorta(q);
+    posePorta(q); mexeu = true;
   }
+  if (mexeu) { pedirQuadro(0.1); luzes?.marcarSombras(); }  // porta girando: novos quadros e sombra refeita
+  return mexeu;
 }
 const portaDe = (o) => { for (let p = o; p; p = p.parent) { const q = portas.find((x) => x.a === p); if (q) return q; } return null; };
 // a porta da varanda é uma só (sanfonada + folha direita): clicar numa folha mexe nela só
@@ -418,16 +422,25 @@ mapa.addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------- laço
+// Desenho sob demanda (site/quadro.js): o laço roda sempre, mas só redesenha a cena quando algo mudou
+// (gesto, câmera, porta, exposição se adaptando, sombra a refazer, animação). Parado, o site quase não gasta nada.
 const relogio = new THREE.Timer();
-let ultimo = '';
+let ultimo = '', expDesenhada = 0, quadrosDesenhados = 0;
+const camAntes = new THREE.Matrix4(), projAntes = new THREE.Matrix4();
 renderer.setAnimationLoop((t) => {
   relogio.update(t); const dt = Math.min(0.1, relogio.getDelta());
   animarPortas(dt);
   luzes?.atualizar(dt);
   if (modo === 'andar') { mover(dt); camera.rotation.set(pitch, yaw, 0); } else orbita.update();
+  camera.updateMatrixWorld();
   const k = comodoEm(camera.position.x, camera.position.z);
   const txt = modo === 'maquete' ? 'Maquete' : k ? `${NOMES[k]} · ${fmt(geo.comodos[k][2] - geo.comodos[k][0])} × ${fmt(geo.comodos[k][3] - geo.comodos[k][1])} m` : '—';
   if (txt !== ultimo) { $('comodo').textContent = txt; ultimo = txt; }
+  const exp = renderer.toneMappingExposure;
+  const precisa = precisaDesenhar() || !camAntes.equals(camera.matrixWorld) || !projAntes.equals(camera.projectionMatrix)
+    || Math.abs(exp / (expDesenhada || 1) - 1) > 0.002 || renderer.shadowMap.needsUpdate;
+  if (!precisa) return;
+  camAntes.copy(camera.matrixWorld); projAntes.copy(camera.projectionMatrix); expDesenhada = exp; quadrosDesenhados++;
   desenharMapa();
   if (visual) visual.render(dt); else renderer.render(scene, camera);
 });
@@ -437,7 +450,7 @@ luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas,
 try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela: [ceuMat] }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
-try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
+try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene, desenhar: () => (visual ? visual.render(0) : renderer.render(scene, camera)) }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
 let objetos = null;
 try {
   objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes, pintura });
@@ -457,13 +470,12 @@ try {
       if (aberto('painel-luz')) luzes?.alternarPainel(false);
       if (aberto('painel-design')) design?.alternar(false);
     },
-    redesenhar: () => window.__app?.redesenhar?.(),
   });
 } catch (e) { console.warn('Trena indisponível:', e); $('bt-trena').classList.add('oculto'); }
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, pintura, trena, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, trena, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

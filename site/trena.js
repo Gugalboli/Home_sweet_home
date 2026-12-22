@@ -9,17 +9,27 @@
 //    travado) o ponto é o centro da tela.
 // Com o painel aberto, o clique é só da trena: não abre porta, não escolhe objeto nem parede. Abrir a trena
 // fecha os painéis Objetos, Pintura, Luz e Design, e abrir qualquer um deles fecha a trena.
+// Desenho sob demanda (quadro.js): cada mudança na trena pede quadros novos até a cena ser desenhada de fato
+// pelo menos uma vez com ela (num computador lento, um quadro pode levar mais que o prazo de pedirQuadro).
 // As medidas ficam só nesta visita (não vão para a nuvem). Elas valem o que a planta vale: ver docs/medidas.md.
 import * as THREE from 'three';
+import { pedirQuadro, animar } from './quadro.js';
 
 const COR = 0xe67e22;
 const fmtM = (d) => (d >= 1 ? `${d.toFixed(2).replace('.', ',')} m` : d >= 0.1 ? `${Math.round(d * 100)} cm` : `${(d * 100).toFixed(1).replace('.', ',')} cm`);
 const OUTROS = [['painel-objetos', 'bt-objetos'], ['painel-pintura', 'bt-pintura'], ['painel-luz', 'bt-luz'], ['painel-design', 'bt-design']];
 
-export function iniciarTrena({ scene, camera, canvas, ignorar = [], fecharOutros = () => {}, redesenhar = () => {} }) {
+export function iniciarTrena({ scene, camera, canvas, ignorar = [], fecharOutros = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const painel = $('painel-trena'), botao = $('bt-trena');
   const ignorados = new Set(ignorar);
+  let sujo = false;
+  function redesenhar() { sujo = true; animar('trena', true); pedirQuadro(0.3); }
+  const depois0 = scene.onAfterRender;
+  scene.onAfterRender = function (...a) {
+    depois0.apply(this, a);
+    if (sujo) { sujo = false; animar('trena', false); }
+  };
   let ativa = false;
 
   // ------------------------------------------------------------ desenho (linhas, pontas e rótulos)
@@ -281,9 +291,11 @@ export function iniciarTrena({ scene, camera, canvas, ignorar = [], fecharOutros
       redesenhar();
     }
     // pontas com tamanho constante na tela; rótulos no meio de cada medida
+    // (este laço pode rodar depois do desenho do quadro: se a câmera mexeu, pede mais um com o tamanho certo)
     if (camMudou || ativa) {
       for (const m of pontas) m.scale.setScalar(tamanhoPonta(m.position));
       if (cursor.visible) cursor.scale.setScalar(tamanhoPonta(cursor.position) * 1.15);
+      if (camMudou && (pontas.length || cursor.visible)) redesenhar();
     }
     for (const m of medidas) posicionar(m.el, V.copy(m.a).add(m.b).multiplyScalar(0.5).clone());
     if (rotuloPrev.style.display !== 'none' && rotuloPrev._p) posicionar(rotuloPrev, rotuloPrev._p);
