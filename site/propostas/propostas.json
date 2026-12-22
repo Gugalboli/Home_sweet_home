@@ -196,7 +196,7 @@
     "objetos": [
      {
       "id": "placas_samba",
-      "x": 1.179,
+      "x": 1.417,
       "y": 2.22,
       "altura": 1.5,
       "rotacao": 0,
@@ -208,7 +208,7 @@
      },
      {
       "id": "remos",
-      "x": 2.42,
+      "x": 3.15,
       "y": 0.857,
       "altura": 1.82,
       "rotacao": -90,
@@ -256,7 +256,7 @@
      },
      {
       "id": "planta_espada",
-      "x": 1.154,
+      "x": 1.569,
       "y": 0.221,
       "altura": 0,
       "rotacao": 0,
@@ -268,7 +268,7 @@
      },
      {
       "id": "planta_samambaia_parede",
-      "x": 1.012,
+      "x": 1.392,
       "y": 1.335,
       "altura": 1.74,
       "rotacao": 90,
@@ -280,7 +280,7 @@
      },
      {
       "id": "planta_costela_adao",
-      "x": 2.158,
+      "x": 2.823,
       "y": 0.262,
       "altura": 0,
       "rotacao": -90,
@@ -292,7 +292,7 @@
      },
      {
       "id": "planta_macrame",
-      "x": 1.318,
+      "x": 1.775,
       "y": 0.102,
       "altura": 2.6,
       "rotacao": 18,
@@ -304,7 +304,7 @@
      },
      {
       "id": "trilho_spots",
-      "x": 1.886,
+      "x": 2.483,
       "y": 1.057,
       "altura": 2.6,
       "rotacao": -90,
@@ -331,7 +331,7 @@
      },
      {
       "id": "tapete_sala",
-      "x": 0.965,
+      "x": 1.161,
       "y": 3.585,
       "altura": 0.0,
       "rotacao": 0,
@@ -367,7 +367,7 @@
      },
      {
       "id": "quadros_gravuras",
-      "x": 0.404,
+      "x": 0.486,
       "y": 5.76,
       "altura": 1.55,
       "rotacao": 180,
@@ -379,7 +379,7 @@
      },
      {
       "id": "mesa_lateral",
-      "x": 0.23,
+      "x": 0.276,
       "y": 4.647,
       "altura": 0.0,
       "rotacao": 0,
@@ -391,7 +391,7 @@
      },
      {
       "id": "luminaria_cogumelo",
-      "x": 0.23,
+      "x": 0.276,
       "y": 4.647,
       "altura": 0.52,
       "rotacao": 0,
@@ -407,7 +407,7 @@
      },
      {
       "id": "luminaria_coluna_papel",
-      "x": 0.165,
+      "x": 0.199,
       "y": 2.422,
       "altura": 0.0,
       "rotacao": 0,
@@ -423,7 +423,7 @@
      },
      {
       "id": "planta_macrame",
-      "x": 0.294,
+      "x": 0.354,
       "y": 2.443,
       "altura": 2.6,
       "rotacao": 18,
@@ -435,7 +435,7 @@
      },
      {
       "id": "mesa_computador",
-      "x": 2.62,
+      "x": 3.15,
       "y": 4.931,
       "altura": 0,
       "rotacao": -90,
@@ -447,7 +447,7 @@
      },
      {
       "id": "cadeira_escritorio",
-      "x": 1.793,
+      "x": 2.155,
       "y": 4.9,
       "altura": 0,
       "rotacao": 90,
@@ -459,7 +459,7 @@
      },
      {
       "id": "luminaria_articulada",
-      "x": 2.5,
+      "x": 3.006,
       "y": 4.293,
       "altura": 0.785,
       "rotacao": -90,
@@ -474,7 +474,7 @@
      },
      {
       "id": "planta_pilea",
-      "x": 2.445,
+      "x": 2.94,
       "y": 5.578,
       "altura": 0.785,
       "rotacao": 0,
@@ -486,7 +486,7 @@
      },
      {
       "id": "estante_parede",
-      "x": 2.62,
+      "x": 3.15,
       "y": 4.931,
       "altura": 1.88,
       "rotacao": -90,
@@ -498,7 +498,7 @@
      },
      {
       "id": "mesa_jantar_redonda",
-      "x": 2.16,
+      "x": 2.597,
       "y": 3.282,
       "altura": 0.0,
       "rotacao": 0,
@@ -510,7 +510,7 @@
      },
      {
       "id": "cadeira_madeira",
-      "x": 1.581,
+      "x": 1.901,
       "y": 3.282,
       "altura": 0,
       "rotacao": 90,
@@ -522,7 +522,7 @@
      },
      {
       "id": "cadeira_madeira",
-      "x": 2.16,
+      "x": 2.597,
       "y": 3.859,
       "altura": 0,
       "rotacao": 180,
@@ -534,7 +534,7 @@
      },
      {
       "id": "pendente_palha",
-      "x": 2.16,
+      "x": 2.597,
       "y": 3.282,
       "altura": 2.6,
       "rotacao": 0,
@@ -550,7 +550,7 @@
      },
      {
       "id": "quadro_jardim_botanico",
-      "x": 2.62,
+      "x": 3.15,
       "y": 3.282,
       "altura": 1.5,
       "rotacao": -90,
@@ -801,7 +801,7 @@
     "objetos": [
      {
       "id": "placas_samba",
-      "x": 1.179,
+      "x": 1.417,
       "y": 2.22,
       "altura": 1.5,
       "rotacao": 0,
@@ -813,7 +813,7 @@
      },
      {
       "id": "remos",
-      "x": 2.42,
+      "x": 3.15,
       "y": 0.857,
       "altura": 1.82,
       "rotacao": -90,
@@ -861,7 +861,7 @@
      },
      {
       "id": "planta_espada",
-      "x": 1.154,
+      "x": 1.569,
       "y": 0.221,
       "altura": 0,
       "rotacao": 0,
@@ -873,7 +873,7 @@
      },
      {
       "id": "planta_samambaia_parede",
-      "x": 1.012,
+      "x": 1.392,
       "y": 1.335,
       "altura": 1.74,
       "rotacao": 90,
@@ -885,7 +885,7 @@
      },
      {
       "id": "planta_costela_adao",
-      "x": 2.158,
+      "x": 2.823,
       "y": 0.262,
       "altura": 0,
       "rotacao": -90,
@@ -897,7 +897,7 @@
      },
      {
       "id": "planta_macrame",
-      "x": 1.318,
+      "x": 1.775,
       "y": 0.102,
       "altura": 2.6,
       "rotacao": 18,
@@ -909,7 +909,7 @@
      },
      {
       "id": "trilho_spots",
-      "x": 1.886,
+      "x": 2.483,
       "y": 1.057,
       "altura": 2.6,
       "rotacao": -90,
@@ -969,7 +969,7 @@
      },
      {
       "id": "tapete_quarto",
-      "x": 1.241,
+      "x": 1.492,
       "y": 3.535,
       "altura": 0,
       "rotacao": 90,
@@ -997,7 +997,7 @@
      },
      {
       "id": "cama_casal",
-      "x": 0.069,
+      "x": 0.083,
       "y": 3.535,
       "altura": 0,
       "rotacao": 90,
@@ -1021,7 +1021,7 @@
      },
      {
       "id": "criado_mudo",
-      "x": 0.069,
+      "x": 0.083,
       "y": 2.544,
       "altura": 0,
       "rotacao": 90,
@@ -1033,7 +1033,7 @@
      },
      {
       "id": "criado_mudo",
-      "x": 0.069,
+      "x": 0.083,
       "y": 4.526,
       "altura": 0,
       "rotacao": 90,
@@ -1045,7 +1045,7 @@
      },
      {
       "id": "luminaria_cogumelo",
-      "x": 0.239,
+      "x": 0.287,
       "y": 2.544,
       "altura": 0.5,
       "rotacao": 0,
@@ -1061,7 +1061,7 @@
      },
      {
       "id": "luminaria_cogumelo",
-      "x": 0.239,
+      "x": 0.287,
       "y": 4.526,
       "altura": 0.5,
       "rotacao": 0,
@@ -1077,7 +1077,7 @@
      },
      {
       "id": "guarda_roupa",
-      "x": 2.62,
+      "x": 3.15,
       "y": 5.133,
       "altura": 0,
       "rotacao": -90,
@@ -1089,7 +1089,7 @@
      },
      {
       "id": "cortina_linho",
-      "x": 1.958,
+      "x": 2.354,
       "y": 2.22,
       "altura": 1.3,
       "rotacao": 0,
@@ -1101,7 +1101,7 @@
      },
      {
       "id": "quadros_gravuras",
-      "x": 2.62,
+      "x": 3.15,
       "y": 3.383,
       "altura": 1.55,
       "rotacao": -90,

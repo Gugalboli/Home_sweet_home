@@ -84,20 +84,20 @@ Fontes: **trena** do Gustavo, por áudio (banheiro, 20/12/2026), e capturas do *
 | Elemento | Valor adotado | Fonte | Confiança |
 |---|---|---|---|
 | Sala | 3,15 (L-O) × 2,62 (N-S) | App 6392–6396 + Gustavo | Alta |
-| Quarto | 2,62 × 3,54 | App 6397/6401 (3,54); a largura é a soma da parede norte (0,14 + 0,61 + 0,26 + 1,41 + ~0,20), que bate com a perspectiva da foto de drone 0161 | Média (largura) |
+| Quarto | 3,15 × 3,54 (v12.1) | App 6397/6401 (3,54). Largura igual à da sala: o Gustavo disse que as paredes laterais são contínuas (foto 6402). Na v12 estava com 2,62, pela soma da parede norte e pela perspectiva da foto de drone 0161 | Média (largura) |
 | Vão sala/quarto | 1,25, de x 0,75 a 2,00 | App 6395/6396/6402 (1,24–1,25; 0,72–0,77 da parede oeste) | Alta |
 | Parede sala/quarto | 0,25 | App 6402 | Média |
 | Pé-direito | 2,57 | App 6402 (linha vertical na parede) | Média |
 | Banheiro | 1,29 × 2,00 | Trena (1,29 e 2,00) + app 6406/6407 (1,28 até o vidro + 0,67 de box) | Alta |
-| Posição do banheiro | parede oeste em x = −0,38 (avança por trás da parede do quarto) | Dedução: porta a 0,14 do canto do quarto (app 6398) e a 0,52 da parede do banheiro (trena) | Baixa |
+| Posição do banheiro | parede oeste em x = 0 (v12.1; na v12 avançava 0,38 para oeste). Porta a 0,14 da parede oeste; os 0,52 da trena ficam do lado leste da porta | App 6398 + trena + paredes contínuas | Média |
 | Box | 0,67 × 1,20 | App 6407–6410 | Alta |
 | Porta do banheiro | 0,61 × 1,90, dobradiça leste, sem bandeira | App 6398 + trena | Alta |
 | Forro do banheiro | 2,30 | Trena | Alta |
-| Bancada do banheiro | 0,48 ao longo da parede da porta × 0,63 de fundo, altura 0,88 | Trena (63 × 48; o app mede 58–59 ao longo de uma parede) | Baixa (orientação) |
-| Vaso | parede oeste, entre o box e a bancada | Foto 6406 | Média |
-| Varanda | 1,41 × 2,12 | App 6404/6405 | Média (2,12 pode ser diagonal) |
-| Porta da varanda | vão de 1,41 (app: 1,50), folhas com 1,94 de altura + bandeira | App 6400/6405 | Média |
-| Parede entre as portas do banheiro e da varanda | 0,26 | App 6398/6405 | Alta |
+| Bancada do banheiro | 0,48 ao longo da parede da porta, no canto leste, × 0,63 de fundo, altura 0,88 | Trena (63 × 48; o app mede 58–59 ao longo de uma parede) | Baixa (orientação) |
+| Vaso | parede leste, entre o box e a bancada (v12.1) | Foto 6406/6411 (ducha ao lado da pia) | Baixa |
+| Varanda | 1,76 × 2,12 (v12.1; o app mediu 1,41, foto 6404) | Largura: do banheiro até a parede leste, contínua com a da sala (Gustavo) | Média |
+| Porta da varanda | vão de 1,50, a 0,05 do canto leste, folhas com 1,94 de altura + bandeira | App 6400/6405 + foto de drone 0161 | Média |
+| Parede entre as portas do banheiro e da varanda | ~0,85 (v12.1; o app mediu 0,26, que não cabe com o banheiro de 1,29) | Dedução | Baixa |
 | Cozinha | 2,10 (L-O) × 1,33 (N-S) | App 6413/6414 | Média (o que mede 1,33 e o que mede 2,10 foi deduzido pela largura da sala) |
 
 Não usados: 1,66 m (foto 6395, não se sabe onde termina), 1,67 m (foto 6392), 13/20/47 cm perto da pia (foto 6406) e os 80 cm da trena (da parede da porta "até a bancada").
