@@ -226,3 +226,35 @@ body.vendo-proposta #disposicao option { color: #1d2733; }
   #disposicao span { display: none; }
   #disposicao select { max-width: 120px; }
 }
+
+/* painel de pintura (site/pintura.js) */
+#painel-pintura { position: fixed; top: 100px; right: 12px; width: 330px; max-height: calc(100vh - 160px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.2); font-size: 13px; }
+#painel-pintura h2 { margin: 0; font-size: 16px; }
+#painel-pintura h3 { margin: 12px 0 6px; font-size: 14px; }
+#painel-pintura #pint-sel h3 { color: #e67e22; }
+#painel-pintura .dica { margin: 4px 0 8px; color: #5b6672; font-size: 12px; line-height: 1.4; }
+#painel-pintura button { box-shadow: none; border: 1px solid #d5dbe1; padding: 5px 9px; }
+#painel-pintura button:disabled { opacity: .45; cursor: default; }
+#painel-pintura button.perigo { color: #b03a2e; border-color: #e3b5af; }
+.pint-atual { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.pint-atual small { color: #5b6672; }
+.pint-amostra { width: 38px; height: 38px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.pint-amostra.vazia { background: repeating-linear-gradient(45deg, #fff, #fff 5px, #eef0f2 5px, #eef0f2 10px) !important; }
+#pint-cartela { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+#painel-pintura #pint-cartela button { aspect-ratio: 1; padding: 0; border-radius: 5px; border: 1px solid rgba(0,0,0,.15); min-width: 0; }
+#painel-pintura #pint-cartela button.ativo { outline: 2px solid #e67e22; outline-offset: 1px; }
+.pint-campos { display: grid; grid-template-columns: 40px 78px 1fr; gap: 5px; margin: 8px 0 2px; }
+.pint-campos input { font: inherit; font-size: 12px; padding: 4px 5px; border: 1px solid #ccd3da; border-radius: 5px; min-width: 0; }
+.pint-campos input[type=color] { padding: 0; height: 28px; background: none; }
+#pint-lista { list-style: none; margin: 0; padding: 0; }
+#painel-pintura .pint-item { width: 100%; display: flex; align-items: center; gap: 7px; text-align: left; margin: 2px 0; font-weight: 400; font-size: 12px; }
+#painel-pintura .pint-item.ativo { border-color: #e67e22; background: #fff6ec; color: inherit; }
+.pint-item small { margin-left: auto; color: #5b6672; white-space: nowrap; }
+.pint-bolinha { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.2); vertical-align: -1px; }
+#pint-tintas { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+#pint-tintas th { text-align: left; color: #5b6672; font-weight: 600; border-bottom: 1px solid #e5e9ee; padding: 3px 2px; }
+#pint-tintas td { padding: 3px 2px; border-bottom: 1px solid #f0f2f4; }
+#pint-aviso { margin-top: 6px; background: #1d2733; color: #fff; padding: 6px 9px; border-radius: 6px; font-size: 12px; }
+@media (max-width: 640px) {
+  #painel-pintura { top: auto; bottom: 56px; left: 3vw; right: 3vw; width: auto; max-height: 55vh; }
+}

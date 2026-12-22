@@ -131,6 +131,13 @@ Pedido do Gustavo: o apartamento deve abrir bem iluminado e com as paredes branc
 - **Ferramentas:** sol por hora e estação, teto liga/desliga (`T`), dia/noite (`L`), atalhos `1–6` para os cômodos e minimapa clicável para se teletransportar.
 - O three.js r187 fica copiado em `site/vendor/` (licença MIT), com o decodificador meshopt,, então o site não depende de CDN.
 
+## Pintura das paredes (botão *Pintura*, atalho C)
+`site/pintura.js`. Serve para planejar que parede pintar e de que cor.
+- **Como a parede é identificada:** pelo cômodo e pelo lado (`sala:N`, `quarto:O`, `banheiro:teto`…; N = lado da varanda, S = lado da entrada, O = esquerda, L = direita). Nunca por coordenada nem pela numeração `Parede_NN` do modelo, então a pintura continua valendo quando a planta muda de medida.
+- **Como a cor aparece:** no shader das superfícies de tinta (T1, T2 e o teto TT; azulejo não), cada pixel acha o cômodo (`geo.comodos` de agora) e o lado pela direção da face, a mesma regra de `classifica_parede` em `gerar_modelo_3d.py`. A cor base vira a da tinta e a luz (sol, céu assado, lâmpadas) continua a mesma. O shader se encadeia com o de `luzes.js`.
+- **Onde fica salvo:** no campo `pintura` do arranjo (`{ versao: 1, paredes: { "sala:N": { cor: "#7C8158", nome: "Verde-oliva" } } }`), na nuvem e nos links de versão `?v=`. Um arranjo sem esse campo (propostas, `layout.json`, versões antigas) não mexe na pintura.
+- **Área e tinta:** comprimento do lado × pé-direito (forro de 2,30 no banheiro), menos portas, janelas e vãos de `geo.aberturas`/`geo.janelas`. Litros = área × 2 demãos ÷ 10 m²/L (estimativa; vale o rendimento da lata).
+
 ## Publicação (Cloudflare Workers, automática)
 **Site no ar:** https://home-sweet-home.gustavo-albuquerque-oliveira-44.workers.dev. Primeiro deploy em 15/12/2026, com a URL *Production* `workers.dev` ligada em *Settings → Domains & Routes*.
 

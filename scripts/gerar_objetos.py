@@ -363,13 +363,15 @@ def mesa(r):
     tela = M("Tela_monitor", "#0A0B0C", 0.12)
     cromo = M("Cromado", "#C8CACC", 0.25, 1.0)
     Z = 0.76  # altura do tampo
-    # tampo 1,60 × 0,60 (de x -0,80 a 0,80; fundo em y = 0)
-    caixa("Mesa_tampo", -0.80, 0.80, -0.60, 0.0, Z - 0.025, Z, tampo_m, r, bev=0.002, uvf=uv_caixa(1.6))
+    # tampo 1,64 × 0,60 (de x -0,84 a 0,80; fundo em y = 0): 1,56 m da ponta esquerda até a lateral direita do
+    # gaveteiro (app Medida, 20/12/2026) + 8 cm de balanço à direita
+    caixa("Mesa_tampo", -0.84, 0.80, -0.60, 0.0, Z - 0.025, Z, tampo_m, r, bev=0.002, uvf=uv_caixa(1.6))
     # mão francesa preta sob a ponta esquerda (fixada na parede)
-    caixa("Mesa_suporte_parede", -0.79, -0.76, -0.025, 0.0, Z - 0.30, Z - 0.025, preto, r, bev=0.002)
-    caixa("Mesa_suporte_braco", -0.79, -0.76, -0.40, 0.0, Z - 0.055, Z - 0.025, preto, r, bev=0.002)
-    hexa("Mesa_suporte_diagonal", [(-0.79, -0.02, Z - 0.29), (-0.76, -0.02, Z - 0.29), (-0.76, -0.025, Z - 0.25), (-0.79, -0.025, Z - 0.25),
-                                   (-0.79, -0.36, Z - 0.055), (-0.76, -0.36, Z - 0.055), (-0.76, -0.32, Z - 0.055), (-0.79, -0.32, Z - 0.055)], preto, r)
+    sx0, sx1 = -0.83, -0.80
+    caixa("Mesa_suporte_parede", sx0, sx1, -0.025, 0.0, Z - 0.30, Z - 0.025, preto, r, bev=0.002)
+    caixa("Mesa_suporte_braco", sx0, sx1, -0.40, 0.0, Z - 0.055, Z - 0.025, preto, r, bev=0.002)
+    hexa("Mesa_suporte_diagonal", [(sx0, -0.02, Z - 0.29), (sx1, -0.02, Z - 0.29), (sx1, -0.025, Z - 0.25), (sx0, -0.025, Z - 0.25),
+                                   (sx0, -0.36, Z - 0.055), (sx1, -0.36, Z - 0.055), (sx1, -0.32, Z - 0.055), (sx0, -0.32, Z - 0.055)], preto, r)
     # gaveteiro branco: nicho aberto (PC) à esquerda, gaveta + porta à direita
     gx0, gm, gx1, gy0, gy1, e = 0.10, 0.37, 0.72, -0.58, -0.06, 0.018
     caixa("Gaveteiro_lateral_esq", gx0, gx0 + e, gy0, gy1, 0.0, Z - 0.025, branco, r, bev=0.0015)
@@ -392,7 +394,7 @@ def mesa(r):
         caixa(f"PC_adesivo_{i}", x, x + 0.035, pcy0 - 0.002, pcy0, z, z + 0.035, M(f"Adesivo_{i}", cor, 0.5), r)
     caixa("PC_painel_lateral", pcx0 - 0.001, pcx0, pcy0 + 0.03, pcy1 - 0.03, 0.08, 0.48, M("PC_grade", "#D9D8D3", 0.6), r)
     # mousepad grande, mouse e controle
-    caixa("Mesa_deskpad", -0.78, 0.10, -0.52, -0.12, Z, Z + 0.003, M("Deskpad", "#151517", 0.85), r, bev=0.001)
+    caixa("Mesa_deskpad", -0.82, 0.10, -0.52, -0.12, Z, Z + 0.003, M("Deskpad", "#151517", 0.85), r, bev=0.001)
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
     bmesh.ops.transform(bm, matrix=Matrix.Translation((-0.02, -0.37, Z + 0.003)) @ Matrix.Diagonal((0.032, 0.062, 0.038, 1)), verts=bm.verts)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < Z + 0.0029], context="VERTS")
@@ -494,9 +496,9 @@ def cadeira(r):
         x0, x1 = sorted((s * 0.215, s * 0.29))
         caixa(f"Braco_apoio_{'e' if s < 0 else 'd'}", x0, x1, -0.17, 0.09, 0.645, 0.675, preto, r, bev=0.012, seg=4)
 
-# ================================================================ 6. cama de casal (1,38 × 1,88)
+# ================================================================ 6. cama de casal (1,31 × 1,86, app Medida 20/12/2026)
 def cama(r):
-    L, C = 1.38, 1.88
+    L, C = 1.31, 1.86
     box = M("Cama_box", "#E7E4DD", 0.95)
     colchao = M("Cama_colchao", "#F1EFEA", 0.95)
     edredom = M("Cama_edredom", "#F1EFEA", 0.95, tex=tex_listras("edredom_listras.png"))
@@ -513,11 +515,11 @@ def cama(r):
     caixa("Cama_edredom", -x - 0.06, x + 0.06, -C - 0.05, -0.42, 0.26, 0.585, edredom, r, bev=0.06, seg=6, uvf=uv_edredom)
     caixa("Cama_edredom_dobra", -x - 0.05, x + 0.05, -0.62, -0.40, 0.55, 0.615, edredom, r, bev=0.03, seg=5, uvf=uv_edredom)
     # dois travesseiros, um travesseiro solto e o rolo cinza
-    for i, cx in enumerate((-0.34, 0.34)):
-        caixa(f"Travesseiro_{i + 1}", cx - 0.33, cx + 0.33, -0.48, -0.04, 0.55, 0.69, fronha, r, bev=0.065, seg=6)
+    for i, cx in enumerate((-0.32, 0.32)):
+        caixa(f"Travesseiro_{i + 1}", cx - 0.31, cx + 0.31, -0.48, -0.04, 0.55, 0.69, fronha, r, bev=0.065, seg=6)
     t = raiz("travesseiro_solto", r); t.location = (0.05, -0.33, 0.70); t.rotation_euler = (math.radians(-35), 0, math.radians(8))
     caixa("Travesseiro_3", -0.30, 0.30, -0.10, 0.10, -0.06, 0.06, fronha, t, bev=0.055, seg=6)
-    cil("Rolo", (0.42, -0.62, 0.68), 0.085, 0.52, cinza, r, eixo=(0.35, -1, 0.05), bev=0.03, seg_bev=4)
+    cil("Rolo", (0.39, -0.62, 0.68), 0.085, 0.52, cinza, r, eixo=(0.35, -1, 0.05), bev=0.03, seg_bev=4)
 
 # ================================================================ 7. placas de samba (uma sobre a outra)
 def placas(r):
@@ -535,8 +537,9 @@ def mesa_preta(r):
     tampo; nas laterais, uma travessa de madeira emoldura o tampo. Frente e fundo do tampo ficam pretos."""
     L, P, A = 1.10, 0.70, 0.75   # largura, profundidade, altura
     t, a, h = 0.02, 0.045, 0.06  # espessura das réguas, largura de cada aba do pé, altura do tampo/travessa
-    preto = M("MesaPreta_tampo", "#0D0E10", 0.38)
-    preto.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.3  # brilho acetinado, sem espelhar a parede
+    preto = M("MesaPreta_tampo", "#0B0C0E", 0.16)
+    # laca preta: as fotos mostram o reflexo da luz e dos objetos no tampo, mas borrado (não é vidro)
+    preto.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.5
     madeira = M("MesaPreta_madeira", "#6A3F22", 0.5,
                 tex=tex_madeira("mesa_preta_madeira.jpg", "#734326", "#4A2810", veio=0.9, seed=21, tam=1024))
     x, s = L / 2, 0.6
@@ -560,6 +563,46 @@ def mesa_preta(r):
             caixa(f"MesaPreta_pe_{lado}_{pos}_b", min(xe, xi), max(xe, xi), min(y1, y2), max(y1, y2),
                   0.0, A, madeira, r, bev=0.002, uvf=vert)
 
+# ================================================================ 9. armário de banheiro com espelho
+def armario_banheiro(r):
+    """Fotos 11 a 13 (20/12/2026). MDF branco, 0,90 × 0,80 m (app Medida: 89 e 91 cm de largura; 39 + 40 cm do
+    topo à prateleira). À esquerda, nicho aberto com espelho no fundo, sanca em cima (com um spot embutido) e
+    prateleira embaixo; à direita, uma porta com puxador de barra inox. Profundidade estimada (0,15 m)."""
+    L, A, P = 0.90, 0.80, 0.15
+    e, ep = 0.018, 0.018            # chapa do MDF, espessura da porta
+    x0, x1, z0, z1 = -L / 2, L / 2, -A / 2, A / 2
+    xm = x1 - 0.32                   # módulo da porta: 32 cm (proporção na foto 13)
+    branco = M("Armario_branco", "#F1F0EC", 0.42)
+    espelho = M("Espelho", "#E6E9EC", 0.03, 1.0)
+    aluminio = M("Armario_aluminio", "#C9CBCD", 0.3, 1.0)
+    inox = M("Inox_escovado", "#B9BCBF", 0.28, 1.0)
+    # nicho do espelho
+    caixa("Armario_lateral_esq", x0, x0 + e, -P, 0.0, z0, z1, branco, r, bev=0.0015)
+    caixa("Armario_fundo", x0 + e, xm, -0.012, 0.0, z0 + 0.02, z1 - 0.02, branco, r)
+    caixa("Armario_tampo", x0 + e, xm, -P, 0.0, z1 - e, z1, branco, r, bev=0.0015)
+    caixa("Armario_sanca", x0 + e, xm, -P, -P + e, z1 - 0.10, z1 - e, branco, r, bev=0.0015)
+    caixa("Armario_sanca_base", x0 + e, xm, -P + e, -0.012, z1 - 0.10, z1 - 0.10 + 0.012, branco, r)
+    cil("Armario_spot", ((x0 + xm) / 2, -P / 2, z1 - 0.10 - 0.001), 0.022, 0.004, aluminio, r, bev=0.001)
+    caixa("Armario_prateleira", x0 + e, xm, -P, 0.0, z0, z0 + 0.025, branco, r, bev=0.002)
+    # espelho com perfil fino de alumínio, apoiado no fundo
+    ex0, ex1, ez0, ez1 = x0 + e + 0.012, xm - 0.012, z0 + 0.035, z1 - 0.11
+    caixa("Espelho", ex0 + 0.006, ex1 - 0.006, -0.019, -0.012, ez0 + 0.006, ez1 - 0.006, espelho, r)
+    for nome, a0, a1, b0, b1 in (("sup", ex0, ex1, ez1 - 0.008, ez1), ("inf", ex0, ex1, ez0, ez0 + 0.008),
+                                 ("esq", ex0, ex0 + 0.008, ez0, ez1), ("dir", ex1 - 0.008, ex1, ez0, ez1)):
+        caixa(f"Espelho_perfil_{nome}", a0, a1, -0.022, -0.012, b0, b1, aluminio, r, bev=0.001)
+    # módulo com porta
+    caixa("Armario_divisoria", xm, xm + e, -P + ep, 0.0, z0, z1, branco, r, bev=0.0015)
+    caixa("Armario_lateral_dir", x1 - e, x1, -P + ep, 0.0, z0, z1, branco, r, bev=0.0015)
+    caixa("Armario_modulo_tampo", xm + e, x1 - e, -P + ep, 0.0, z1 - e, z1, branco, r)
+    caixa("Armario_modulo_base", xm + e, x1 - e, -P + ep, 0.0, z0, z0 + e, branco, r)
+    caixa("Armario_modulo_fundo", xm + e, x1 - e, -0.008, 0.0, z0 + e, z1 - e, branco, r)
+    caixa("Armario_porta", xm + 0.002, x1 - 0.002, -P, -P + ep, z0 + 0.002, z1 - 0.002, branco, r, bev=0.002)
+    # puxador de barra (perto da borda esquerda da porta: abre para a direita)
+    hx, hz, hl = xm + 0.045, 0.02, 0.20
+    cil("Armario_puxador", (hx, -P - 0.032, hz), 0.006, hl, inox, r, bev=0.002)
+    for s in (-1, 1):
+        cil(f"Armario_puxador_pe_{s}", (hx, -P - 0.016, hz + s * (hl / 2 - 0.02)), 0.005, 0.032, inox, r, eixo=(0, 1, 0))
+
 # ================================================================ montar
 item("quadros_gravuras", "Quadros com gravuras coloridas (par)", "parede", quadros_gravuras)
 item("remos", "Remos verde e azul (par)", "parede", remos)
@@ -569,6 +612,7 @@ item("cadeira_escritorio", "Cadeira de escritório", "piso_solto", cadeira)
 item("cama_casal", "Cama de casal", "piso", cama)
 item("placas_samba", "Placas de samba (par)", "parede", placas)
 item("mesa_preta", "Mesa preta com pés de madeira", "piso", mesa_preta)
+item("armario_banheiro", "Armário de banheiro com espelho", "parede", armario_banheiro)
 # objetos genéricos, sem foto: eletrodomésticos, plantas, luminárias e quadros (scripts/objetos_genericos.py)
 sys.path.insert(0, AQUI)
 import objetos_genericos
