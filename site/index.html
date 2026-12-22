@@ -28,7 +28,7 @@
   <button id="bt-portas" title="Abrir ou fechar todas as portas (P)">Portas</button>
   <button id="bt-planta" title="Ver a planta baixa atual (B)">Planta</button>
   <button id="bt-objetos" title="Colocar e mexer nos objetos (O)">Objetos</button>
-  <button id="bt-pintura" title="Planejar a pintura das paredes (C)">Pintura</button>
+  <button id="bt-pintura" title="Planejar a pintura das paredes e das portas (C)">Pintura</button>
   <label id="disposicao" title="Trocar entre a sua disposição e as propostas de design"><span>Disposição</span><select id="sel-disposicao" aria-label="Disposição dos móveis"><option value="">Minha disposição</option></select></label>
   <button id="bt-design" title="Propostas de design de interiores: ideia, técnicas, luz e lista de compras">Design</button>
   <button id="bt-ajuda" title="Ajuda (H)">?</button>
@@ -138,9 +138,9 @@
   <div id="obj-aviso" class="oculto"></div>
 </aside>
 
-<aside id="painel-pintura" class="oculto" aria-label="Pintura das paredes">
+<aside id="painel-pintura" class="oculto" aria-label="Pintura das paredes e portas">
   <div class="obj-topo"><h2>Pintura</h2><button id="pint-fechar" title="Fechar (C)">×</button></div>
-  <p class="dica">Clique numa parede (ou no teto) na cena para escolher, depois numa cor da cartela: a parede fica com aquela cor. Dá para andar e olhar normalmente; com este painel aberto, o clique escolhe a parede em vez de abrir a porta. Na maquete, esconda o teto para ver as paredes de cima.</p>
+  <p class="dica">Clique numa parede, numa porta ou no teto na cena para escolher, depois numa cor da cartela: a parede fica com aquela cor. Dá para andar e olhar normalmente; com este painel aberto, o clique escolhe a parede em vez de abrir a porta. Na maquete, esconda o teto para ver as paredes de cima.</p>
   <div id="pint-sel" class="oculto">
     <h3 id="pint-sel-nome"></h3>
     <div class="pint-atual"><span id="pint-sel-cor" class="pint-amostra vazia"></span><div><div id="pint-sel-tinta"></div><small id="pint-sel-info"></small></div></div>
@@ -157,8 +157,8 @@
   <p class="dica">Achou a cor numa loja? Os fabricantes mostram o código hexadecimal (ex.: #7C8158) no site da cor: cole aqui, junto com o nome.</p>
   <label class="obj-check"><input type="checkbox" id="pint-auto"> Pintar já ao clicar na parede (com a cor escolhida)</label>
   <label class="obj-check"><input type="checkbox" id="pint-comparar"> Ver como está hoje (sem as tintas)</label>
-  <h3>Paredes pintadas</h3>
-  <p id="pint-vazio" class="dica">Nenhuma ainda: todas estão no branco de hoje.</p>
+  <h3>Paredes e portas pintadas</h3>
+  <p id="pint-vazio" class="dica">Nenhuma ainda: tudo está nas cores de hoje.</p>
   <ul id="pint-lista"></ul>
   <table id="pint-tintas"></table>
   <p id="pint-tintas-nota" class="dica oculto">* Estimativa para 2 demãos, com rendimento de 10 m² por litro em cada demão. Confira o rendimento na lata. As áreas descontam portas, janelas e vãos.</p>
@@ -183,7 +183,7 @@
   <p><b>Objetos:</b> o botão <i>Objetos</i> abre o menu com a cama, a mesa, a cadeira, os quadros, os remos, as placas e a rede. Escolha um para colocar na casa e ajuste posição, rotação e tamanho; com o menu aberto, clique e arraste o objeto na cena. <kbd>R</kbd> gira 90°, <kbd>+</kbd> e <kbd>−</kbd> (ou Shift + rodinha) mudam o tamanho e <kbd>Delete</kbd> remove. Os objetos não atravessam paredes nem móveis e encostam sozinhos (<kbd>Alt</kbd> solta; <kbd>G</kbd> encosta atrás); as linhas azuis mostram as distâncias livres. Tudo é salvo sozinho, na nuvem. Em <i>Compartilhar versão</i>, o botão <i>Criar link</i> congela a decoração atual num link próprio para mandar a alguém.</p>
   <p><b>Disposição e Design:</b> o menu <i>Disposição</i> troca entre a <i>Minha disposição</i> (a sua, do menu Objetos) e as propostas de design de interiores. O botão <i>Design</i> explica a proposta: ideia, técnicas, luz, paleta e o que comprar. Mexer numa proposta não muda a sua; para ficar com ela, use <i>Usar como a minha disposição</i>.</p>
   <p><b>Rede:</b> a rede se acomoda sozinha (física) entre dois ganchos. Com ela selecionada, use <i>Escolher os 2 pontos</i> e clique na parede, num pilar ou no teto, ou arraste as bolinhas laranja. Dá para mudar a altura dos ganchos, as cordas, o tecido e a cor, ver o fundo com alguém deitado e balançar.</p>
-  <p><b>Pintura:</b> o botão <i>Pintura</i> (ou <kbd>C</kbd>) abre o painel para planejar as cores: clique numa parede ou no teto e escolha uma cor da cartela, ou cole o código de uma tinta. A lista mostra as paredes pintadas, a área de cada uma e quantos litros de tinta comprar. A luz continua a mesma, então dá para ver a cor de dia e de noite.</p>
+  <p><b>Pintura:</b> o botão <i>Pintura</i> (ou <kbd>C</kbd>) abre o painel para planejar as cores: clique numa parede, numa porta ou no teto e escolha uma cor da cartela, ou cole o código de uma tinta. A lista mostra o que foi pintado, a área de cada uma e quantos litros de tinta comprar. A luz continua a mesma, então dá para ver a cor de dia e de noite.</p>
   <p><b>Iluminação:</b> o botão <i>Luz</i> (ou <kbd>I</kbd>) abre o painel: dia ou noite, liga/desliga e ajusta cada lâmpada (lúmens, dimmer, cor em kelvin), adiciona spots, plafons, pendentes, arandelas, abajures e luminárias de chão, mede a luz em lux no centro da tela e mostra o mapa de lux em cores.</p>
   <p><b>Sol:</b> de dia, a luz do céu entra pela varanda e pelas janelas (calculada no Blender). O sol muda com a hora e a estação; a varanda é virada para leste-sudeste (~125°), então o sol entra de manhã: fundo no verão e de lado, mais cedo, no inverno. À tarde a varanda fica na sombra.</p>
   <p><b>Atalhos:</b> <kbd>M</kbd> maquete · <kbd>T</kbd> teto · <kbd>L</kbd> dia/noite · <kbd>I</kbd> iluminação · <kbd>B</kbd> planta baixa · <kbd>O</kbd> objetos · <kbd>C</kbd> pintura · <kbd>1–6</kbd> cômodos · clique no mapa para se teletransportar.</p>
