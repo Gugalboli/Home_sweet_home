@@ -48,7 +48,7 @@ export function ambienteSuave(renderer) {
 const Revelacao = {
   uniforms: {
     tDiffuse: { value: null },
-    contraste: { value: 0.10 },   // curva S suave (0 = nada)
+    contraste: { value: 0.05 },   // curva S bem suave (0 = nada)
     saturacao: { value: 1.04 },
     calor: { value: 0.003 },      // + vermelho / − azul, bem pouco: o branco da tinta é levemente quente
     vinheta: { value: 0.16 },
@@ -92,13 +92,12 @@ export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false 
   composer.setSize(innerWidth, innerHeight);
 
   composer.addPass(new RenderPass(scene, camera));
-  // oclusão em meia resolução (como nos motores de jogo): ~4× mais barata e o denoise esconde a diferença
-  const ao = new GTAOPass(scene, camera, tamanho.x / 2, tamanho.y / 2);
+  // oclusão na resolução da tela: em meia resolução o GTAOPass do three.js deixa um halo granulado nas bordas
+  // (testado em 22/12/2026); quem precisar de velocidade usa a qualidade Equilibrada, sem oclusão
+  const ao = new GTAOPass(scene, camera, tamanho.x, tamanho.y);
   ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 16, screenSpaceRadius: false });
   ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-  ao.blendIntensity = 0.75;
-  const setSizeAO = ao.setSize.bind(ao);
-  ao.setSize = (w, h) => setSizeAO(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
+  ao.blendIntensity = 0.6;
   composer.addPass(ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.14, 0.45, 0.0);
   composer.addPass(bloom);

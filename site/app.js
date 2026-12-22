@@ -41,7 +41,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;  // no three r187 o PCF já é sua
 //  - luminárias com luz física (lúmens, cor, sombras) e luz rebatida por cômodo: site/luzes.js.
 // O sol e o céu foram ajustados no olho; ESCALA_DIA os põe em lux, na mesma escala das lâmpadas.
 scene.environment = ambienteSuave(renderer);
-const AMB = { env: 0.30, luz: 2.05 };  // intensidades do dia (× ESCALA_DIA)
+const AMB = { env: 0.30, luz: 2.25 };  // intensidades do dia (× ESCALA_DIA)
 scene.environmentIntensity = AMB.env * ESCALA_DIA;
 // céu (em cima) e piso greige (embaixo): o teto fica um pouco mais cinza que as paredes, como nas fotos
 const ambiente = new THREE.HemisphereLight('#ffffff', '#e4e0d9', AMB.luz * ESCALA_DIA);
@@ -52,10 +52,11 @@ Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near:
 sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
-let noite = false, luzes = null, visual = null;
+let noite = false, luzes = null, visual = null, ceuVaranda = null;
 // a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
 // (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
 const LAT = -22.97, FACHADA_AZ = 125;
+const CEU_VARANDA_CD = 55;  // claridade da varanda (candelas ÷ ESCALA_DIA)
 const solCfg = { hora: 9, estacao: 'verao' };
 function posicionarSol() {
   const r = Math.PI / 180, dec = (solCfg.estacao === 'verao' ? -23.3 : 23.3) * r, lat = LAT * r, H = 15 * (solCfg.hora - 12) * r;
@@ -64,6 +65,7 @@ function posicionarSol() {
   const d = new THREE.Vector3(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e));
   sol.position.copy(sol.target.position).addScaledVector(d, 20);
   sol.intensity = noite ? 0 : 3.0 * ESCALA_DIA * Math.max(0, Math.min(1, sinE * 4));
+  if (ceuVaranda) ceuVaranda.intensity = noite ? 0 : CEU_VARANDA_CD * ESCALA_DIA * (0.55 + 0.45 * Math.max(0, Math.min(1, sinE * 2)));
   sol.shadow.camera.updateProjectionMatrix();
   luzes?.marcarSombras();
 }
@@ -74,6 +76,20 @@ const [geo, mats] = await Promise.all([
   fetch('modelo/planta_geometria.json').then((r) => r.json()),
   fetch('modelo/planta_materiais.json').then((r) => r.json()),
 ]);
+// claridade da varanda: o céu inteiro visto pela fachada aberta entra pela porta da varanda e lava o piso e as
+// paredes do quarto (fotos de 19/12/2026). Um spot largo e muito suave, com sombra (não atravessa paredes),
+// do alto da varanda para dentro; some à noite e enfraquece com o sol baixo.
+const pv = geo.aberturas.porta_varanda?.box ?? [1.0, 2.1, 2.4, 2.25];
+ceuVaranda = new THREE.SpotLight('#f4f8ff', 0, 0, 55 * Math.PI / 180, 1, 2);
+ceuVaranda.position.set((pv[0] + pv[2]) / 2, 2.6, -2.2);  // fora da fachada: a luz cai devagar, como a do céu
+ceuVaranda.target.position.set((pv[0] + pv[2]) / 2 - 0.2, 0.2, pv[3] + 3.0);
+ceuVaranda.castShadow = true;
+ceuVaranda.shadow.mapSize.set(1024, 1024); ceuVaranda.shadow.radius = 6;
+ceuVaranda.shadow.bias = -0.0005; ceuVaranda.shadow.normalBias = 0.03;
+Object.assign(ceuVaranda.shadow.camera, { near: 0.1, far: 14 });
+
+scene.add(ceuVaranda, ceuVaranda.target);
+posicionarSol();
 const NOMES = { quarto: 'Quarto', sala: 'Sala', hall: 'Hall', cozinha: 'Cozinha', banheiro: 'Banheiro', varanda: 'Varanda' };
 const fmt = (v) => v.toFixed(2).replace('.', ',');
 function comodoEm(x, z) {
@@ -418,7 +434,7 @@ try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo 
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, pintura, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;
