@@ -409,9 +409,9 @@ x0, y0, x1, y1 = mov["bancada granito"]
 caixa("Movel_bancada_tampo", x0, y0, x1, y1, 0.87, 0.90, "GR1", cM)
 caixa("Movel_bancada_espelho", x0, y1 - 0.02, x1, y1, 0.90, 1.00, "GR1", cM)
 cilindro("Movel_bancada_pe", x1 - 0.06, y0 + 0.06, 0.022, 0.022, 0, 0.87, "MW1", cM)
-caixa("Movel_cuba_inox", 1.22, 10.15, 1.62, 10.45, 0.90, 0.903, "INX", cM)
-cilindro("Movel_cuba_ralo", 1.42, 10.30, 0.03, 0.03, 0.903, 0.905, "ESCURO", cM)
-caixa("Movel_torneira_cozinha", 1.30, 10.38, 1.34, 10.53, 1.06, 1.09, "CROMO", cM)
+caixa("Movel_cuba_inox", 1.22, y1 - 0.38, 1.62, y1 - 0.08, 0.90, 0.903, "INX", cM)  # y1 = parede sul da cozinha
+cilindro("Movel_cuba_ralo", 1.42, y1 - 0.23, 0.03, 0.03, 0.903, 0.905, "ESCURO", cM)
+caixa("Movel_torneira_cozinha", 1.30, y1 - 0.15, 1.34, y1, 1.06, 1.09, "CROMO", cM)
 x0, y0, x1, y1 = mov["armario aereo"]
 caixa("Movel_aereo", x0, y0, x1, y1, 1.60, 2.40, "MW1", cM)
 caixa("Movel_aereo_aba", x0, y0 - 0.03, x1, y1, 1.56, 1.60, "MW1", cM)
