@@ -17,6 +17,7 @@ import * as THREE from 'three';
 export const ESCALA_DIA = 150;           // lux por "unidade" antiga de luz do site
 const EXPOSICAO_DIA = 1.05 / ESCALA_DIA;  // a exposição do dia continua igual à de antes
 const E_REF = 200;                        // lux: com o olho adaptado, um cômodo com essa luz aparece "normal"
+const OLHO_DIA = { varanda: 0.85, banheiro: 1.0, quarto: 1.1, sala: 1.4, hall: 1.45, cozinha: 1.3 };
 const MAX_SOMBRAS = 6;                    // luzes com sombra ao mesmo tempo (as mais perto de você)
 const PLANO_TRABALHO = 0.75;              // altura (m) em que a NBR mede a iluminância
 const RAD = Math.PI / 180;
@@ -60,6 +61,9 @@ const U = {
   hswSalaE: { value: Array.from({ length: MAX_SALAS }, () => new THREE.Vector3()) },
   hswAlt: { value: 2.6 },
   hswFalsa: { value: 0 },
+  // curva da luz assada: < 1 levanta o fundo do apartamento sem apagar o degradê que vem da varanda
+  // (no Blender a luz cai muito rápido; nas fotos de 19/12/2026 o branco das paredes segue claro até a sala)
+  hswCurva: { value: 0.4 },
 };
 // (Color guarda em linear; o mapa de lux é escrito direto na tela, em sRGB, então converto de volta)
 const glslSRGB = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
@@ -68,6 +72,7 @@ uniform vec4 hswSala[${MAX_SALAS}];
 uniform vec3 hswSalaE[${MAX_SALAS}];
 uniform float hswAlt;
 uniform float hswFalsa;
+uniform float hswCurva;
 varying vec3 vHswPos;
 vec3 hswRebatida(vec3 p) {
   vec3 e = vec3(0.0);
@@ -94,7 +99,7 @@ function patch(sh, assada) {
   // luz "assada" no Blender (cor de vértice = irradiância do céu): multiplica só a luz indireta
   if (assada) f = f.replace('#include <color_fragment>', '');
   f = f.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-  ${assada ? 'reflectedLight.indirectDiffuse *= vColor.rgb;\n\treflectedLight.indirectSpecular *= vColor.rgb;' : ''}
+  ${assada ? 'vec3 hswAssada = pow(max(vColor.rgb, vec3(0.0)), vec3(hswCurva));\n\treflectedLight.indirectDiffuse *= hswAssada;\n\treflectedLight.indirectSpecular *= hswAssada;' : ''}
   reflectedLight.indirectDiffuse += hswRebatida(vHswPos) * BRDF_Lambert(diffuseColor.rgb);
   vec3 hswE = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * PI / max(diffuseColor.rgb, vec3(0.03));`);
   f = f.replace('#include <dithering_fragment>', `#include <dithering_fragment>
@@ -485,7 +490,12 @@ export function iniciarLuzes({ scene, renderer, camera, geo, modelo, portas, get
   // ---- exposição (olho)
   let exposicao = EXPOSICAO_DIA;
   function exposicaoAlvo() {
-    if (!noite) return EXPOSICAO_DIA * 2 ** cfg.ev;
+    if (!noite) {
+      // de dia o olho (e a câmera do celular) também se adapta: longe da varanda a luz é menor, mas a parede
+      // continua parecendo branca. Fator por cômodo, calibrado nas fotos de 19/12/2026; na maquete, 1.
+      const c = !cfg.auto || getModo() === 'maquete' ? null : salaEm(camera.position.x, camera.position.z, 0.1);
+      return EXPOSICAO_DIA * (c ? (OLHO_DIA[c.k] ?? 1) : 1) * 2 ** cfg.ev;
+    }
     if (!cfg.auto) return EXPOSICAO_DIA * (E_REF / 150) * 2 ** cfg.ev;  // fixa: calibrada para um cômodo de 150 lux
     const cam = camera.position, s = getModo() === 'maquete' ? null : salaEm(cam.x, cam.z, 0.1);
     const E = s ? s.media : salas.reduce((a, x) => a + x.media * x.Af, 0) / salas.reduce((a, x) => a + x.Af, 0);

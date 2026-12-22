@@ -48,9 +48,9 @@ export function ambienteSuave(renderer) {
 const Revelacao = {
   uniforms: {
     tDiffuse: { value: null },
-    contraste: { value: 0.10 },   // curva S suave (0 = nada)
+    contraste: { value: 0.05 },   // curva S bem suave (0 = nada)
     saturacao: { value: 1.04 },
-    calor: { value: 0.003 },      // + vermelho / − azul, bem pouco: o branco da tinta é levemente quente
+    calor: { value: 0.0 },      // + vermelho / − azul, bem pouco: o branco da tinta é levemente quente
     vinheta: { value: 0.16 },
     resolucao: { value: new THREE.Vector2(1, 1) },
   },
@@ -78,7 +78,9 @@ const QUALIDADES = ['alta', 'equilibrada', 'leve'];
 const NOMES_Q = { auto: 'Automática', alta: 'Alta', equilibrada: 'Equilibrada', leve: 'Leve' };
 const CHAVE = 'hsw-visual';
 
-export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false }) {
+// coresDeTela: materiais (ShaderMaterial com uniform "escala") que pintam cor de tela, não luz, como o céu:
+// no quadro HDR eles precisam vir divididos pela exposição, senão saem pretos (bug do céu no PR 18)
+export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false, coresDeTela = [] }) {
   const celular = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   let escolha = localStorage.getItem(CHAVE) || 'auto';
   if (escolha !== 'auto' && !QUALIDADES.includes(escolha)) escolha = 'auto';
@@ -92,13 +94,12 @@ export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false 
   composer.setSize(innerWidth, innerHeight);
 
   composer.addPass(new RenderPass(scene, camera));
-  // oclusão em meia resolução (como nos motores de jogo): ~4× mais barata e o denoise esconde a diferença
-  const ao = new GTAOPass(scene, camera, tamanho.x / 2, tamanho.y / 2);
+  // oclusão na resolução da tela: em meia resolução o GTAOPass do three.js deixa um halo granulado nas bordas
+  // (testado em 22/12/2026); quem precisar de velocidade usa a qualidade Equilibrada, sem oclusão
+  const ao = new GTAOPass(scene, camera, tamanho.x, tamanho.y);
   ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.6, thickness: 1.2, scale: 1.0, samples: 16, screenSpaceRadius: false });
   ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-  ao.blendIntensity = 0.75;
-  const setSizeAO = ao.setSize.bind(ao);
-  ao.setSize = (w, h) => setSizeAO(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
+  ao.blendIntensity = 0.6;
   composer.addPass(ao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.14, 0.45, 0.0);
   composer.addPass(bloom);
@@ -135,7 +136,9 @@ export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false 
 
   function render(dt = 0) {
     vigiar(dt);
-    if (qualidade === 'leve' || getFalsa()) { renderer.render(scene, camera); return; }  // mapa de lux: cores exatas
+    const direto = qualidade === 'leve' || getFalsa();  // mapa de lux: cores exatas
+    for (const m of coresDeTela) m.uniforms.escala.value = direto ? 1 : 1 / Math.max(1e-6, renderer.toneMappingExposure);
+    if (direto) { renderer.render(scene, camera); return; }
     const exp = Math.max(1e-6, renderer.toneMappingExposure);
     bloom.threshold = LIMIAR / exp;
     // a cor de fundo (maquete) é cor de tela, não luz: no quadro HDR ela precisa vir dividida pela exposição

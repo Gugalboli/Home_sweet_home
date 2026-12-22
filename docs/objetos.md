@@ -21,7 +21,7 @@ Eixos do Blender: X = largura, Y = profundidade, Z = altura. No glTF / three.js,
 - **Cadeira:** a origem fica no centro da base, no piso, com a frente para −Y.
 
 ## Medidas
-Nenhum objeto foi medido com trena. As medidas vêm de tamanhos-padrão e das proporções nas fotos. **Medir os objetos reais aumenta a confiança.** Os valores ficam em `scripts/gerar_objetos.py`.
+Em 20/12/2026 o Gustavo mediu com o app Medida do iPhone a cama, a mesa do computador e o armário do banheiro (fotos 11 a 16). Os outros objetos seguem com tamanhos-padrão e proporções nas fotos. **Medir os objetos reais aumenta a confiança.** Os valores ficam em `scripts/gerar_objetos.py`.
 
 | # | Item (`id`) | Medida adotada | Fonte | Confiança |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Nenhum objeto foi medido com trena. As medidas vêm de tamanhos-padrão e das pr
 | 2 | Desenho dos remos | Madeira, pá branca com filetes cor de cobre, chevron verde (`#7EA63A`) ou azul-marinho (`#141A3A`), ponta de madeira, anéis no cabo e corda de sisal | Foto 02 (ampliada) | alta |
 | 3 | Quadros P&B (`quadros_pb`) | Quadrados, 0,40 × 0,40 m. Moldura de carvalho claro com 10 mm de face. Ficam lado a lado, com 22 cm entre eles (conjunto 1,02 × 0,40). | Formato quadrado na foto 03; tamanho comparado à cama (foto 07) | baixa |
 | 3 | Imagem dos quadros P&B | Palafitas e árvore, recortadas da foto 03 e convertidas para tons de cinza | Foto 03 | alta (aparência) |
-| 4 | Mesa (`mesa_computador`) | Tampo de madeira de 1,60 × 0,60 m, com 25 mm de espessura, a 0,76 m do piso. | Altura-padrão de mesa; largura pela proporção na foto 04 | baixa |
+| 4 | Mesa (`mesa_computador`) | Tampo de madeira de 1,64 × 0,60 m, com 25 mm de espessura, a 0,76 m do piso. São 1,56 m da ponta esquerda do tampo até a lateral direita do gaveteiro, mais 8 cm de balanço. | App Medida (foto 14: 1,56 m); balanço e profundidade pela foto 04; altura-padrão | média (largura); baixa (resto) |
 | 4 | Gaveteiro branco | 0,62 × 0,52 × 0,735 m, sob a ponta direita do tampo, que avança 8 cm além dele. À esquerda tem um nicho aberto com uma prateleira no alto e o PC embaixo. À direita, uma gaveta e uma porta. | Foto 04 | baixa |
 | 4 | Apoio da ponta esquerda | Mão francesa preta fixada na parede | Peça escura sob a ponta do tampo nas fotos 04 e 08 | **baixa (a confirmar)** |
 | 4 | PC | Gabinete branco de 0,20 × 0,44 × 0,46 m, com logo vermelho e adesivos | Foto 04 | baixa |
@@ -39,9 +39,12 @@ Nenhum objeto foi medido com trena. As medidas vêm de tamanhos-padrão e das pr
 | 4 | PS5 | Em pé, 0,39 × 0,104 × 0,26 m, com o headset pendurado | Medida oficial do console | alta |
 | 4 | Acessórios | Mousepad grande preto (0,88 × 0,40), mouse e controle | Fotos 04 e 08 | baixa |
 | 5 | Cadeira (`cadeira_escritorio`) | Base estrela de 0,62 m com rodízios duplos. Assento de 0,49 × 0,49 m a 0,52 m do piso. Encosto de tela, curvo, inclinado 12°, com o topo a ~1,16 m. Braços em T. Estrutura cinza, tecido e tela grafite. | Foto 08; proporções de cadeira ergonômica | média (forma); baixa (medidas) |
-| 6 | Cama (`cama_casal`) | Casal-padrão de 1,38 × 1,88 m. Box até 0,30 e colchão até 0,55. O edredom branco tem listras finas cinza (período de 8,5 cm) e cai pelas laterais. Tem 3 travesseiros brancos e um rolo cinza. Sem cabeceira. | Medida-padrão de casal; fotos 06 e 07 | média (tipo); baixa (medidas) |
+| 6 | Cama (`cama_casal`) | 1,31 × 1,86 m (colchão). Box até 0,30 e colchão até 0,55. O edredom branco tem listras finas cinza (período de 8,5 cm) e cai pelas laterais. Tem 3 travesseiros brancos e um rolo cinza. Sem cabeceira. | App Medida sobre o edredom (fotos 15 e 16: 1,31 e 1,86 m); fotos 06 e 07 | média |
 | 7 | Placas de samba (`placas_samba`) | Cada uma com 0,30 × 0,225 m e 4 mm de espessura, pretas, com moldura e texto creme. Ficam uma sobre a outra, com 13,5 cm entre elas. Textos: "SAMBA TAMBÉM É REZA" e "VIVE MELHOR QUEM SAMBA". | Proporção 1,32 na foto 05; o tamanho é estimado | baixa (tamanho); alta (desenho) |
-| 8 | Mesa preta (`mesa_preta`) | 1,10 × 0,70 m, 0,75 m de altura. Tampo preto acetinado com 6 cm de espessura aparente. Cada pé é uma cantoneira de madeira (duas réguas de 2 cm em L, abas de 4,5 cm) que sobe até o tampo. Nas laterais, uma travessa de madeira emoldura o tampo; frente e fundo são pretos. Madeira cor de mel escuro (`#6A3F22`). | Fotos 09 e 10 (16/12/2026); proporções na foto, altura-padrão de mesa | média (forma e cores); baixa (medidas) |
+| 8 | Mesa preta (`mesa_preta`) | 1,10 × 0,70 m, 0,75 m de altura. Tampo preto acetinado com 6 cm de espessura aparente. Cada pé é uma cantoneira de madeira (duas réguas de 2 cm em L, abas de 4,5 cm) que sobe até o tampo. Nas laterais, uma travessa de madeira emoldura o tampo; frente e fundo são pretos. Madeira cor de mel escuro (`#6A3F22`). Tampo laqueado, com reflexo borrado (rugosidade 0,16), como nas fotos. Vai para a sala por enquanto. | Fotos 09 e 10 (16/12/2026); proporções na foto, altura-padrão de mesa | média (forma e cores); baixa (medidas) |
+| 9 | Armário de banheiro com espelho (`armario_banheiro`) | 0,90 × 0,80 m, 0,15 m de profundidade (0,19 com o puxador). MDF branco. À esquerda, nicho aberto com espelho no fundo (perfil de alumínio), sanca de 10 cm em cima com um spot e prateleira de 2,5 cm embaixo. À direita, módulo de 32 cm com uma porta e puxador de barra inox de 20 cm perto da borda esquerda. Tipo `parede`. | App Medida (fotos 11 e 12: 89 e 91 cm de largura; 39 + 40 cm do topo à prateleira); divisão pela foto 13 | alta (largura e altura); baixa (profundidade) |
+
+Os dois espelhos avulsos que o Gustavo citou em 21/12/2026 ficaram de fora, a pedido dele.
 
 ## Objetos genéricos (sem foto de referência)
 Pedido do Gustavo em 16/12/2026: itens para planejar a casa que ele **ainda não tem**. Ficam em `scripts/objetos_genericos.py` (chamado pelo `gerar_objetos.py`) e aparecem no menu Objetos agrupados por categoria (campo `categoria` do catálogo). As medidas são de modelos comuns no mercado; nenhuma é medida real (confiança **baixa**, servem para planejar).

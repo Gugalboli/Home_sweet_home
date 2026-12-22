@@ -9,6 +9,7 @@ import { iniciarObjetos } from './objetos.js';
 import { iniciarDesign } from './design.js';
 import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 import { iniciarVisual, ambienteSuave } from './visual.js';
+import { iniciarPintura } from './pintura.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -40,7 +41,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;  // no three r187 o PCF já é sua
 //  - luminárias com luz física (lúmens, cor, sombras) e luz rebatida por cômodo: site/luzes.js.
 // O sol e o céu foram ajustados no olho; ESCALA_DIA os põe em lux, na mesma escala das lâmpadas.
 scene.environment = ambienteSuave(renderer);
-const AMB = { env: 0.30, luz: 2.05 };  // intensidades do dia (× ESCALA_DIA)
+const AMB = { env: 0.30, luz: 2.45 };  // intensidades do dia (× ESCALA_DIA)
 scene.environmentIntensity = AMB.env * ESCALA_DIA;
 // céu (em cima) e piso greige (embaixo): o teto fica um pouco mais cinza que as paredes, como nas fotos
 const ambiente = new THREE.HemisphereLight('#ffffff', '#e4e0d9', AMB.luz * ESCALA_DIA);
@@ -51,10 +52,11 @@ Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near:
 sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
 sol.target.position.set(1.4, 0, 5.3);
 scene.add(ambiente, sol, sol.target);
-let noite = false, luzes = null, visual = null;
+let noite = false, luzes = null, visual = null, ceuVaranda = null;
 // a varanda aponta para ~125° (entre leste e sudeste): prédio na curva da praça, virado para o parquinho
 // (OpenStreetMap + Gustavo, 15/12/2026). No modelo, o "norte" da planta é a direção da fachada.
 const LAT = -22.97, FACHADA_AZ = 125;
+const CEU_VARANDA_CD = 55;  // claridade da varanda (candelas ÷ ESCALA_DIA)
 const solCfg = { hora: 9, estacao: 'verao' };
 function posicionarSol() {
   const r = Math.PI / 180, dec = (solCfg.estacao === 'verao' ? -23.3 : 23.3) * r, lat = LAT * r, H = 15 * (solCfg.hora - 12) * r;
@@ -63,6 +65,7 @@ function posicionarSol() {
   const d = new THREE.Vector3(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e));
   sol.position.copy(sol.target.position).addScaledVector(d, 20);
   sol.intensity = noite ? 0 : 3.0 * ESCALA_DIA * Math.max(0, Math.min(1, sinE * 4));
+  if (ceuVaranda) ceuVaranda.intensity = noite ? 0 : CEU_VARANDA_CD * ESCALA_DIA * (0.55 + 0.45 * Math.max(0, Math.min(1, sinE * 2)));
   sol.shadow.camera.updateProjectionMatrix();
   luzes?.marcarSombras();
 }
@@ -73,6 +76,20 @@ const [geo, mats] = await Promise.all([
   fetch('modelo/planta_geometria.json').then((r) => r.json()),
   fetch('modelo/planta_materiais.json').then((r) => r.json()),
 ]);
+// claridade da varanda: o céu inteiro visto pela fachada aberta entra pela porta da varanda e lava o piso e as
+// paredes do quarto (fotos de 19/12/2026). Um spot largo e muito suave, com sombra (não atravessa paredes),
+// do alto da varanda para dentro; some à noite e enfraquece com o sol baixo.
+const pv = geo.aberturas.porta_varanda?.box ?? [1.0, 2.1, 2.4, 2.25];
+ceuVaranda = new THREE.SpotLight('#f4f8ff', 0, 0, 55 * Math.PI / 180, 1, 2);
+ceuVaranda.position.set((pv[0] + pv[2]) / 2, 2.6, -2.2);  // fora da fachada: a luz cai devagar, como a do céu
+ceuVaranda.target.position.set((pv[0] + pv[2]) / 2 - 0.2, 0.2, pv[3] + 3.0);
+ceuVaranda.castShadow = true;
+ceuVaranda.shadow.mapSize.set(1024, 1024); ceuVaranda.shadow.radius = 6;
+ceuVaranda.shadow.bias = -0.0005; ceuVaranda.shadow.normalBias = 0.03;
+Object.assign(ceuVaranda.shadow.camera, { near: 0.1, far: 14 });
+
+scene.add(ceuVaranda, ceuVaranda.target);
+posicionarSol();
 const NOMES = { quarto: 'Quarto', sala: 'Sala', hall: 'Hall', cozinha: 'Cozinha', banheiro: 'Banheiro', varanda: 'Varanda' };
 const fmt = (v) => v.toFixed(2).replace('.', ',');
 function comodoEm(x, z) {
@@ -128,18 +145,31 @@ gltf.scene.traverse((o) => {
 });
 $('carregando').classList.add('oculto');
 
-// céu: cúpula com degradê (azul forte no alto, claro no horizonte, verde-escuro embaixo das copas)
+// céu: cúpula com degradê (azul forte no alto, claro no horizonte, verde-escuro embaixo das copas) e nuvens de tempo bom
 const ceuMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, toneMapped: false,
-  uniforms: { noite: { value: 0 } },
+  uniforms: { noite: { value: 0 }, escala: { value: 1 } },
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform float noite; varying vec3 vP;
+  fragmentShader: `uniform float noite, escala; varying vec3 vP;
+    float hswHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float hswRuido(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hswHash(i), hswHash(i + vec2(1, 0)), f.x), mix(hswHash(i + vec2(0, 1)), hswHash(i + vec2(1, 1)), f.x), f.y);
+    }
     void main(){
       float h = vP.y;
       vec3 alto = vec3(0.22, 0.50, 0.86), hor = vec3(0.68, 0.82, 0.94), chao = vec3(0.16, 0.26, 0.15);
       vec3 c = h > 0.0 ? mix(hor, alto, pow(h, 0.55)) : mix(hor * 0.7, chao, clamp(-h * 6.0, 0.0, 1.0));
+      // nuvens de tempo bom (cúmulos brancos, como nas fotos da varanda): ruído em camadas projetado no céu
+      if (h > 0.0) {
+        vec2 q = vP.xz / (h + 0.25) * 1.6;
+        float n = 0.0, a = 0.5;
+        for (int i = 0; i < 5; i++) { n += a * hswRuido(q); q = q * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+        float nuvem = smoothstep(0.55, 0.78, n) * smoothstep(0.02, 0.18, h) * (1.0 - smoothstep(0.75, 0.98, h));
+        c = mix(c, vec3(0.97, 0.98, 1.0) * (0.85 + 0.15 * n), nuvem * 0.9);
+      }
       c = mix(c, vec3(0.03, 0.05, 0.09) + c * 0.06, noite);
-      gl_FragColor = vec4(c, 1.0);
+      gl_FragColor = vec4(c * escala, 1.0);  // escala: no quadro HDR do pós-processamento, 1 / exposição
     }`,
 });
 const ceu = new THREE.Mesh(new THREE.SphereGeometry(85, 32, 16), ceuMat);
@@ -229,7 +259,9 @@ let clique = null;
 canvas.addEventListener('mousedown', (e) => { arrastando = true; clique = [e.clientX, e.clientY]; });
 addEventListener('mouseup', (e) => {
   arrastando = false;
-  if (clique && e.target === canvas && Math.hypot(e.clientX - clique[0], e.clientY - clique[1]) < 5) {  // clique (sem arrastar)
+  // com o painel Pintura aberto, o clique escolhe a parede (site/pintura.js) e não mexe na porta
+  const pintando = !$('painel-pintura').classList.contains('oculto');
+  if (clique && !pintando && e.target === canvas && Math.hypot(e.clientX - clique[0], e.clientY - clique[1]) < 5) {  // clique (sem arrastar)
     if (document.pointerLockElement === canvas) alternarPorta(portaNaMira(0, 0));
     else alternarPorta(portaNaMira((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
   }
@@ -268,7 +300,7 @@ canvas.addEventListener('touchend', (e) => {
   for (const t of e.changedTouches) {
     if (t.identifier === joy.id) { Object.assign(joy, { id: null, f: 0, r: 0 }); $('manete').style.transform = ''; $('joystick').classList.add('oculto'); }
     const tq = toques.get(t.identifier);
-    if (tq && modo === 'andar' && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
+    if (tq && modo === 'andar' && $('painel-pintura').classList.contains('oculto') && Math.hypot(t.clientX - tq[2], t.clientY - tq[3]) < 10)  // toque rápido numa porta
       alternarPorta(portaNaMira((t.clientX / innerWidth) * 2 - 1, -(t.clientY / innerHeight) * 2 + 1));
     toques.delete(t.identifier);
   }
@@ -400,11 +432,14 @@ renderer.setAnimationLoop((t) => {
 // objetos do Gustavo: menu para colocar, mover, girar e mudar o tamanho (site/objetos.js)
 // iluminação: luminárias do apartamento e das que forem colocadas pelo menu Objetos (site/luzes.js)
 luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
-try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela: [ceuMat] }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+// pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
+let pintura = null;
+try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
 let objetos = null;
 try {
-  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes });
-  luzes.conectar(objetos);
+  objetos = await iniciarObjetos({ scene, camera, canvas, colisores, orbita, geo, loader: carregador, getModo: () => modo, modelo: gltf.scene, luz: luzes, pintura });
+  luzes.conectar(objetos); pintura?.conectar(objetos);
 } catch (e) { console.warn('Menu de objetos indisponível:', e); $('bt-objetos').classList.add('oculto'); }
 // menu Disposição e painel Design: propostas de design de interiores (site/design.js)
 let design = null;
@@ -412,7 +447,7 @@ try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo 
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;
