@@ -135,7 +135,7 @@ export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false,
   }
 
   function render(dt = 0) {
-    vigiar(dt);
+    if (dt > 0) vigiar(dt);
     const direto = qualidade === 'leve' || getFalsa();  // mapa de lux: cores exatas
     for (const m of coresDeTela) m.uniforms.escala.value = direto ? 1 : 1 / Math.max(1e-6, renderer.toneMappingExposure);
     if (direto) { renderer.render(scene, camera); return; }
@@ -167,8 +167,15 @@ export function iniciarVisual({ renderer, scene, camera, getFalsa = () => false,
   }
   aplicarQualidade();
 
+  // foto (site/foto.js): um quadro em qualidade alta, sem mexer na escolha do usuário nem no modo automático
+  function renderFoto() {
+    const q = qualidade;
+    qualidade = 'alta'; ao.enabled = true; bloom.enabled = true;
+    try { render(0); } finally { qualidade = q; aplicarQualidade(); }
+  }
+
   return {
-    render, setSize, composer, ao, bloom, revelacao,
+    render, renderFoto, setSize, composer, ao, bloom, revelacao,
     get qualidade() { return qualidade; },
     definirQualidade(q) { escolha = q; qualidade = q === 'auto' ? (celular ? 'equilibrada' : 'alta') : q; aplicarQualidade(); },
   };

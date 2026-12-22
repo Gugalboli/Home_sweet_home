@@ -10,6 +10,7 @@ import { iniciarDesign } from './design.js';
 import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 import { iniciarVisual, ambienteSuave } from './visual.js';
 import { iniciarPintura } from './pintura.js';
+import { iniciarFoto } from './foto.js';
 
 const ALTURA_OLHO = 1.60, RAIO = 0.22, VEL = 1.6, VEL_CORRER = 3.2;
 const $ = (id) => document.getElementById(id);
@@ -433,6 +434,15 @@ renderer.setAnimationLoop((t) => {
 // iluminação: luminárias do apartamento e das que forem colocadas pelo menu Objetos (site/luzes.js)
 luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
 try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela: [ceuMat] }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+// foto: uma imagem em alta qualidade da vista atual, para baixar ou mandar (site/foto.js)
+let foto = null;
+try {
+  foto = iniciarFoto({
+    renderer, scene, camera, getVisual: () => visual,
+    getLocal: () => (modo === 'maquete' ? 'maquete' : NOMES[comodoEm(camera.position.x, camera.position.z)] ?? ''),
+    redesenhar: () => window.__app?.redesenhar?.(),
+  });
+} catch (e) { console.warn('Foto indisponível:', e); $('bt-foto').classList.add('oculto'); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
 try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
@@ -447,7 +457,7 @@ try { design = await iniciarDesign({ objetos, alternarModo, getModo: () => modo 
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, pintura, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, foto, renderer, get visual() { return visual; }, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;
