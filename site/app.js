@@ -11,6 +11,7 @@ import { iniciarDesign } from './design.js';
 import { iniciarLuzes, prepararMaterial, ESCALA_DIA } from './luzes.js';
 import { iniciarVisual, ambienteSuave } from './visual.js';
 import { iniciarPintura } from './pintura.js';
+import { iniciarFoto } from './foto.js';
 import { iniciarVento } from './vento.js';
 import { iniciarTrena } from './trena.js';
 
@@ -451,6 +452,19 @@ renderer.setAnimationLoop((t) => {
 luzes = iniciarLuzes({ scene, renderer, camera, geo, modelo: gltf.scene, portas, getModo: () => modo });
 const coresDeTela = [ceuMat];  // materiais que pintam cor de tela (céu, mapa do vento): ver visual.js
 try { visual = iniciarVisual({ renderer, scene, camera, getFalsa: () => luzes.falsa, coresDeTela }); } catch (e) { console.warn('Pós-processamento indisponível:', e); }
+// foto: uma imagem em alta qualidade da vista atual, para baixar ou mandar (site/foto.js)
+let foto = null;
+try {
+  foto = iniciarFoto({
+    renderer, scene, camera, getVisual: () => visual,
+    getLocal: () => (modo === 'maquete' ? 'maquete' : NOMES[comodoEm(camera.position.x, camera.position.z)] ?? ''),
+    redesenhar: () => pedirQuadro(0.5),  // o tamanho volta ao da tela: desenha de novo (site/quadro.js)
+    fecharDepois: () => {  // painéis no mesmo lugar do painel Foto (pelos próprios módulos: param animação e cursor)
+      trena?.alternarPainel(false);
+      if (matchMedia('(max-width: 700px)').matches) vento?.alternarPainel(false);  // no computador o Vento fica à esquerda
+    },
+  });
+} catch (e) { console.warn('Foto indisponível:', e); $('bt-foto').classList.add('oculto'); }
 // pintura: planejar a cor de cada parede (site/pintura.js); o plano vai salvo junto com o arranjo dos objetos
 let pintura = null;
 try { pintura = iniciarPintura({ scene, camera, canvas, geo, mats, modelo: gltf.scene, desenhar: () => (visual ? visual.render(0) : renderer.render(scene, camera)) }); } catch (e) { console.warn('Pintura indisponível:', e); $('bt-pintura').classList.add('oculto'); }
@@ -481,7 +495,7 @@ try {
 
 // depuração / testes automatizados
 window.__app = {
-  camera, objetos, design, luzes, pintura, vento, trena, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
+  camera, objetos, design, luzes, pintura, vento, trena, foto, renderer, get visual() { return visual; }, get quadrosDesenhados() { return quadrosDesenhados; }, redesenhar: pedirQuadro, ambiente, sol, AMB, posicionarSol, get ceuVaranda() { return ceuVaranda; }, scene, irPara, alternarModo, portas, alternarPorta, alternarTodas, alternarLuz, mostrarTeto, teclas, get modo() { return modo; },
   setVista(y, p) { yaw = y; pitch = p; },
   acertos(x, y, z, dx, dz, far = 2) {
     ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, 0, dz).normalize()); ray.far = far;

@@ -53,6 +53,7 @@ export function iniciarTrena({ scene, camera, canvas, ignorar = [], fecharOutros
   const linhas = new THREE.LineSegments(new THREE.BufferGeometry(), matLinha);
   const previa = new THREE.LineSegments(new THREE.BufferGeometry(), matPrev);
   const cursor = new THREE.Mesh(geoPonta, matPonta);
+  cursor.userData.foraDaFoto = true;  // a bolinha que segue o mouse não sai na foto (site/foto.js)
   for (const o of [linhas, previa, cursor]) { o.onBeforeRender = corDeTela; o.renderOrder = 1000; o.frustumCulled = false; o.visible = false; grupo.add(o); }
   const pontas = [];  // esferas das pontas das medidas prontas e do 1º ponto
 
