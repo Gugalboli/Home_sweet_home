@@ -14,8 +14,11 @@
 // varanda), tirada de geo.portas. A folha ganha um material próprio (cópia do PD1/PD2/PD3, com o shader de luzes.js),
 // e a tinta troca a cor dele; a maçaneta e o vidro não mudam. As 3 folhas da varanda são uma porta só.
 //
-// O plano fica salvo junto com o arranjo dos objetos (campo "pintura": paredes e portas), na nuvem e nos links de
-// versão (?v=).
+// Paletas prontas (tons quentes) trocam a cartela. Combinações: a pintura atual pode ser guardada com um nome, e
+// duas delas (ou uma e a atual) aparecem lado a lado, desenhadas da mesma vista e com a mesma luz.
+//
+// O plano fica salvo junto com o arranjo dos objetos (campo "pintura": paredes, portas e combinações), na nuvem e
+// nos links de versão (?v=).
 import * as THREE from 'three';
 
 const MAX = 40;  // paredes pintadas ao mesmo tempo (6 cômodos × 5 superfícies = 30)
@@ -37,6 +40,18 @@ export const CARTELA = [
   ['Sálvia', '#A9B49A'], ['Verde-oliva', '#7C8158'], ['Verde musgo', '#55603F'], ['Verde floresta', '#2F4A3A'],
   ['Azul névoa', '#B7C5C9'], ['Azul petróleo', '#2F5560'], ['Azul marinho', '#2B3547'], ['Grafite', '#45464A'],
 ];
+
+// paletas prontas em tons quentes (cores genéricas, sem marca; hex aproximado). A primeira é a cartela toda.
+export const PALETAS = [
+  { id: 'todas', nome: 'Todas', cores: CARTELA },
+  { id: 'terra', nome: 'Terra e argila', cores: [['Off-white', '#EFEBE2'], ['Linho', '#D9CBB0'], ['Areia', '#E3D6C1'], ['Argila', '#A47B62'], ['Terracota', '#B8674A'], ['Tijolo', '#8E4B36']] },
+  { id: 'mata', nome: 'Verde da mata', cores: [['Branco quente', '#F2EEE6'], ['Linho', '#D9CBB0'], ['Sálvia', '#A9B49A'], ['Verde-oliva', '#7C8158'], ['Verde musgo', '#55603F'], ['Verde floresta', '#2F4A3A']] },
+  { id: 'japandi', nome: 'Japandi quente', cores: [['Branco quente', '#F2EEE6'], ['Greige', '#CFC6B8'], ['Cinza quente', '#B4ADA3'], ['Pedra', '#9C9184'], ['Café', '#6E5240'], ['Carvão quente', '#3E3833']] },
+  { id: 'caramelo', nome: 'Café e caramelo', cores: [['Creme', '#EFE3CE'], ['Nude', '#D8B9A0'], ['Caramelo', '#B07A4F'], ['Canela', '#94603F'], ['Café', '#6E5240'], ['Chocolate', '#4E3629']] },
+  { id: 'sol', nome: 'Pôr do sol', cores: [['Off-white', '#EFEBE2'], ['Palha', '#E6D29A'], ['Mostarda', '#C99A3A'], ['Ocre', '#B07D2E'], ['Terracota', '#B8674A'], ['Rosa queimado', '#C99A8E']] },
+  { id: 'rosa', nome: 'Rosa terroso', cores: [['Areia', '#E3D6C1'], ['Blush', '#E6C7BA'], ['Rosa queimado', '#C99A8E'], ['Rosa argila', '#C4877A'], ['Vinho terroso', '#7A3E3A'], ['Café', '#6E5240']] },
+];
+const MAX_COMB = 20;
 
 const U = {
   pintBox: { value: Array.from({ length: MAX }, () => new THREE.Vector4()) },
@@ -102,7 +117,7 @@ function prepararParaPintura(m) {
 const fmt = (v, d = 2) => v.toFixed(d).replace('.', ',');
 const hexValido = (h) => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h);
 
-export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
+export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo, desenhar = null }) {
   const $ = (id) => document.getElementById(id);
   const painel = $('painel-pintura');
   U.pintAlt.value = geo.pe_direito ?? 2.6;
@@ -145,6 +160,10 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
   let corAtual = CARTELA[13][1], nomeAtual = CARTELA[13][0];
   let comparar = false;    // mostrar como está hoje (sem as tintas)
   let salvarCb = () => {};
+  let combinacoes = [];    // [{ id, nome, criada, paredes: {...}, portas: {...} }] (mesmo formato do arranjo)
+  let compA = null, compB = 'atual';  // o que vai para cada lado da comparação ('atual' = a pintura de agora)
+  // o laço de desenho pode ser sob demanda: depois de mudar uma cor, peço um quadro novo
+  const redesenhar = () => window.__app?.redesenhar?.();
   const chave = (c, l) => `${c}:${l}`;
   // material de cada lado de cada cômodo (planta_materiais.json): azulejo não entra no plano de pintura
   const matDe = (c, l) => (l === 'teto' ? 'TT' : mats?.parede_excecoes?.[c]?.[l] ?? mats?.parede_por_comodo?.[c] ?? 'T1');
@@ -219,6 +238,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     const aberto = !painel.classList.contains('oculto');
     aplicarPortas();
     if (sel && aberto && sel.comodo !== 'porta') { const b = geo.comodos[sel.comodo]; U.pintSelBox.value.set(b[0], b[1], b[2], b[3]); U.pintSelLado.value = LADOS.indexOf(sel.lado); } else U.pintSelLado.value = -1;
+    redesenhar();
   }
 
   // ------------------------------------------------------------ clicar numa parede
@@ -267,7 +287,7 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     const passo = () => {
       const k = (performance.now() - t0) / 1500;
       U.pintSelForca.value = k < 1 ? 0.35 * (1 - k) * (1 - k) : 0;
-      aplicarPortas();
+      aplicarPortas(); redesenhar();
       if (k < 1) tDestaque = requestAnimationFrame(passo);
     };
     passo();
@@ -294,13 +314,30 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
 
   // ------------------------------------------------------------ painel
   const cartela = $('pint-cartela');
-  cartela.innerHTML = '';
-  for (const [nome, cor] of CARTELA) {
-    const b = document.createElement('button');
-    b.dataset.cor = cor; b.title = `${nome} (${cor})`; b.style.background = cor; b.setAttribute('aria-label', nome);
-    b.onclick = () => { escolherCor(cor, nome); if (sel) pintar(sel, corAtual, nomeAtual); };
-    cartela.appendChild(b);
+  let paleta = PALETAS[0];
+  function mostrarPaleta(pl) {
+    paleta = pl; cartela.innerHTML = '';
+    cartela.classList.toggle('pint-paleta', pl.id !== 'todas');
+    for (const [nome, cor] of pl.cores) {
+      const b = document.createElement('button');
+      b.dataset.cor = cor; b.title = `${nome} (${cor})`; b.style.background = cor; b.setAttribute('aria-label', nome);
+      if (pl.id !== 'todas') { const t = document.createElement('span'); t.textContent = nome; b.appendChild(t); }
+      b.onclick = () => { escolherCor(cor, nome); if (sel) pintar(sel, corAtual, nomeAtual); };
+      cartela.appendChild(b);
+    }
+    document.querySelectorAll('#pint-paletas button').forEach((b) => b.classList.toggle('ativo', b.dataset.paleta === pl.id));
+    document.querySelectorAll('#pint-cartela button').forEach((b) => b.classList.toggle('ativo', b.dataset.cor === corAtual));
   }
+  const caixaPaletas = $('pint-paletas');
+  caixaPaletas.innerHTML = '';
+  for (const pl of PALETAS) {
+    const b = document.createElement('button'); b.dataset.paleta = pl.id; b.title = pl.nome;
+    if (pl.id !== 'todas') { const f = document.createElement('span'); f.className = 'pint-faixa'; for (const [, c] of pl.cores) { const x = document.createElement('i'); x.style.background = c; f.appendChild(x); } b.appendChild(f); }
+    b.appendChild(document.createTextNode(pl.nome));
+    b.onclick = () => mostrarPaleta(pl);
+    caixaPaletas.appendChild(b);
+  }
+  mostrarPaleta(PALETAS[0]);
   $('pint-cor').oninput = (e) => { escolherCor(e.target.value, ''); };
   $('pint-cor').onchange = () => { if (sel) pintar(sel, corAtual, nomeAtual); };
   $('pint-hex').onchange = (e) => {
@@ -324,7 +361,113 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
   };
   $('pint-fechar').onclick = () => alternarPainel(false);
 
+  // ------------------------------------------------------------ combinações (guardar e comparar)
+  function paraSalvo(mapa) {
+    const par = {}, por = {};
+    for (const [k, v] of Object.entries(mapa)) { if (k.startsWith('porta:')) por[k.slice(6)] = structuredClone(v); else par[k] = structuredClone(v); }
+    return { paredes: par, portas: por };
+  }
+  function deSalvo(p) {
+    const mapa = {};
+    const todas = [...Object.entries(p?.paredes ?? {}), ...Object.entries(p?.portas ?? {}).map(([k, v]) => [`porta:${k}`, v])];
+    for (const [k, v] of todas) {
+      const [c, l] = String(k).split(':');
+      if (c && (c === 'porta' ? /^[a-z_]+$/.test(l ?? '') : LADOS.includes(l)) && hexValido(v?.cor)) mapa[chave(c, l)] = { cor: v.cor.toUpperCase(), ...(typeof v.nome === 'string' && v.nome ? { nome: v.nome.slice(0, 80) } : {}) };
+    }
+    return mapa;
+  }
+  const assinatura = (mapa) => JSON.stringify(Object.keys(mapa).sort().map((k) => [k, mapa[k].cor]));
+  const combDe = (id) => (id === 'atual' ? { id: 'atual', nome: 'Pintura atual', mapa: paredes } : (() => { const c = combinacoes.find((x) => x.id === id); return c && { ...c, mapa: deSalvo(c) }; })());
+  function guardarComb(nome, mapa = paredes) {
+    const c = { id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, nome: (nome || `Combinação ${combinacoes.length + 1}`).slice(0, 60), criada: new Date().toISOString(), ...paraSalvo(mapa) };
+    combinacoes.unshift(c);
+    if (combinacoes.length > MAX_COMB) combinacoes.length = MAX_COMB;
+    return c;
+  }
+  $('pint-comb-guardar').onclick = () => {
+    if (!Object.keys(paredes).length) return aviso('Pinte alguma parede ou porta antes de guardar.');
+    const c = guardarComb($('pint-comb-nome').value.trim());
+    $('pint-comb-nome').value = '';
+    if (!compA) compA = c.id;
+    salvarCb(); atualizarCombs(); aviso(`Guardada: “${c.nome}”. Agora dá para mudar a pintura e comparar.`);
+  };
+  function usarComb(id) {
+    const c = combDe(id); if (!c || id === 'atual') return;
+    // a pintura atual não se perde: se não estiver guardada, vira uma combinação
+    const ass = assinatura(paredes);
+    if (Object.keys(paredes).length && !combinacoes.some((x) => assinatura(deSalvo(x)) === ass)) guardarComb(`Antes de usar “${c.nome}”`);
+    paredes = c.mapa; sincronizar(); salvarCb(); atualizar(); aviso(`Agora a pintura é “${c.nome}”.`);
+  }
+  function apagarComb(id) {
+    combinacoes = combinacoes.filter((x) => x.id !== id);
+    if (compA === id) compA = null; if (compB === id) compB = 'atual';
+    salvarCb(); atualizarCombs();
+  }
+  function bolinhas(mapa, max = 8) {
+    const f = document.createElement('span'); f.className = 'pint-faixa';
+    const cores = [...new Set(Object.values(mapa).map((v) => v.cor))].slice(0, max);
+    if (!cores.length) { const x = document.createElement('i'); x.className = 'vazia'; f.appendChild(x); }
+    for (const c of cores) { const x = document.createElement('i'); x.style.background = c; f.appendChild(x); }
+    return f;
+  }
+  function atualizarCombs() {
+    const ul = $('pint-combs'); ul.innerHTML = '';
+    if (compA && compA !== 'atual' && !combinacoes.some((x) => x.id === compA)) compA = null;
+    if (compB !== 'atual' && !combinacoes.some((x) => x.id === compB)) compB = 'atual';
+    for (const c of [{ id: 'atual', nome: 'Pintura atual', ...paraSalvo(paredes) }, ...combinacoes]) {
+      const li = document.createElement('li'); li.className = 'pint-comb';
+      const mapa = c.id === 'atual' ? paredes : deSalvo(c);
+      const t = document.createElement('span'); t.className = 'pint-comb-nome'; t.textContent = c.nome;
+      const n = document.createElement('small'); n.textContent = `${Object.keys(mapa).length} item(ns)`;
+      const ab = document.createElement('span'); ab.className = 'pint-ab';
+      for (const lado of ['A', 'B']) {
+        const b = document.createElement('button'); b.textContent = lado; b.title = `Pôr no lado ${lado} da comparação`;
+        b.classList.toggle('ativo', (lado === 'A' ? compA : compB) === c.id);
+        b.onclick = () => { if (lado === 'A') compA = c.id; else compB = c.id; atualizarCombs(); };
+        ab.appendChild(b);
+      }
+      li.append(bolinhas(mapa), t, n, ab);
+      if (c.id !== 'atual') {
+        const u = document.createElement('button'); u.textContent = 'Usar'; u.title = 'Passa a ser a pintura atual (a de agora fica guardada)'; u.onclick = () => usarComb(c.id);
+        const x = document.createElement('button'); x.textContent = '×'; x.className = 'perigo'; x.title = 'Apagar esta combinação'; x.onclick = () => apagarComb(c.id);
+        li.append(u, x);
+      }
+      ul.appendChild(li);
+    }
+    $('pint-comparar-ab').disabled = !compA || compA === compB;
+  }
+
+  // comparação: desenha a mesma vista duas vezes, uma com cada pintura, e mostra as duas imagens lado a lado
+  function fotografar(mapa) {
+    const antes = paredes, cmp = comparar, forca = U.pintSelForca.value;
+    paredes = mapa; comparar = false; U.pintSelForca.value = 0;
+    sincronizar();
+    (desenhar ?? (() => {}))();
+    const url = canvas.toDataURL('image/jpeg', 0.9);
+    paredes = antes; comparar = cmp; U.pintSelForca.value = forca;
+    sincronizar();
+    return url;
+  }
+  function compararAB() {
+    const a = combDe(compA), b = combDe(compB);
+    if (!a || !b) return aviso('Escolha A e B na lista de combinações.');
+    for (const [lado, c] of [['a', a], ['b', b]]) {
+      $(`pint-comp-${lado}`).src = fotografar(c.mapa);
+      $(`pint-comp-${lado}-nome`).textContent = `${lado.toUpperCase()} · ${c.nome}`;
+      $(`pint-comp-${lado}-faixa`).replaceChildren(bolinhas(c.mapa, 12));
+      $(`pint-comp-${lado}-usar`).classList.toggle('oculto', c.id === 'atual');
+      $(`pint-comp-${lado}-usar`).onclick = () => { usarComb(c.id); $('pint-comp').classList.add('oculto'); };
+    }
+    $('pint-comp').classList.remove('oculto');
+    redesenhar();
+  }
+  $('pint-comparar-ab').onclick = compararAB;
+  $('pint-comp-atualizar').onclick = () => { $('pint-comp').classList.add('oculto'); requestAnimationFrame(() => compararAB()); };
+  $('pint-comp-fechar').onclick = () => $('pint-comp').classList.add('oculto');
+  addEventListener('keydown', (e) => { if (e.code === 'Escape') $('pint-comp').classList.add('oculto'); });
+
   function atualizar() {
+    atualizarCombs();
     const ed = $('pint-sel');
     if (sel) {
       const a = area(sel.comodo, sel.lado), p = paredes[chave(sel.comodo, sel.lado)];
@@ -406,19 +549,14 @@ export function iniciarPintura({ scene, camera, canvas, geo, mats, modelo }) {
     get paredes() { return paredes; }, area, superficieEm, uniforms: U,
     conectar(objetos) { salvarCb = () => objetos?.salvar(); },
     // contrato com o arranjo (objetos.js): vai no campo "pintura"
-    arranjoExtra: () => {
-      const par = {}, por = {};
-      for (const [k, v] of Object.entries(paredes)) { if (k.startsWith('porta:')) por[k.slice(6)] = structuredClone(v); else par[k] = structuredClone(v); }
-      return { versao: 1, paredes: par, portas: por };
-    },
+    arranjoExtra: () => ({ versao: 1, ...paraSalvo(paredes), combinacoes: structuredClone(combinacoes) }),
+    compararAB, guardarComb: (nome) => { const c = guardarComb(nome); salvarCb(); atualizarCombs(); return c.id; }, usarComb,
+    get combinacoes() { return combinacoes; }, definirComparacao(a, b) { compA = a; compB = b; atualizarCombs(); },
     aplicarExtra(p) {
       if (p === undefined) return;  // arranjo de antes da pintura (propostas, arranjo do projeto): não mexe
-      paredes = {};
-      const todas = [...Object.entries(p?.paredes ?? {}), ...Object.entries(p?.portas ?? {}).map(([k, v]) => [`porta:${k}`, v])];
-      for (const [k, v] of todas) {
-        const [c, l] = String(k).split(':');
-        if (c && (c === 'porta' ? /^[a-z_]+$/.test(l ?? '') : LADOS.includes(l)) && hexValido(v?.cor)) paredes[chave(c, l)] = { cor: v.cor.toUpperCase(), ...(typeof v.nome === 'string' && v.nome ? { nome: v.nome.slice(0, 80) } : {}) };
-      }
+      paredes = deSalvo(p);
+      combinacoes = (Array.isArray(p?.combinacoes) ? p.combinacoes : []).filter((c) => c && typeof c.id === 'string').slice(0, MAX_COMB)
+        .map((c) => ({ id: c.id.slice(0, 40), nome: String(c.nome ?? 'Combinação').slice(0, 60), criada: c.criada ?? null, ...paraSalvo(deSalvo(c)) }));
       sincronizar(); atualizar();
     },
   };
